@@ -54,7 +54,7 @@ Open **https://crux-centaur.vercel.app**.
 | 4 | Click the **Contrarian** preset (or click **Neutral** in the filter row and pick **COHR** / **CRWV** / **NCLD**). | The verdict recomputes instantly and deterministically: NVDA flips to **APPROVED** under Contrarian (still requires a live thesis + wrong-if); COHR/CRWV/NCLD are **APPROVED 7/7** under the default Discipline policy. |
 | 5 | On a BLOCKED setup, click **Log refusal to Proof Ledger**; then on an APPROVED setup click **Arm Kill-Switch Ticket**, then **Open Watchbook**. | The refusal appends a `TRAP_BLOCKED` receipt; arming creates a real paper ticket in the Watchbook backed by the live snapshot. |
 | 6 | In the Watchbook, click **Sync live** on an armed ticket, then **Stress-test**. | Sync re-reads Centaur and reports `ARMED · 14/14 backers · 2/2 holding` (or whatever is current). Stress-test simulates holding-backed backers exiting and returns **KILL_SWITCH_TRIGGERED** with the exact trigger wording — clearly labelled *simulated, live data unchanged*. |
-| 7 | Open **Proof Ledger**. Expand a row; scroll to the bottom. | Evidence snapshot + per-rule breakdown + Centaur `requestId`. **Thesis Graveyard** lists real ended theses (`invalidated`, `played_out`, `expired`) with citation links. **Centaur webhook channel** shows the `ACTIVE` endpoint, the signing secret as configured, and the verified test delivery (`trade_event.created · TEST`). |
+| 7 | Open **Proof Ledger**. Expand a row; scroll to the bottom. | Evidence snapshot + per-rule breakdown + Centaur `requestId`. **Thesis Graveyard** lists real ended theses (`invalidated`, `played_out`, `expired`) with citation links. **Centaur webhook channel** shows the `ACTIVE` endpoint, the signing secret as configured, and the verified deliveries (`trade_event.created · TEST` plus a real `positioning.crowd_fade.updated`). |
 | 8 | Click **Verdict card ↗** in the inspector header. | A 1200×630 shareable PNG rendered from the same live data and the exact policy you have selected. |
 
 ### Option B — from a clean clone (5 minutes)
@@ -283,7 +283,12 @@ node --env-file=.env.local scripts/register-webhook.mjs https://<domain>/api/web
 node --env-file=.env.local scripts/register-webhook.mjs --test https://<domain>/api/webhooks/centaur
 ```
 
-The live deployment's endpoint `https://crux-centaur.vercel.app/api/webhooks/centaur` is registered as `ACTIVE` (schema v2; events `thesis.ended`, `positioning.smart_money.updated`, `positioning.crowd_fade.updated`). The test delivery (`trade_event.created`, `test: true`) was signed by Centaur, verified on the raw body, and is visible in the Proof Ledger's webhook panel.
+The live deployment's endpoint `https://crux-centaur.vercel.app/api/webhooks/centaur` is registered as `ACTIVE` (schema v2; events `thesis.ended`, `positioning.smart_money.updated`, `positioning.crowd_fade.updated`). Centaur's own delivery log shows two deliveries, both `SUCCEEDED` on the first attempt with HTTP `200`:
+
+- `trade_event.created` — the signed test delivery (`test: true`)
+- `positioning.crowd_fade.updated` — a real positioning-view update delivered by Centaur because the Crowd Fade top 10 changed
+
+Both were verified on the raw body by `/api/webhooks/centaur` and are visible in the Proof Ledger's webhook panel. The live demo also carries real receipts from setup: two refused traps (NVDA, BTC) and two approved, armed tickets (CRWV, COHR).
 
 ---
 
