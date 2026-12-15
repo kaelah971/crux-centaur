@@ -1,0 +1,196 @@
+import { randomUUID } from "node:crypto";
+import type { NextRequest } from "next/server";
+import { describeCentaurError } from "@/lib/centaur";
+import { buildWatchbookTicket } from "@/lib/crux-engine";
+import { truncate } from "@/lib/format";
+import { buildInspectBundle } from "@/lib/hydrate";
+import { jsonError } from "@/lib/http";
+import { computeLedgerStats, createLedgerEntry, sortTicketsNewestFirst } from "@/lib/ledger";
+import { evaluatePolicyGate, sanitizePolicy } from "@/lib/policy-engine";
+import { mutateState, readState } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const state = await readState();
+    return Response.json({
+      tickets: sortTicketsNewestFirst(state.tickets),
+      stats: computeLedgerStats(state),
+    });
+  } catch (err) {
+    return jsonError(500, "STORE_READ_FAILED", err instanceof Error ? err.message : "Could not read store.");
+  }
+}
+
+export async function POST(req: NextRequest) {
+  let body: Record<string, unknown>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return jsonError(400, "INVALID_JSON", "Request body must be valid JSON.");
+  }
+
+  const intent = body.intent === "refuse" ? "refuse" : body.intent === "arm" ? "arm" : null;
+  if (!intent) {
+    return jsonError(400, "INVALID_INTENT", "intent must be 'arm' or 'refuse'.");
+  }
+  const assetId = Number(body.assetId);
+  const thesisId = Number(body.thesisId);
+  if (!Number.isInteger(assetId) || assetId <= 0 || !Number.isInteger(thesisId) || thesisId <= 0) {
+    return jsonError(400, "INVALID_TARGET", "assetId and thesisId must be positive integers.");
+  }
+  const policy = sanitizePolicy(body.policy);
+  const overrideReason =
+    typeof body.overrideReason === "string" ? body.overrideReason.trim().slice(0, 600) : "";
+
+  let bundle;
+  try {
+    bundle = await buildInspectBundle(assetId, thesisId);
+  } catch (err) {
+    return jsonError(502, "CENTAUR_ERROR", describeCentaurError(err));
+  }
+
+  const evidence = bundle.evidence;
+  const detail = bundle.selectedThesis?.detail ?? null;
+  if (!evidence || !detail || !bundle.selectedThesis) {
+    return jsonError(
+      422,
+      "NO_EVIDENCE",
+      "No live structured thesis with backers is available for this setup.",
+    );
+  }
+  if (
+    evidence.thesis.id !== thesisId ||
+    (evidence.thesis.assetId != null && evidence.thesis.assetId !== assetId)
+  ) {
+    return jsonError(409, "THESIS_MISMATCH", "The thesis does not belong to the selected asset.");
+  }
+
+  const gate = evaluatePolicyGate({ evidence, policy });
+  const now = new Date().toISOString();
+  const direction: "LONG" | "SHORT" = evidence.thesis.side === "short" ? "SHORT" : "LONG";
+  const requestId =
+    bundle.requestIds.thesisDetail ??
+    bundle.requestIds.assetTheses ??
+    bundle.requestIds.signals ??
+    null;
+  const sourceUrls = (detail.contextNote?.citations ?? [])
+    .map((c) => c.url)
+    .filter((u): u is string => typeof u === "string" && u.startsWith("http"))
+    .slice(0, 3);
+  const snapshot = { ...gate.evidenceSnapshot, holdingCount: bundle.holdingCount };
+  const wrongIf = evidence.thesis.wrongIf?.trim() ?? "";
+  const baseEntry = {
+    assetId: evidence.asset.id,
+    assetSymbol: evidence.asset.symbol,
+    direction,
+    regime: evidence.regime.regime,
+    thesisId,
+    evidenceSnapshot: snapshot,
+    ruleResults: gate.evaluations,
+    sourceUrls,
+    centaurRequestId: requestId,
+  };
+
+  const blockedSummary = (prefix: string) =>
+    `${prefix} ${direction} ${evidence.asset.symbol} — ${gate.blockers.length} blocker${
+      gate.blockers.length === 1 ? "" : "s"
+    }: ${gate.blockers.map((b) => b.ruleId).join(", ")}.`;
+
+  try {
+    if (intent === "refuse") {
+      if (gate.verdict !== "BLOCKED") {
+        return jsonError(
+          409,
+          "NOT_BLOCKED",
+          "This setup passes your guardrails — arm the kill-switch instead of logging a refusal.",
+        );
+      }
+      const entry = createLedgerEntry({
+        id: randomUUID(),
+        timestamp: now,
+        actionType: "TRAP_BLOCKED",
+        verdict: "BLOCKED",
+        summary: blockedSummary("Refused"),
+        ticketId: null,
+        ...baseEntry,
+      });
+      await mutateState((state) => {
+        state.ledger.push(entry);
+      });
+      return Response.json({ ok: true, action: "refused", gate, entry }, { status: 201 });
+    }
+
+    // intent === "arm"
+    const overridden = gate.verdict === "BLOCKED";
+    if (overridden && overrideReason.length < 12) {
+      const entry = createLedgerEntry({
+        id: randomUUID(),
+        timestamp: now,
+        actionType: "TRAP_BLOCKED",
+        verdict: "BLOCKED",
+        summary: blockedSummary("Blocked arm attempt on"),
+        ticketId: null,
+        ...baseEntry,
+      });
+      await mutateState((state) => {
+        state.ledger.push(entry);
+      });
+      return Response.json(
+        {
+          ok: false,
+          error: {
+            code: "BLOCKED_BY_GUARDRAILS",
+            message:
+              "Blocked by guardrails. Log the refusal or supply an override reason of at least 12 characters.",
+          },
+          gate,
+          entry,
+        },
+        { status: 422 },
+      );
+    }
+
+    const ticket = buildWatchbookTicket({
+      id: randomUUID(),
+      evidence,
+      detail,
+      gate,
+      policy,
+      overrideReason: overridden ? overrideReason : null,
+      centaurRequestId: requestId,
+      sourceUrls,
+      leadBackerProfileUrl: bundle.backers[0]?.profileUrl ?? null,
+      now,
+    });
+    const entry = createLedgerEntry({
+      id: randomUUID(),
+      timestamp: now,
+      actionType: overridden ? "CONTRARIAN_OVERRIDE" : "TICKET_APPROVED",
+      verdict: "APPROVED",
+      summary: overridden
+        ? `Overrode ${gate.blockers.length} blocker(s) to arm ${direction} ${evidence.asset.symbol}: ${gate.blockers
+            .map((b) => b.ruleId)
+            .join(", ")}. Reason: "${truncate(overrideReason, 140)}"`
+        : `Armed kill-switch on ${direction} ${evidence.asset.symbol} — ${evidence.thesis.title}. Wrong-if: "${truncate(
+            wrongIf,
+            140,
+          )}"`,
+      ticketId: ticket.id,
+      ...baseEntry,
+      overrideReason: overridden ? overrideReason : null,
+    });
+    await mutateState((state) => {
+      state.tickets.push(ticket);
+      state.ledger.push(entry);
+    });
+    return Response.json({ ok: true, action: "armed", ticket, entry, gate }, { status: 201 });
+  } catch (err) {
+    return jsonError(
+      500,
+      "STORE_WRITE_FAILED",
+      err instanceof Error ? err.message : "Could not write to the store.",
+    );
+  }
+}

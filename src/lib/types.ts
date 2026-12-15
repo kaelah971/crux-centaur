@@ -1,0 +1,669 @@
+// Shared domain types for CRUX.
+// Shapes below match the live Centaur API v2 responses (https://api.centaur.io/v2)
+// as observed on 2026-12-15. They are intentionally lean: optional fields stay optional.
+
+export type Side = "long" | "short";
+
+/* ------------------------------------------------------------------ */
+/* Centaur API v2 — directory & signals                                */
+/* ------------------------------------------------------------------ */
+
+export interface AssetInfo {
+  id: number;
+  name: string;
+  symbol: string;
+  slug: string | null;
+  assetClass?: string;
+  resolvedAssetClass?: string;
+}
+
+export interface CrowdFadeRow {
+  assetId: number;
+  direction: string; // crowded side
+  traderCount: number;
+  positionCount: number;
+  pricedEntries?: number;
+  averageEntry?: number | null;
+  currentPrice?: number | null;
+  currentQuoteAt?: string | null;
+  priceStatus?: string;
+  openReturnPercent: number | null;
+  net: number;
+  fadeDirection: string; // opposite of the crowded side
+}
+
+export interface SmartMoneyCohort {
+  direction: string;
+  longs: number;
+  shorts: number;
+  net: number;
+  eligibleCount: number;
+  netPercent: number;
+  averageEntry?: number | null;
+  currentPrice?: number | null;
+  currentQuoteAt?: string | null;
+  priceStatus?: string;
+  openReturnPercent: number | null;
+}
+
+export interface SmartMoneyRow {
+  assetId: number;
+  gap: number;
+  smart: SmartMoneyCohort;
+  crowd: SmartMoneyCohort;
+}
+
+export interface EarlyOpportunityRow {
+  assetId: number;
+  direction: string;
+  traderCount: number;
+  positionCount: number;
+  pricedEntries?: number;
+  averageEntry?: number | null;
+  currentPrice?: number | null;
+  currentQuoteAt?: string | null;
+  priceStatus?: string;
+  openReturnPercent: number | null;
+  historicalPrice?: number | null;
+  historicalQuoteAt?: string | null;
+  movementPercent: number | null;
+}
+
+export interface SpecialistIdeaRow {
+  assetId: number;
+  direction: string;
+  traderCount: number;
+  positionCount: number;
+  pricedEntries?: number;
+  averageEntry?: number | null;
+  currentPrice?: number | null;
+  currentQuoteAt?: string | null;
+  priceStatus?: string;
+  openReturnPercent: number | null;
+  specialists: { traderId: number; evaluatedCount: number; winRatePercent: number }[];
+}
+
+export interface TrendingRow {
+  assetId: number;
+  direction: string;
+  traderCount: number;
+  positionCount: number;
+  pricedEntries?: number;
+  averageEntry?: number | null;
+  currentPrice?: number | null;
+  currentQuoteAt?: string | null;
+  priceStatus?: string;
+  openReturnPercent: number | null;
+  countBefore: number;
+  netNow: number;
+  netBefore: number;
+  delta: number;
+}
+
+export interface AssetSignals {
+  crowdFade?: CrowdFadeRow;
+  smartMoney?: SmartMoneyRow;
+  earlyOpportunity?: EarlyOpportunityRow;
+  specialistIdea?: SpecialistIdeaRow;
+  trending?: TrendingRow;
+}
+
+export interface AssetPositioningRow {
+  assetId: number;
+  openLongPositionsCount: number;
+  openShortPositionsCount: number;
+  totalOpenPositionsCount: number;
+  distinctHoldersCount: number;
+  longPercentage: number | null;
+  shortPercentage: number | null;
+  dataComputedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Centaur API v2 — theses                                             */
+/* ------------------------------------------------------------------ */
+
+export interface Citation {
+  title: string;
+  url: string;
+  publishedOn?: string | null;
+}
+
+export interface ThesisCheck {
+  citations?: Citation[];
+}
+
+export interface ThesisEnd {
+  at?: string | null;
+  reason?: string | null; // invalidated | target_hit | expired | played_out | ...
+  reasonId?: number | null;
+  silenceDays?: number | null;
+  check?: ThesisCheck | null;
+}
+
+export interface ThesisDebate {
+  id: number;
+  crux: string;
+  counterpartIds: number[];
+}
+
+export interface ThesisSummary {
+  id: number;
+  assetId?: number;
+  kind: string; // standard | technical
+  side: string; // long | short | both
+  title: string;
+  statement: string;
+  category?: string | null;
+  horizon?: string | null;
+  mustBeTrue?: string | null;
+  wrongIf?: string | null;
+  status: string; // active | emerging | stale | ended reasons
+  importance: number;
+  backerCount: number;
+  firstVoicedAt?: string | null;
+  lastSupportAt?: string | null;
+  end?: ThesisEnd | null;
+  debate?: ThesisDebate | null;
+  supportCounts?: { voices: number; tradeEvents: number; tradeViews: number };
+  latestSupport?: { kind: string; id: number; traderId: number; at: string }[];
+}
+
+export interface ThesisReasonSource {
+  messageId?: string | null;
+  title?: string | null;
+  statement?: string | null;
+  mustBeTrue?: string | null;
+  wrongIf?: string | null;
+  target?: string | null;
+  truncated?: boolean;
+}
+
+export interface ThesisReason {
+  id: number;
+  side?: string;
+  category?: string | null;
+  horizon?: string | null;
+  wrongIfLevel?: number | null;
+  wrongIfClose?: string | null;
+  targetLevel?: number | null;
+  expiresAt?: string | null;
+  messageWrittenAt?: string | null;
+  hasQualifyingRow?: boolean;
+  attachedThesisId?: number | null;
+  end?: unknown;
+  source?: ThesisReasonSource | null;
+}
+
+export interface ThesisHolding {
+  positionId: number;
+  direction: string;
+  openedAt: string;
+}
+
+export interface ThesisBacker {
+  traderId: number;
+  traderName: string;
+  muted?: boolean;
+  counts: boolean;
+  reachWeight?: number;
+  boost?: number;
+  decay?: number;
+  weight: number;
+  firstVoicedAt?: string | null;
+  lastVoicedAt?: string | null;
+  lastSupportAt?: string | null;
+  holding: ThesisHolding | null;
+  reasonsTotal?: number;
+  reasons?: ThesisReason[];
+}
+
+export interface ThesisLink {
+  kind: string;
+  id: number;
+  traderId: number;
+  supportAt?: string;
+  direction?: string;
+  eventType?: string | null;
+  messageId?: string | null;
+}
+
+export interface ThesisContextNote {
+  text: string;
+  checkedAt?: string;
+  citations?: Citation[];
+}
+
+export interface ThesisDetailData {
+  requestedId: number;
+  thesisId: number;
+  mergedFromId: number | null;
+  generation?: unknown;
+  contextNote?: ThesisContextNote | null;
+  thesis: ThesisSummary | null;
+  backers: { items: ThesisBacker[]; total: number; returned: number } | null;
+  links?: { items: ThesisLink[]; total: number; nextCursor?: string | null } | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Centaur API v2 — trader stats                                       */
+/* ------------------------------------------------------------------ */
+
+export interface TraderPerformanceWindow {
+  window: "1D" | "7D" | "30D" | string;
+  averageReturnPercentage: number | null;
+  medianReturnPercentage: number | null;
+  winRatePercentage: number | null;
+  sharpeRatio: number | null;
+  positionsCount: number;
+  coverage?: {
+    sampledPositionsCount: number;
+    scoredPositionsCount: number;
+    ratio: number;
+  };
+}
+
+export interface TraderStatsRow {
+  traderId: number;
+  source?: {
+    platform?: string;
+    handle?: string | null;
+    displayName?: string | null;
+    profileUrl?: string | null;
+    avatarUrl?: string | null;
+    audienceCount?: number | null;
+  } | null;
+  tags?: { category: string; name: string }[];
+  summary: {
+    timeBasedPerformances: {
+      "1D": TraderPerformanceWindow;
+      "7D": TraderPerformanceWindow;
+      "30D": TraderPerformanceWindow;
+    };
+    assetFocus?: { assetId: number; positionsCount: number; sharePercentage: number }[];
+    directionBias?: {
+      label: string;
+      longCount: number;
+      shortCount: number;
+      longPercentage: number | null;
+      shortPercentage: number | null;
+    };
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* CRUX — regimes, evidence, policy gate                               */
+/* ------------------------------------------------------------------ */
+
+export type MarketRegime =
+  | "EXIT_LIQUIDITY_TRAP"
+  | "STEALTH_ALPHA"
+  | "CROWDED_MOMENTUM"
+  | "NEUTRAL_DISCOVERY";
+
+export interface RegimeFlags {
+  crowdFade: boolean;
+  smartMoneyDivergence: boolean;
+  earlyOpportunity: boolean;
+  specialistIdea: boolean;
+  trending: boolean;
+}
+
+export interface RegimeClassification {
+  assetId: number;
+  symbol: string;
+  name: string;
+  regime: MarketRegime;
+  label: string;
+  headline: string;
+  subline: string;
+  /** Side that is crowded / on the wrong side of leadership. Null when no trap. */
+  trapSide: Side | null;
+  /** Leaders' direction in the Smart Money vs Crowd view, when the asset is in it. */
+  smartDirection: string | null;
+  /** Crowd direction in the Smart Money vs Crowd view, else the crowded side of a Crowd Fade. */
+  crowdDirection: string | null;
+  flags: RegimeFlags;
+  /** Deterministic ordering score inside a regime bucket. */
+  strength: number;
+}
+
+export interface EntryReference {
+  averageEntry: number;
+  currentPrice: number;
+  source: string;
+  asOf: string | null;
+}
+
+export interface LeadPerformance {
+  window: "30D";
+  winRatePercentage: number | null;
+  positionsCount: number;
+  sampledPositionsCount: number | null;
+  sharpeRatio: number | null;
+  medianReturnPercentage: number | null;
+}
+
+export interface GateEvidence {
+  asset: AssetInfo;
+  regime: RegimeClassification;
+  thesis: ThesisSummary;
+  leadBacker: {
+    traderId: number;
+    traderName: string;
+    weight: number;
+    holding: ThesisHolding | null;
+  } | null;
+  leadPerformance: LeadPerformance | null;
+  entryReference: EntryReference | null;
+}
+
+export interface GuardrailPolicy {
+  minSampleSize: number;
+  minWinRatePct: number;
+  minSharpeRatio: number | null;
+  maxEntryDriftPct: number;
+  blockExitLiquidityTraps: boolean;
+  requireWrongIfTrigger: boolean;
+  requireLiveThesis: boolean;
+  maxBackerAttritionPct: number;
+}
+
+export type RuleId =
+  | "EXIT_LIQUIDITY_TRAP_CHECK"
+  | "DIRECTIONAL_THESIS_CHECK"
+  | "LEAD_BACKER_SAMPLE_FLOOR"
+  | "LEAD_BACKER_WIN_RATE_FLOOR"
+  | "LEAD_BACKER_SHARPE_FLOOR"
+  | "ENTRY_DRIFT_GUARDRAIL"
+  | "THESIS_WRONG_IF_REQUIRED"
+  | "THESIS_LIVE_CHECK";
+
+export interface RuleEvaluation {
+  ruleId: RuleId;
+  label: string;
+  passed: boolean;
+  severity: "BLOCKER" | "INFO";
+  actualDisplay: string;
+  thresholdDisplay: string;
+  reason: string;
+}
+
+export interface GateEvidenceSnapshot {
+  winRatePct: number | null;
+  sampleSize: number | null;
+  sharpeRatio: number | null;
+  smartMoneyDirection: string | null;
+  crowdDirection: string | null;
+  trapSide: string | null;
+  entryDriftPct: number | null;
+  wrongIfCount: number;
+  backerCount: number | null;
+  holdingCount: number | null;
+  wrongIf: string | null;
+}
+
+export interface PolicyGateResult {
+  verdict: "APPROVED" | "BLOCKED";
+  passedCount: number;
+  totalRules: number;
+  blockers: RuleEvaluation[];
+  evaluations: RuleEvaluation[];
+  evidenceSnapshot: GateEvidenceSnapshot;
+}
+
+/* ------------------------------------------------------------------ */
+/* CRUX — tickets, ledger, store                                       */
+/* ------------------------------------------------------------------ */
+
+export type KillSwitchStatus = "ARMED" | "WARNING" | "KILL_SWITCH_TRIGGERED" | "CLOSED";
+
+export interface WatchbookTicket {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  lastCheckedAt: string | null;
+  status: KillSwitchStatus;
+  mode: "LIVE_CENTAUR_DATA";
+  assetId: number;
+  assetSymbol: string;
+  assetName: string;
+  direction: "LONG" | "SHORT";
+  regimeAtLock: MarketRegime;
+  thesisId: number;
+  thesisTitle: string;
+  thesisStatement: string;
+  mustBeTrue: string | null;
+  wrongIf: string;
+  category: string | null;
+  horizon: string | null;
+  debateCrux: string | null;
+  leadBackerName: string;
+  leadBackerTraderId: number | null;
+  leadBackerProfileUrl: string | null;
+  leadWinRatePct: number | null;
+  leadSampleSize: number | null;
+  entryDriftPctAtLock: number | null;
+  // snapshot at lock
+  initialBackerCount: number;
+  initialHoldingCount: number;
+  initialHoldingBackerIds: number[];
+  initialImportance: number;
+  initialSmartDirection: string | null;
+  lockedAtPrice: number | null;
+  averageEntryPrice: number | null;
+  // live state
+  currentBackerCount: number;
+  currentHoldingCount: number;
+  currentHoldingBackerIds: number[];
+  liveBackerCount: number | null;
+  liveThesisStatus: string | null;
+  liveEndReason: string | null;
+  liveSmartDirection: string | null;
+  backerAttritionPct: number;
+  holdingAttritionPct: number;
+  triggeredReasons: string[];
+  warnings: string[];
+  // policy + audit
+  maxBackerAttritionPct: number;
+  policySnapshot: GuardrailPolicy;
+  overrideReason: string | null;
+  gateVerdictAtCreation: "APPROVED" | "BLOCKED_OVERRIDDEN";
+  centaurRequestId: string | null;
+  sourceUrls: string[];
+  closedAt: string | null;
+  closeNote: string | null;
+}
+
+export type KillSwitchInput = {
+  thesisId: number;
+  status: string;
+  importance: number;
+  backerCount: number;
+  end: ThesisEnd | null;
+  mergedIntoThesisId?: number | null;
+};
+
+export interface KillSwitchLiveInput {
+  thesis: KillSwitchInput | null;
+  backers: Pick<ThesisBacker, "traderId" | "holding" | "counts">[] | null;
+  smartDirection: string | null;
+  manualWrongIf?: boolean;
+}
+
+export interface KillSwitchEvaluation {
+  ticketId: string;
+  previousStatus: KillSwitchStatus;
+  nextStatus: KillSwitchStatus;
+  shouldFireAlert: boolean;
+  triggeredReasons: string[];
+  warnings: string[];
+  initialBackerCount: number;
+  currentBackerCount: number;
+  backerAttritionPct: number;
+  initialHoldingCount: number;
+  currentHoldingCount: number;
+  holdingAttritionPct: number;
+  thesisStatus: string | null;
+  thesisEndReason: string | null;
+  checkedAt: string;
+}
+
+export type LedgerActionType =
+  | "TRAP_BLOCKED"
+  | "TICKET_APPROVED"
+  | "CONTRARIAN_OVERRIDE"
+  | "KILL_SWITCH_FIRED"
+  | "TICKET_CLOSED";
+
+export type LedgerVerdict = "APPROVED" | "BLOCKED" | "TRIGGERED" | "CLOSED";
+
+export interface ProofLedgerEntry {
+  id: string;
+  timestamp: string;
+  actionType: LedgerActionType;
+  assetId: number;
+  assetSymbol: string;
+  direction: "LONG" | "SHORT";
+  regime: MarketRegime;
+  verdict: LedgerVerdict;
+  summary: string;
+  thesisId: number | null;
+  ticketId: string | null;
+  evidenceSnapshot: GateEvidenceSnapshot;
+  ruleResults: RuleEvaluation[];
+  triggeredReasons: string[];
+  overrideReason: string | null;
+  sourceUrls: string[];
+  centaurRequestId: string | null;
+}
+
+export interface WebhookEventLog {
+  id: string;
+  type: string;
+  occurredAt: string | null;
+  sequence: number | null;
+  receivedAt: string;
+  summary: string;
+  test: boolean;
+}
+
+export interface StoreState {
+  version: 1;
+  tickets: WatchbookTicket[];
+  ledger: ProofLedgerEntry[];
+  webhookEvents: WebhookEventLog[];
+}
+
+export interface LedgerStats {
+  trapsBlocked: number;
+  ticketsArmed: number;
+  overrides: number;
+  killSwitchesFired: number;
+  ticketsClosed: number;
+  activeTickets: number;
+  triggeredTickets: number;
+}
+
+/* ------------------------------------------------------------------ */
+/* CRUX — hydrated API payloads                                        */
+/* ------------------------------------------------------------------ */
+
+export interface RadarItem {
+  asset: AssetInfo;
+  regime: RegimeClassification;
+  signals: AssetSignals;
+  thesisCount: number;
+  topThesis: {
+    id: number;
+    side: string;
+    title: string;
+    status: string;
+    importance: number;
+    backerCount: number;
+    hasDebate: boolean;
+  } | null;
+}
+
+export interface RadarData {
+  generatedAt: string;
+  items: RadarItem[];
+  theses: ThesisSummary[];
+  assetMap: Record<string, AssetInfo>;
+  degraded: { source: string; message: string }[];
+  windows: { trendingWindowDays: number };
+  universe: { signalsLoaded: number; thesesLoaded: number };
+}
+
+export interface BackerRow {
+  traderId: number;
+  traderName: string;
+  weight: number;
+  counts: boolean;
+  holding: ThesisHolding | null;
+  lastVoicedAt: string | null;
+  reasonsTotal: number;
+  handle: string | null;
+  profileUrl: string | null;
+  winRate30d: number | null;
+  scored30d: number | null;
+  sampled30d: number | null;
+  sharpe30d: number | null;
+}
+
+export interface InspectBundle {
+  generatedAt: string;
+  asset: AssetInfo;
+  regime: RegimeClassification;
+  signals: AssetSignals;
+  theses: ThesisSummary[];
+  selectedThesis: {
+    summary: ThesisSummary;
+    detail: ThesisDetailData | null;
+    debateCounterpart: {
+      id: number;
+      title: string;
+      side: string;
+      status: string;
+      importance: number;
+      backerCount: number;
+    } | null;
+  } | null;
+  backers: BackerRow[];
+  holdingCount: number;
+  evidence: GateEvidence | null;
+  requestIds: Record<string, string | null>;
+}
+
+export interface GraveyardItem {
+  thesis: ThesisSummary;
+  asset: AssetInfo;
+}
+
+export interface LedgerPageData {
+  entries: ProofLedgerEntry[];
+  tickets: WatchbookTicket[];
+  stats: LedgerStats;
+  graveyard: GraveyardItem[];
+  graveyardError: string | null;
+  webhook: WebhookStatus;
+}
+
+export interface WebhookEndpointInfo {
+  id: string;
+  url: string;
+  description: string | null;
+  status: string;
+  eventTypes: string[];
+  payloadSchemaVersion: number | null;
+  createdAt: string | null;
+}
+
+export interface WebhookStatus {
+  available: boolean;
+  code: string | null;
+  message: string;
+  receiverConfigured: boolean;
+  endpoints: WebhookEndpointInfo[];
+  events: WebhookEventLog[];
+}

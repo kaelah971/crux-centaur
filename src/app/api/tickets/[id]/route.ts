@@ -1,0 +1,235 @@
+import { randomUUID } from "node:crypto";
+import type { NextRequest } from "next/server";
+import { describeCentaurError } from "@/lib/centaur";
+import { applyKillSwitchEvaluation, evaluateKillSwitch } from "@/lib/crux-engine";
+import { truncate } from "@/lib/format";
+import { fetchSmartMoney, fetchThesisDetail } from "@/lib/hydrate";
+import { jsonError } from "@/lib/http";
+import { createLedgerEntry, ticketEvidenceSnapshot } from "@/lib/ledger";
+import { mutateState, readState } from "@/lib/store";
+import type { KillSwitchInput, WatchbookTicket } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+function heldIdsFrom(
+  backers: { traderId: number; holding: unknown }[] | null,
+  fallback: number[],
+): number[] {
+  if (!backers) return fallback;
+  return backers
+    .filter((b) => b.holding != null)
+    .map((b) => b.traderId)
+    .sort((a, b) => a - b);
+}
+
+function liveThesisFromTicket(ticket: WatchbookTicket): KillSwitchInput | null {
+  if (!ticket.liveThesisStatus && !ticket.liveEndReason) return null;
+  return {
+    thesisId: ticket.thesisId,
+    status: ticket.liveThesisStatus ?? "active",
+    importance: ticket.initialImportance,
+    backerCount: ticket.currentBackerCount,
+    end: ticket.liveEndReason ? { reason: ticket.liveEndReason, at: null } : null,
+  };
+}
+
+export async function POST(req: NextRequest, ctx: RouteParams) {
+  const { id } = await ctx.params;
+  let body: Record<string, unknown> = {};
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    body = {};
+  }
+  const action = typeof body.action === "string" ? body.action : "sync";
+  if (!["sync", "close", "manual_wrong_if"].includes(action)) {
+    return jsonError(400, "INVALID_ACTION", "action must be 'sync', 'close' or 'manual_wrong_if'.");
+  }
+
+  let existing: WatchbookTicket | undefined;
+  try {
+    const state = await readState();
+    existing = state.tickets.find((t) => t.id === id);
+  } catch (err) {
+    return jsonError(500, "STORE_READ_FAILED", err instanceof Error ? err.message : "Could not read store.");
+  }
+  if (!existing) return jsonError(404, "TICKET_NOT_FOUND", "No watchbook ticket with that id.");
+  if (existing.status === "CLOSED" && action !== "close") {
+    return jsonError(409, "TICKET_CLOSED", "This ticket is closed. Arm a new ticket from the Radar.");
+  }
+
+  const now = new Date().toISOString();
+
+  /* ------------------------------- close -------------------------------- */
+  if (action === "close") {
+    if (existing.status === "CLOSED") {
+      return Response.json({ ok: true, action: "close", ticket: existing, entry: null });
+    }
+    const note = typeof body.note === "string" ? body.note.trim().slice(0, 240) : "";
+    const updated: WatchbookTicket = {
+      ...existing,
+      status: "CLOSED",
+      closedAt: now,
+      closeNote: note || null,
+      updatedAt: now,
+    };
+    const entry = createLedgerEntry({
+      id: randomUUID(),
+      timestamp: now,
+      actionType: "TICKET_CLOSED",
+      verdict: "CLOSED",
+      assetId: existing.assetId,
+      assetSymbol: existing.assetSymbol,
+      direction: existing.direction,
+      regime: existing.regimeAtLock,
+      summary: `Closed ${existing.direction} ${existing.assetSymbol} ticket (was ${existing.status})${
+        note ? ` — ${truncate(note, 140)}` : ""
+      }.`,
+      thesisId: existing.thesisId,
+      ticketId: existing.id,
+      evidenceSnapshot: ticketEvidenceSnapshot(updated),
+      ruleResults: [],
+      triggeredReasons: existing.triggeredReasons,
+      overrideReason: existing.overrideReason,
+      sourceUrls: existing.sourceUrls,
+      centaurRequestId: null,
+    });
+    await mutateState((state) => {
+      const t = state.tickets.find((x) => x.id === id);
+      if (t) Object.assign(t, updated);
+      state.ledger.push(entry);
+    });
+    return Response.json({ ok: true, action: "close", ticket: updated, entry });
+  }
+
+  /* --------------------------- manual wrong-if -------------------------- */
+  if (action === "manual_wrong_if") {
+    const evaluation = evaluateKillSwitch({
+      ticket: existing,
+      live: {
+        thesis: liveThesisFromTicket(existing),
+        backers: null,
+        smartDirection: existing.liveSmartDirection,
+        manualWrongIf: true,
+      },
+      now,
+    });
+    const updated = applyKillSwitchEvaluation(existing, evaluation);
+    const entry = evaluation.shouldFireAlert
+      ? createLedgerEntry({
+          id: randomUUID(),
+          timestamp: now,
+          actionType: "KILL_SWITCH_FIRED",
+          verdict: "TRIGGERED",
+          assetId: existing.assetId,
+          assetSymbol: existing.assetSymbol,
+          direction: existing.direction,
+          regime: existing.regimeAtLock,
+          summary: `Kill-switch fired on ${existing.direction} ${existing.assetSymbol} — wrong-if confirmed by user: "${truncate(
+            existing.wrongIf,
+            140,
+          )}"`,
+          thesisId: existing.thesisId,
+          ticketId: existing.id,
+          evidenceSnapshot: ticketEvidenceSnapshot(updated),
+          ruleResults: [],
+          triggeredReasons: evaluation.triggeredReasons,
+          overrideReason: existing.overrideReason,
+          sourceUrls: existing.sourceUrls,
+          centaurRequestId: null,
+        })
+      : null;
+    await mutateState((state) => {
+      const t = state.tickets.find((x) => x.id === id);
+      if (t) Object.assign(t, updated);
+      if (entry) state.ledger.push(entry);
+    });
+    return Response.json({ ok: true, action: "manual_wrong_if", ticket: updated, evaluation, entry });
+  }
+
+  /* -------------------------------- sync -------------------------------- */
+  let detailRes;
+  let smartRows: { assetId: number; smart?: { direction?: string } }[] = [];
+  try {
+    detailRes = await fetchThesisDetail(existing.thesisId);
+  } catch (err) {
+    return jsonError(502, "CENTAUR_ERROR", describeCentaurError(err));
+  }
+  try {
+    const sm = await fetchSmartMoney();
+    smartRows = sm.data.results ?? [];
+  } catch {
+    smartRows = [];
+  }
+  const d = detailRes.data;
+  const liveThesis: KillSwitchInput | null = d.thesis
+    ? {
+        thesisId: d.thesisId ?? d.thesis.id,
+        status: d.thesis.status,
+        importance: d.thesis.importance,
+        backerCount: d.thesis.backerCount,
+        end: d.thesis.end ?? null,
+        mergedIntoThesisId: d.thesisId !== existing.thesisId ? d.thesisId : null,
+      }
+    : null;
+  const backers = d.backers?.items ?? null;
+  const smartRow = smartRows.find((r) => r.assetId === existing.assetId) ?? null;
+  const liveSmartDirection = smartRow?.smart?.direction ?? null;
+  const nextHoldingIds = heldIdsFrom(backers, existing.currentHoldingBackerIds);
+
+  const evaluation = evaluateKillSwitch({
+    ticket: existing,
+    live: { thesis: liveThesis, backers, smartDirection: liveSmartDirection },
+    now,
+  });
+  const updated = applyKillSwitchEvaluation(existing, evaluation, {
+    liveSmartDirection,
+    currentHoldingBackerIds: nextHoldingIds,
+  });
+  const entry = evaluation.shouldFireAlert
+    ? createLedgerEntry({
+        id: randomUUID(),
+        timestamp: now,
+        actionType: "KILL_SWITCH_FIRED",
+        verdict: "TRIGGERED",
+        assetId: existing.assetId,
+        assetSymbol: existing.assetSymbol,
+        direction: existing.direction,
+        regime: existing.regimeAtLock,
+        summary: `Kill-switch fired on ${existing.direction} ${existing.assetSymbol} — ${evaluation.triggeredReasons.join(
+          " | ",
+        )}`,
+        thesisId: existing.thesisId,
+        ticketId: existing.id,
+        evidenceSnapshot: ticketEvidenceSnapshot(updated),
+        ruleResults: [],
+        triggeredReasons: evaluation.triggeredReasons,
+        overrideReason: existing.overrideReason,
+        sourceUrls: existing.sourceUrls,
+        centaurRequestId: detailRes.requestId,
+      })
+    : null;
+
+  try {
+    await mutateState((state) => {
+      const t = state.tickets.find((x) => x.id === id);
+      if (t) Object.assign(t, updated);
+      if (entry) state.ledger.push(entry);
+    });
+  } catch (err) {
+    return jsonError(500, "STORE_WRITE_FAILED", err instanceof Error ? err.message : "Could not write store.");
+  }
+
+  return Response.json({
+    ok: true,
+    action: "sync",
+    ticket: updated,
+    evaluation,
+    entry,
+    requestId: detailRes.requestId,
+  });
+}

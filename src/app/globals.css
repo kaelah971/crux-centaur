@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #06080c;
+  --panel: #0c1017;
+  --panel-2: #111722;
+  --line: #1b2331;
+  --line-2: #2a3548;
+  --fg: #e9edf5;
+  --fg-dim: #adb6c7;
+  --mute: #7b8699;
+  --brand: #d4ff5f;
+  --trap: #ff5d73;
+  --alpha: #3fe0a0;
+  --warn: #f5b942;
+  --info: #7aa7ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-dim: var(--fg-dim);
+  --color-mute: var(--mute);
+  --color-brand: var(--brand);
+  --color-trap: var(--trap);
+  --color-alpha: var(--alpha);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-display), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 10% -12%, rgba(212, 255, 95, 0.055), transparent 62%),
+    radial-gradient(900px 520px at 94% -12%, rgba(122, 167, 255, 0.075), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.021) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.021) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    44px 44px,
+    44px 44px;
+  background-position:
+    top left,
+    top left,
+    -1px -1px,
+    -1px -1px;
+  background-attachment: fixed;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" on, "cv01" on;
+}
+
+::selection {
+  background: rgba(212, 255, 95, 0.28);
+  color: #ffffff;
+}
+
+/* Thin scrollbars for scroll panes */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #283246 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #232d3f;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: #35435c;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Range inputs */
+input[type="range"].crux-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(212, 255, 95, 0.55) var(--fill, 50%), #222c3d var(--fill, 50%));
+  outline: none;
+}
+input[type="range"].crux-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid #0a0d12;
+  box-shadow: 0 0 0 1px rgba(212, 255, 95, 0.45);
+  cursor: pointer;
+}
+input[type="range"].crux-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid #0a0d12;
+  box-shadow: 0 0 0 1px rgba(212, 255, 95, 0.45);
+  cursor: pointer;
+}
+input[type="range"].crux-range:disabled {
+  opacity: 0.5;
+}
+
+@keyframes crux-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: crux-fade-up 0.22s ease-out both;
+}
+
+@keyframes crux-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.animate-sweep {
+  animation: crux-sweep 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-sweep,
+  .animate-ping,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
 }
