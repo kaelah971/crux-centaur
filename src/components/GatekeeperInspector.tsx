@@ -206,6 +206,21 @@ export function GatekeeperInspector({
   const totalBackers = detail?.backers?.total ?? thesis?.backerCount ?? 0;
   const contextNote = detail?.contextNote ?? null;
 
+  const cardQuery = thesis
+    ? new URLSearchParams({
+        assetId: String(asset.id),
+        thesisId: String(thesis.id),
+        preset: presetId,
+        sample: String(policy.minSampleSize),
+        win: String(policy.minWinRatePct),
+        drift: String(policy.maxEntryDriftPct),
+        trap: policy.blockExitLiquidityTraps ? "1" : "0",
+        wrongif: policy.requireWrongIfTrigger ? "1" : "0",
+        live: policy.requireLiveThesis ? "1" : "0",
+        ...(policy.minSharpeRatio !== null ? { sharpe: String(policy.minSharpeRatio) } : {}),
+      })
+    : null;
+
   async function submit(intent: "refuse" | "arm", mode: "refuse" | "arm" | "override") {
     if (!thesis) return;
     setBusy(mode);
@@ -319,7 +334,7 @@ export function GatekeeperInspector({
                 : (GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label.toLowerCase() ?? "")}
             </span>
             <a
-              href={`/api/card?assetId=${asset.id}&thesisId=${thesis.id}&preset=${presetId}`}
+              href={`/api/card?${cardQuery?.toString() ?? ""}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-mono text-[9.5px] text-info/90 underline decoration-info/30 underline-offset-2 hover:decoration-info"

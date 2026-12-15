@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
 import { buildInspectBundle } from "@/lib/hydrate";
-import { evaluatePolicyGate, GUARDRAIL_PRESETS, policyForPreset, type PolicyPresetId } from "@/lib/policy-engine";
+import {
+  evaluatePolicyGate,
+  GUARDRAIL_PRESETS,
+  policyForPreset,
+  sanitizePolicy,
+  type PolicyPresetId,
+} from "@/lib/policy-engine";
 import { fmtPct, signed, truncate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -70,12 +76,34 @@ export async function GET(req: NextRequest) {
 
   const { asset, regime, signals, selectedThesis, evidence } = bundle;
   const thesis = selectedThesis?.summary ?? null;
-  const policy = policyForPreset(presetId);
+  const basePolicy = policyForPreset(presetId);
+  const numeric = (key: string, fallback: number) => {
+    if (!sp.has(key)) return fallback;
+    const n = Number(sp.get(key));
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const bool = (key: string, fallback: boolean) => {
+    if (!sp.has(key)) return fallback;
+    return sp.get(key) === "1";
+  };
+  const custom = ["sample", "win", "drift", "trap", "wrongif", "live", "sharpe"].some((k) => sp.has(k));
+  const policy = sanitizePolicy({
+    ...basePolicy,
+    minSampleSize: numeric("sample", basePolicy.minSampleSize),
+    minWinRatePct: numeric("win", basePolicy.minWinRatePct),
+    maxEntryDriftPct: numeric("drift", basePolicy.maxEntryDriftPct),
+    blockExitLiquidityTraps: bool("trap", basePolicy.blockExitLiquidityTraps),
+    requireWrongIfTrigger: bool("wrongif", basePolicy.requireWrongIfTrigger),
+    requireLiveThesis: bool("live", basePolicy.requireLiveThesis),
+    minSharpeRatio: sp.has("sharpe") ? numeric("sharpe", basePolicy.minSharpeRatio ?? 0.5) : basePolicy.minSharpeRatio,
+  });
   const gate = evidence ? evaluatePolicyGate({ evidence, policy }) : null;
   const approved = gate?.verdict === "APPROVED";
   const verdictColor = approved ? "#3fe0a0" : "#ff5d73";
   const regimeColor = REGIME_COLOR[regime.regime] ?? "#9aa5b8";
-  const presetLabel = GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label ?? "Discipline";
+  const presetLabel = custom
+    ? "custom"
+    : (GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label ?? "Discipline");
 
   const cf = signals.crowdFade;
   const sm = signals.smartMoney;
