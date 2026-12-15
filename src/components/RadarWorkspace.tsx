@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -89,6 +89,19 @@ export function RadarWorkspace({
   } | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const inspectorRef = useRef<HTMLElement | null>(null);
+  const radarRef = useRef<HTMLElement | null>(null);
+
+  // On phones/tablets the inspector renders below the radar list. When a card is tapped,
+  // bring the Gatekeeper into view so the tap visibly does something.
+  const revealInspector = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(max-width: 1279px)").matches) {
+      window.setTimeout(() => {
+        inspectorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+  }, []);
 
   const requestKey = selected
     ? `${selected.assetId}:${selected.thesisId ?? "auto"}:${reloadTick}`
@@ -155,14 +168,22 @@ export function RadarWorkspace({
     [data.items, filter],
   );
 
-  const selectAsset = useCallback((item: RadarItem) => {
-    setSelected({ assetId: item.asset.id, thesisId: item.topThesis?.id ?? null });
-  }, []);
+  const selectAsset = useCallback(
+    (item: RadarItem) => {
+      setSelected({ assetId: item.asset.id, thesisId: item.topThesis?.id ?? null });
+      revealInspector();
+    },
+    [revealInspector],
+  );
 
-  const selectThesisRow = useCallback((thesis: ThesisSummary) => {
-    if (typeof thesis.assetId !== "number") return;
-    setSelected({ assetId: thesis.assetId, thesisId: thesis.id });
-  }, []);
+  const selectThesisRow = useCallback(
+    (thesis: ThesisSummary) => {
+      if (typeof thesis.assetId !== "number") return;
+      setSelected({ assetId: thesis.assetId, thesisId: thesis.id });
+      revealInspector();
+    },
+    [revealInspector],
+  );
 
   async function refreshRadar() {
     setRefreshing(true);
@@ -187,7 +208,11 @@ export function RadarWorkspace({
     <main className="mx-auto max-w-[1640px] px-4 py-5 lg:px-6">
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,600px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,660px)]">
         {/* ------------------------------ Left: radar ------------------------------ */}
-        <section className="min-w-0 rounded-2xl border border-line bg-panel/75 backdrop-blur-sm">
+        <section
+          ref={radarRef}
+          id="radar"
+          className="min-w-0 scroll-mt-[84px] rounded-2xl border border-line bg-panel/75 backdrop-blur-sm"
+        >
           <div className="flex flex-wrap items-center gap-3 border-b border-line/80 px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
               <Radar className="h-4 w-4 text-brand" />
@@ -284,7 +309,7 @@ export function RadarWorkspace({
           )}
 
           {tab === "signals" ? (
-            <div className="scroll-thin mt-1.5 max-h-none space-y-2 p-3 sm:p-4 xl:max-h-[calc(100vh-238px)] xl:overflow-y-auto">
+            <div className="scroll-thin mt-1.5 max-h-[58vh] space-y-2 overflow-y-auto p-3 sm:p-4 xl:max-h-[calc(100vh-238px)]">
               {filteredItems.length === 0 && (
                 <div className="rounded-xl border border-dashed border-line2 bg-panel2/40 p-6 text-center">
                   <p className="text-[13px] text-dim">No assets in this bucket right now.</p>
@@ -363,7 +388,7 @@ export function RadarWorkspace({
               })}
             </div>
           ) : (
-            <div className="scroll-thin mt-2 max-h-none space-y-2 p-3 sm:p-4 xl:max-h-[calc(100vh-190px)] xl:overflow-y-auto">
+            <div className="scroll-thin mt-2 max-h-[58vh] space-y-2 overflow-y-auto p-3 sm:p-4 xl:max-h-[calc(100vh-190px)]">
               {data.theses.length === 0 && (
                 <div className="rounded-xl border border-dashed border-line2 bg-panel2/40 p-6 text-center text-[13px] text-dim">
                   No live theses returned by Centaur right now.
@@ -444,7 +469,23 @@ export function RadarWorkspace({
         </section>
 
         {/* --------------------------- Right: inspector --------------------------- */}
-        <aside className="min-w-0 xl:sticky xl:top-[82px] xl:max-h-[calc(100vh-98px)] xl:overflow-y-auto xl:rounded-2xl xl:border xl:border-line xl:bg-panel/80 xl:backdrop-blur-sm scroll-thin">
+        <aside
+          ref={inspectorRef}
+          id="gatekeeper"
+          className="scroll-thin min-w-0 scroll-mt-[84px] rounded-2xl border border-line bg-panel/80 backdrop-blur-sm xl:sticky xl:top-[82px] xl:max-h-[calc(100vh-98px)] xl:overflow-y-auto"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-line/70 px-4 py-2.5 xl:hidden">
+            <button
+              type="button"
+              onClick={() => radarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line2 bg-white/[0.04] px-2.5 py-1.5 text-[12px] font-medium text-fg transition hover:bg-white/[0.08]"
+            >
+              ← Back to radar
+            </button>
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
+              Gatekeeper Inspector
+            </span>
+          </div>
           {!inspect && inspectLoading && <InspectorSkeleton />}
 
           {!inspect && !inspectLoading && inspectError && (
@@ -486,9 +527,10 @@ export function RadarWorkspace({
                 <GatekeeperInspector
                   key={`${inspect.asset.id}:${inspect.selectedThesis?.summary.id ?? "none"}`}
                   bundle={inspect}
-                  onSelectThesis={(thesisId) =>
-                    setSelected({ assetId: inspect.asset.id, thesisId })
-                  }
+                  onSelectThesis={(thesisId) => {
+                    setSelected({ assetId: inspect.asset.id, thesisId });
+                    revealInspector();
+                  }}
                   onActionComplete={() => router.refresh()}
                 />
               </div>
