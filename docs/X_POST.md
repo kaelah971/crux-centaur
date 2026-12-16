@@ -15,7 +15,7 @@ Character count: ~245 / 280. `@centaur_io` is tagged; the live link is included.
 ### First reply (post immediately under your own post)
 
 ```text
-Code + 10-minute judge guide (25 tests, live data, signed Centaur webhooks):
+Code + 10-minute judge guide (28 tests, live data, signed Centaur webhooks):
 github.com/kaelah971/crux-centaur
 
 Built with Next.js 16 + Centaur API v2: Crowd Fade, Smart Money vs Crowd, Early Opportunities, Specialist Ideas, Trending, Theses + backers, trader stats and webhooks.

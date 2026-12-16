@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     const evaluated = await mapLimit(candidates, 5, async (candidate) => {
       try {
         const bundle = await buildInspectBundle(candidate.assetId, candidate.thesisId, {
-          detailTtlMs: 30_000,
+          detailTtlMs: 60_000,
         });
         const summary = bundle.selectedThesis?.summary;
         if (!bundle.evidence || !summary || summary.id !== candidate.thesisId) return null;
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
       generatedAt: new Date().toISOString(),
     };
 
-    cache.set(cacheKey, { expiresAt: Date.now() + 30_000, value });
+    cache.set(cacheKey, { expiresAt: Date.now() + 60_000, value });
     if (cache.size > 40) {
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) cache.delete(oldest);
