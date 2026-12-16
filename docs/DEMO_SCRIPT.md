@@ -5,7 +5,7 @@
 **Before you hit record**
 
 - Open https://crux-centaur.vercel.app/ in Chrome, maximized. Zoom to ~110–125% so the app is easy to read.
-- The **landing page is dark**; clicking **Open Radar & Gate** enters the light iOS-style app at **Radar** (`/radar`).
+- The landing page and the app share the same light violet iOS style. Clicking **Open Radar & Gate** enters the app at **Radar** (`/radar`); **Open app** goes to the Home dashboard (`/app`).
 - Do a 20-second dry run once so caches are warm. Remember the route: **Home** and **Radar & Gate** are separate items in the left sidebar (on mobile they are tabs in the floating bar at the bottom).
 - Close other tabs/notifications. Record with Loom, OBS or Xbox Game Bar (`Win+G`). Voice-over strongly preferred. Keep it under ~2:15.
 - If live numbers changed since this script was written: any asset with the **Trap** pill works for steps 2–4, and any **Neutral** asset whose Gate tab says **Approved** works for step 5 (COHR, CRWV, NCLD at the time of writing).
