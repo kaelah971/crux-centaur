@@ -246,16 +246,16 @@ export function AppShell({
           </div>
         </header>
 
-        <div className="pb-24 lg:pb-0">{children}</div>
+        <div className="pb-28 lg:pb-0">{children}</div>
       </div>
 
-      {/* ---------------- Mobile bottom tab bar (iOS) ---------------- */}
+      {/* ---------------- Mobile floating pill tab bar (iOS) ---------------- */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-[#090c11]/92 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Primary"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4 px-2 pb-2 pt-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-4 rounded-[28px] border border-line2/70 bg-[#0b0f16]/90 px-2 py-1.5 shadow-[0_20px_45px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl">
           {NAV.map((item) => {
             const Icon = item.icon;
             const isActive = item.key === active;

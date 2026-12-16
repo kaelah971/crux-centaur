@@ -43,20 +43,8 @@ html {
 body {
   background-color: var(--bg);
   background-image:
-    radial-gradient(1100px 520px at 10% -12%, rgba(212, 255, 95, 0.055), transparent 62%),
-    radial-gradient(900px 520px at 94% -12%, rgba(122, 167, 255, 0.075), transparent 62%),
-    linear-gradient(rgba(255, 255, 255, 0.021) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.021) 1px, transparent 1px);
-  background-size:
-    auto,
-    auto,
-    44px 44px,
-    44px 44px;
-  background-position:
-    top left,
-    top left,
-    -1px -1px,
-    -1px -1px;
+    radial-gradient(1100px 520px at 10% -12%, rgba(212, 255, 95, 0.05), transparent 62%),
+    radial-gradient(900px 520px at 94% -12%, rgba(122, 167, 255, 0.06), transparent 62%);
   background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-sans);

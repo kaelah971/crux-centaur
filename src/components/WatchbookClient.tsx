@@ -177,7 +177,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-line bg-panel/70 px-3.5 py-3">
+          <div key={tile.label} className="rounded-[22px] bg-panel px-4 py-3.5">
             <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
               {tile.label}
             </div>
@@ -283,7 +283,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
                 </div>
 
                 <div className="mt-3 grid gap-2">
-                  <div className="rounded-lg border border-trap/35 bg-trap/[0.06] p-2.5">
+                  <div className="rounded-2xl bg-trap/[0.09] p-3">
                     <div className="flex items-center gap-1.5">
                       <Target className="h-3.5 w-3.5 text-trap" />
                       <MonoLabel className="text-[#ff93a2]">Wrong-if · kill-switch trigger</MonoLabel>
@@ -293,7 +293,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
                     </p>
                   </div>
                   {ticket.mustBeTrue && (
-                    <div className="rounded-lg border border-line bg-ink/40 p-2.5">
+                    <div className="rounded-2xl bg-ink/40 p-3">
                       <div className="flex items-center gap-1.5">
                         <ListChecks className="h-3.5 w-3.5 text-alpha" />
                         <MonoLabel className="text-alpha/80">Must be true</MonoLabel>
@@ -309,7 +309,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
                   )}
                 </div>
 
-                <div className="mt-3.5 rounded-xl border border-line bg-panel2/50 p-3">
+                <div className="mt-3.5 rounded-[20px] bg-panel2/45 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <MonoLabel>Backer integrity · snapshot vs live</MonoLabel>
                     <span className="font-mono text-[10px] text-mute">

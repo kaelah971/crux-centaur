@@ -6,9 +6,9 @@ import {
   AlertTriangle,
   ChevronRight,
   ListFilter,
-  Radar,
   RefreshCw,
   RotateCcw,
+  Search,
 } from "lucide-react";
 import type { InspectBundle, MarketRegime, RadarData, RadarItem, ThesisSummary } from "@/lib/types";
 import { REGIME_META } from "@/lib/crux-engine";
@@ -77,6 +77,7 @@ export function RadarWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("signals");
   const [filter, setFilter] = useState<RegimeFilter>("ALL");
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Selection | null>(() =>
     chooseInitial(initialData, initialAssetId, initialThesisId),
   );
@@ -163,10 +164,26 @@ export function RadarWorkspace({
     return m;
   }, [data.items]);
 
-  const filteredItems = useMemo(
-    () => (filter === "ALL" ? data.items : data.items.filter((i) => i.regime.regime === filter)),
-    [data.items, filter],
-  );
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return data.items.filter((i) => {
+      if (filter !== "ALL" && i.regime.regime !== filter) return false;
+      if (!q) return true;
+      return (
+        i.asset.symbol.toLowerCase().includes(q) || i.asset.name.toLowerCase().includes(q)
+      );
+    });
+  }, [data.items, filter, query]);
+
+  const filteredTheses = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return data.theses;
+    return data.theses.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        String(data.assetMap[String(t.assetId ?? "")]?.symbol ?? "").toLowerCase().includes(q),
+    );
+  }, [data.theses, data.assetMap, query]);
 
   const selectAsset = useCallback(
     (item: RadarItem) => {
@@ -211,17 +228,13 @@ export function RadarWorkspace({
         <section
           ref={radarRef}
           id="radar"
-          className="min-w-0 scroll-mt-[84px] rounded-[28px] border border-line bg-panel/75 shadow-[0_16px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm"
+          className="min-w-0 scroll-mt-[84px]"
         >
-          <div className="flex flex-wrap items-center gap-3 border-b border-line/80 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap items-center gap-3 px-1 pb-1 pt-1 sm:px-2">
             <div className="flex items-center gap-2">
-              <Radar className="h-4 w-4 text-brand" />
-              <h1 className="font-display text-[17px] font-semibold tracking-tight text-fg">
+              <h1 className="font-display text-[22px] font-semibold tracking-tight text-fg">
                 Divergence Radar
               </h1>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-mute md:inline">
-                · crowd vs leaders
-              </span>
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <span className="hidden font-mono text-[10px] text-mute sm:inline">
@@ -291,6 +304,31 @@ export function RadarWorkspace({
             </span>
           </div>
 
+          {/* Search — like the trading-app refs */}
+          <div className="px-3 pt-1 sm:px-4">
+            <label className="flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition focus-within:border-line2">
+              <Search className="h-4 w-4 shrink-0 text-mute" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  tab === "signals" ? "Search symbol or name…" : "Search thesis or symbol…"
+                }
+                aria-label="Search radar"
+                className="w-full bg-transparent text-[13.5px] text-fg outline-none placeholder:text-mute"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="shrink-0 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-dim transition hover:text-fg"
+                >
+                  Clear
+                </button>
+              )}
+            </label>
+          </div>
+
           {tab === "signals" && (
             <div className="scroll-thin mt-2.5 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:px-4">
               <FilterChip
@@ -331,7 +369,7 @@ export function RadarWorkspace({
                   ? true
                   : selected?.assetId === item.asset.id && !item.topThesis;
                 const tone = REGIME_TONE[item.regime.regime];
-                const chips = signalChips(item.signals).slice(0, 2);
+                const chips = signalChips(item.signals).slice(0, 1);
                 return (
                   <button
                     key={item.asset.id}
@@ -339,10 +377,10 @@ export function RadarWorkspace({
                     onClick={() => selectAsset(item)}
                     aria-pressed={active}
                     className={cx(
-                      "group relative flex w-full items-start gap-3 rounded-[22px] border p-3.5 text-left transition active:scale-[0.99]",
+                      "group relative flex w-full items-start gap-3 rounded-[24px] p-4 text-left shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] transition active:scale-[0.99]",
                       active
-                        ? "border-brand/45 bg-brand/[0.055] shadow-[0_0_0_1px_rgba(212,255,95,0.08)]"
-                        : "border-line bg-panel2/40 hover:border-line2 hover:bg-panel2/75",
+                        ? "bg-brand/[0.08] ring-1 ring-brand/40"
+                        : "bg-panel hover:bg-panel2",
                     )}
                   >
                     <span className={cx("mt-0.5 h-10 w-1 shrink-0 rounded-full", tone.bar)} />
@@ -393,12 +431,14 @@ export function RadarWorkspace({
             </div>
           ) : (
             <div className="scroll-thin mt-2 max-h-[58vh] space-y-2 overflow-y-auto p-3 sm:p-4 xl:max-h-[calc(100vh-190px)]">
-              {data.theses.length === 0 && (
-                <div className="rounded-xl border border-dashed border-line2 bg-panel2/40 p-6 text-center text-[13px] text-dim">
-                  No live theses returned by Centaur right now.
+              {filteredTheses.length === 0 && (
+                <div className="rounded-[22px] bg-panel p-6 text-center text-[13px] text-dim">
+                  {query.trim()
+                    ? `No theses match “${query.trim()}”.`
+                    : "No live theses returned by Centaur right now."}
                 </div>
               )}
-              {data.theses.map((t) => {
+              {filteredTheses.map((t) => {
                 const asset = typeof t.assetId === "number" ? data.assetMap[String(t.assetId)] : undefined;
                 const symbol = asset?.symbol ?? (t.assetId != null ? `#${t.assetId}` : "—");
                 const regime = typeof t.assetId === "number" ? regimeByAsset.get(t.assetId) : undefined;
@@ -410,10 +450,8 @@ export function RadarWorkspace({
                     onClick={() => selectThesisRow(t)}
                     aria-pressed={isSel}
                     className={cx(
-                      "block w-full rounded-[22px] border p-3.5 text-left transition active:scale-[0.99]",
-                      isSel
-                        ? "border-brand/45 bg-brand/[0.055]"
-                        : "border-line bg-panel2/40 hover:border-line2 hover:bg-panel2/75",
+                      "block w-full rounded-[24px] p-4 text-left shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] transition active:scale-[0.99]",
+                      isSel ? "bg-brand/[0.08] ring-1 ring-brand/40" : "bg-panel hover:bg-panel2",
                     )}
                   >
                     <div className="flex items-center gap-2">
@@ -465,18 +503,16 @@ export function RadarWorkspace({
             </div>
           )}
 
-          <div className="border-t border-line/70 px-4 py-2.5 font-mono text-[9.5px] leading-relaxed text-mute sm:px-5">
-            Live from Centaur API v2 — Crowd Fade · Smart Money vs Crowd · Early Opportunities ·
-            Specialist Ideas · Trending ({data.windows.trendingWindowDays}D) · Theses. Regime tags
-            are CRUX&apos;s deterministic classification of those views, not Centaur labels.
-          </div>
+          <p className="px-4 pb-2 pt-1 font-mono text-[9.5px] leading-relaxed text-mute/80 sm:px-5">
+            Regime tags are CRUX’s classification of Centaur’s live signal views.
+          </p>
         </section>
 
         {/* --------------------------- Right: inspector --------------------------- */}
         <aside
           ref={inspectorRef}
           id="gatekeeper"
-          className="scroll-thin min-w-0 scroll-mt-[84px] rounded-[28px] border border-line bg-panel/80 shadow-[0_16px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm xl:sticky xl:top-[16px] xl:max-h-[calc(100vh-32px)] xl:overflow-y-auto"
+          className="scroll-thin min-w-0 scroll-mt-[84px] rounded-[28px] bg-panel shadow-[0_20px_60px_-24px_rgba(0,0,0,0.8)] xl:sticky xl:top-[16px] xl:max-h-[calc(100vh-32px)] xl:overflow-y-auto"
         >
           <div aria-hidden className="mx-auto mt-2.5 h-[5px] w-12 rounded-full bg-white/20 xl:hidden" />
           <div className="flex items-center justify-between gap-2 border-b border-line/70 px-4 py-2.5 xl:hidden">

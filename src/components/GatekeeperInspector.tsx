@@ -92,7 +92,7 @@ function CohortTile({
   const total = Math.max(cohort.longs + cohort.shorts, 1);
   const longShare = (cohort.longs / total) * 100;
   return (
-    <div className="rounded-lg border border-line bg-ink/50 p-2.5">
+    <div className="rounded-2xl bg-ink/40 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">{title}</span>
         <SidePill side={cohort.direction} />
@@ -167,7 +167,7 @@ function SignalBox({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-panel2/60 p-3">
+    <div className="rounded-[20px] bg-panel2/50 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MonoLabel>{title}</MonoLabel>
         {badge}
@@ -294,7 +294,7 @@ export function GatekeeperInspector({
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <h2 className="font-display text-xl font-semibold leading-none text-fg">
+              <h2 className="font-display text-[28px] font-bold leading-none tracking-tight text-fg">
                 {asset.symbol}
               </h2>
               <span className="truncate text-[13px] text-mute">{asset.name}</span>
@@ -355,7 +355,7 @@ export function GatekeeperInspector({
 
           <div className="space-y-2">
             {signals.smartMoney && (
-              <div className="rounded-xl border border-line bg-panel2/60 p-3">
+              <div className="rounded-[20px] bg-panel2/50 p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <MonoLabel>Smart Money vs Crowd</MonoLabel>
                   <span className="font-mono text-[10.5px] text-mute">
@@ -528,7 +528,7 @@ export function GatekeeperInspector({
                 </div>
               )}
 
-              <div className="rounded-xl border border-line bg-panel2/50 p-3.5">
+              <div className="rounded-[22px] bg-panel2/45 p-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <SidePill side={thesis.side} />
                   <span
@@ -566,7 +566,7 @@ export function GatekeeperInspector({
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-dim">{thesis.statement}</p>
 
                 <div className="mt-3 grid gap-2">
-                  <div className="rounded-lg border border-line bg-ink/40 p-2.5">
+                  <div className="rounded-2xl bg-ink/40 p-3">
                     <div className="flex items-center gap-1.5">
                       <ListChecks className="h-3.5 w-3.5 text-alpha" />
                       <MonoLabel className="text-alpha/80">Must be true</MonoLabel>
@@ -575,7 +575,7 @@ export function GatekeeperInspector({
                       {thesis.mustBeTrue?.trim() || "No explicit must-be-true condition on this thesis."}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-trap/35 bg-trap/[0.06] p-2.5">
+                  <div className="rounded-2xl bg-trap/[0.09] p-3">
                     <div className="flex items-center gap-1.5">
                       <Target className="h-3.5 w-3.5 text-trap" />
                       <MonoLabel className="text-[#ff93a2]">Wrong-if · kill-switch trigger</MonoLabel>
@@ -587,7 +587,7 @@ export function GatekeeperInspector({
                 </div>
 
                 {(thesis.debate || counterpart) && (
-                  <div className="mt-2 rounded-lg border border-info/25 bg-info/[0.05] p-2.5">
+                  <div className="mt-2 rounded-2xl bg-info/[0.07] p-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         <Swords className="h-3.5 w-3.5 text-info" />
@@ -620,7 +620,7 @@ export function GatekeeperInspector({
                 )}
 
                 {contextNote && (
-                  <div className="mt-2 rounded-lg border border-line bg-ink/40 p-2.5">
+                  <div className="mt-2 rounded-2xl bg-ink/40 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <MonoLabel>Centaur web check · context note</MonoLabel>
                       <span className="font-mono text-[10px] text-mute">
