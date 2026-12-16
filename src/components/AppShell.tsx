@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   House,
   Radar,
@@ -47,15 +48,22 @@ const NAV: NavItem[] = [
   },
 ];
 
+function activeTabFor(pathname: string): ShellTab {
+  if (pathname.startsWith("/radar")) return "radar";
+  if (pathname.startsWith("/watchbook")) return "watchbook";
+  if (pathname.startsWith("/ledger")) return "ledger";
+  return "home";
+}
+
 export function AppShell({
-  active,
   stats,
   children,
 }: {
-  active: ShellTab;
   stats: LedgerStats;
   children: ReactNode;
 }) {
+  const pathname = usePathname() ?? "";
+  const active = activeTabFor(pathname);
   const [collapsed, setCollapsed] = useState(false);
 
   const badgeFor = (key: ShellTab): { text: string; alert?: boolean } | null => {

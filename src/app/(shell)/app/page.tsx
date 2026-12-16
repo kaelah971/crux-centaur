@@ -11,7 +11,6 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { AppShell } from "@/components/AppShell";
 import {
   REGIMES,
   RegimePill,
@@ -21,7 +20,7 @@ import {
   cx,
 } from "@/components/ui";
 import { buildRadarData } from "@/lib/hydrate";
-import { computeLedgerStats, sortTicketsNewestFirst } from "@/lib/ledger";
+import { sortTicketsNewestFirst } from "@/lib/ledger";
 import { readState } from "@/lib/store";
 import type { MarketRegime, RadarData, RadarItem, StoreState } from "@/lib/types";
 import { fmtPct, signed } from "@/lib/format";
@@ -88,7 +87,6 @@ export default async function AppHomePage() {
   const radar: RadarData | null = radarResult.status === "fulfilled" ? radarResult.value : null;
   const radarError = radarResult.status === "rejected" ? "Live radar is temporarily unavailable." : null;
   const state: StoreState = stateResult.status === "fulfilled" ? stateResult.value : EMPTY_STATE;
-  const stats = computeLedgerStats(state);
   const tickets = sortTicketsNewestFirst(state.tickets);
   const items = radar?.items ?? [];
 
@@ -120,8 +118,7 @@ export default async function AppHomePage() {
   if (picks.length < 6) pushUnique(items);
 
   return (
-    <AppShell active="home" stats={stats}>
-      <main className="mx-auto max-w-[1180px] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">
+    <main className="mx-auto max-w-[1180px] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">
         {/* Greeting */}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -400,7 +397,6 @@ export default async function AppHomePage() {
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-[#c9c6d8]" />
         </Link>
-      </main>
-    </AppShell>
+    </main>
   );
 }

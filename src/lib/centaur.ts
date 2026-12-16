@@ -81,14 +81,22 @@ export async function centaurGet<T>(
     }
   }
 
+  // Cached reads also populate Vercel's shared Data Cache (`next.revalidate`), so a cold
+  // lambda or a different region does not have to re-fetch every Centaur view on each nav.
+  const init: RequestInit & { next?: { revalidate?: number } } = {
+    headers: { "x-api-key": apiKey, accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
+  };
+  if (options.noCache) {
+    init.cache = "no-store";
+  } else {
+    init.next = { revalidate: Math.max(1, Math.round(ttlMs / 1000)) };
+  }
+
   let res: Response;
   try {
-    res = await fetch(url, {
-      headers: { "x-api-key": apiKey, accept: "application/json" },
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
-    });
+    res = await fetch(url, init);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Network error";
     throw new CentaurApiError({
