@@ -33,10 +33,10 @@ Old routes still work as forwards: `/radar` → `/terminal` (preserving `asset` 
 
 | Tab | Route | What it does |
 | --- | --- | --- |
-| **Home** | `/app` | Greeting, universe chips, a live market pulse built from real Centaur open returns, *Daily recap*, latest thesis cards, theme distribution, *Get started* checklist and the saved-rules card |
+| **Home** | `/app` | Compact live dashboard: a real S&P 500 area chart with 1D/1W/1M/1Y ranges, breadth headline, real 24h top movers with sparklines, themes 24h bars, latest thesis cards and a compact checklist |
 | **Theses** | `/theses` | *Discover* (What do you believe? composer, idea of the day, topic tabs, live thesis cards) and *My theses* (All / Saved / Created / Following / Paper / Archived) |
 | **Search** | `/search` | One search across live assets, structured theses, themes and tracked X traders; searching a trader opens their real profile preview |
-| **Terminal** | `/terminal` | Ticker strip, universe browser, asset header with real reference metrics, *What Centaur sees* (five live signal views), top thesis with must-be-true & wrong-if, and the Gatekeeper sheet |
+| **Terminal** | `/terminal` | Live OHLC candlestick chart (1D/1W/1M/1Y) with volume, real 24h change, Centaur average-entry overlay, compact positioning metrics, Centaur read, top thesis and the Gatekeeper |
 | **Portfolio** | `/portfolio` | *Paper book* (armed kill-switch tickets), *Watchlist* (saved assets/theses + live "Matched to your rules"), *Rules* (presets, fine-tune, reset, universe, X account) and *Proof ledger* (receipts, Graveyard, webhooks) |
 
 On desktop the five destinations live in a collapsible left sidebar; on mobile they are a floating bottom bar with **Search** as the raised centre action — the same spatial model as the reference app.
@@ -114,12 +114,12 @@ First visit opens **How do you want to start?** (localStorage is empty). Pick ei
 
 On mobile, the profile pill is top-right; on desktop it is the row at the bottom of the sidebar. To replay onboarding on the same browser, use the profile pill → *Retune interests & belief*.
 
-### 2. Home reads the tape, not a mock
+### 2. Home reads the live tape
 
-1. **Home** (`/app`): greeting, universe chips (*For you* when tuned, *All markets*, Stocks, Crypto, ETFs & indices, Commodities), and the **market pulse** card.
-2. The pulse headline and the diverging-bar chart are computed from the live snapshot: open return since average entry for the ten largest crowded setups. Copy states the exact sample size and average; green = in profit, coral = underwater; it never claims to be a price forecast.
-3. Open **Daily recap** for the three-point generated brief, the top traps list and the thesis desk.
-4. Right rail: **Get started** checklist (Connect X, State a belief, Arm a paper ticket, Tune your rules — each derived from real state), **Live theses** theme distribution, **Your permission layer** summary and the Graveyard shortcut.
+1. **Home** (`/app`): greeting, compact universe chips (*For you*, *All*, Stocks, Crypto, ETFs & indices, Commodities) and **Overview / Daily recap**.
+2. The hero card is a **real live market chart**: S&P 500 1D/1W/1M/1Y (Yahoo Finance) with breadth (*43 up ? 15 down*, average move) and the Centaur tape count (*47 traps of 64 flagged setups*).
+3. **Top movers** shows six real 24h movers with live prices, % change and sparklines (Hyperliquid for crypto, Yahoo Finance for listed assets). **Themes ? 24h** shows equal-weight live moves across Centaur's live-thesis themes.
+4. **Get started** appears only while incomplete and shrinks to action pills; **Latest theses** uses compact cards.
 
 ### 3. Theses: belief → thesis, and My theses
 
@@ -133,15 +133,9 @@ On mobile, the profile pill is top-right; on desktop it is the row at the bottom
 
 ### 5. Terminal and the Gatekeeper sheet
 
-9. Open **Terminal** (`/terminal`, or just tap Search and back). The ticker strip shows the largest live open returns; the left **Universe** panel filters All / Traps / Stealth / Momentum / Neutral and searches tickers or thesis titles.
-10. Select an asset (first load is typically a trapped asset such as **BTC**). The header shows the regime, real reference metrics (open return, crowd, leaders, live theses), a live quote / average entry when Centaur provides one, and **Read thesis** / **Open gate**.
-11. **What Centaur sees** lists only the live views that flagged the asset: Crowd Fade, Leaders vs crowd, Early opportunity, Specialist ideas, Trending 7D. **Top live thesis** shows claim, statement, must-be-true and wrong-if.
-12. Tap **Open gate** (or **Open Gatekeeper**). The sheet opens directly on the **Gate** tab:
-    - BTC is typically **BLOCKED** under the saved **Discipline** policy (e.g. 5/7 rules passed, with the *Exit-liquidity & crowd alignment* and *Lead backer — 30D win rate* reasons shown inline).
-    - Tap **Contrarian**: the same live data recomputes instantly and the trap rule is disabled, so the verdict can flip to Approved. Flip back to **Discipline** to see it block again.
-    - **Overview** explains why the asset is flagged. **Thesis** shows the debate counter-thesis, must-be-true, wrong-if, web-check citations and the **Backer integrity** table (who holds a position vs who only voiced support, with 30D win rate and scored sample).
-13. Approved ideas can be armed right there: **Arm Kill-Switch Ticket** writes a paper ticket and logs a receipt. Blocked ideas offer **Log refusal** (receipt) or **Contrarian override** (requires a written reason of at least 12 characters and is logged as `CONTRARIAN_OVERRIDE`).
-14. The share circle opens a 1200×630 verdict card (`/api/card`) rendered from the same live bundle and saved policy.
+9. Open **Terminal** (`/terminal`). The ticker strip shows live Centaur open returns; the **Universe** panel filters All / Traps / Stealth / Momentum / Neutral and searches tickers or thesis titles.
+10. Select any asset. **BTC** loads real **Hyperliquid 15m/1h/1d candles**; listed stocks/ETFs/commodities load **Yahoo Finance** candles. Switch **1D / 1W / 1M / 1Y**; the chart shows real highs, lows, volume and a dashed **Centaur average-entry** overlay when it sits in range.
+11. The header shows live price, 24h change, high/low and source. A compact metrics row gives Crowd, Leaders, Centaur open return and average entry; **Centaur read** lists only the live views and **Top thesis** shows the claim and wrong-if. **Open gate** / **Read thesis** open the Gatekeeper.
 
 ### 6. Portfolio: paper book, matched rules, saved rules, receipts
 
@@ -171,7 +165,9 @@ On mobile, the profile pill is top-right; on desktop it is the row at the bottom
 | `GET /v2/assets?assetIds=…` | Ticker symbols, names, resolved asset classes | Everywhere tickers or market filters appear |
 | `POST/GET /v2/webhooks` + inbound `thesis.ended` / `positioning.*` | Endpoint registration, signed deliveries, automatic kill-switch firing | Webhook channel panel, immediate ticket sync |
 
-All reads go through the server-only client in `src/lib/centaur.ts` (key never reaches the browser; TTL cache + Next Data Cache). If Centaur is unavailable, CRUX shows an explicit error and **never falls back to mock data**.
+All Centaur reads go through the server-only client in `src/lib/centaur.ts` (key never reaches the browser; TTL cache + Next Data Cache). If Centaur is unavailable, CRUX shows an explicit error and **never falls back to mock data**.
+
+**Market prices for the charts** are a separate, clearly labelled layer: Hyperliquid public candles for crypto and Yahoo Finance chart/spark endpoints for listed stocks, ETFs, indices and commodities (cached server-side, source printed on every chart). Centaur is still the product: positioning, theses, backers, trader stats, gates and kill-switch triggers all come from Centaur. If a price provider fails, the chart shows an explicit unavailable state.
 
 ### New API routes in this overhaul
 
@@ -259,7 +255,7 @@ Profile/onboarding memory lives in `localStorage` under `crux.app.v1`; rules liv
 
 - **Paper tickets only.** CRUX places no orders and holds no funds; "arming" and "firing" are deterministic alerts and audit records.
 - **No fake data.** If Centaur fails, the app shows an explicit error state; missing price references display `—` with an explanation instead of an invented number.
-- **Charts are labelled derived views.** Home shows real open return since average entry across live crowded setups; Terminal's *Signal profile* bars normalise each Centaur view's own live input. Neither is a historical price chart.
+- **Real market charts, clearly sourced.** Candles, sparklines and 24h changes come from live public market feeds (Hyperliquid for crypto, Yahoo Finance for listed assets) and are labelled in the UI. Centaur supplies all positioning, theses, backers and trader stats, including the average-entry overlay. If a price feed fails or a private ticker is unlisted, the chart says so ? it is never fabricated. Themes ? 24h is an equal-weight move across the live-thesis basket.
 - **X import is limited to Centaur's tracked directory.** A handle that is not tracked returns an honest 404-style message; bios and recent posts are not invented.
 - **Social sentiment samples are small.** Backer counts and scored 30D samples are shown with denominators everywhere; 9 evaluated candidates feeding 4 matched ideas is a feature of the strict policy, not a bug.
 - **On-device memory.** Profile, saved theses, watchlist and created premises are browser-local by design (no account system). Paper tickets, receipts and webhook events are server-stored (Blob in production, local file in dev).
@@ -273,16 +269,16 @@ Profile/onboarding memory lives in `localStorage` under `crux.app.v1`; rules liv
 | `src/app/page.tsx` | Static landing page (zero API calls; all CTAs → `/app`) |
 | `src/app/(shell)/layout.tsx`, `src/components/AppShell.tsx` | Persistent app shell: desktop sidebar, mobile top bar + 5-tab bar with raised Search, onboarding gate, global sheets, toasts |
 | `src/components/app/Onboarding.tsx` | Two-path onboarding + Starter read + X connect step + summary |
-| `src/components/app/HomeClient.tsx` | Home pulse, recap, themes, checklist, paper preview |
+| `src/components/app/HomeClient.tsx`, `Charts.tsx` | Live market hero chart, top movers, themes 24h bars, compact checklist and recap; SVG area/candlestick/sparkline charts |
 | `src/components/app/ThesesClient.tsx`, `ThesisCard.tsx` | Discover / My theses, premise & paper ticket cards, thesis cards |
-| `src/components/app/TerminalClient.tsx` | Terminal, universe panel, signal profile, Gatekeeper launch & deep links |
+| `src/components/app/TerminalClient.tsx` | Live candlestick terminal, universe filters, Centaur read, compact thesis panel, Gatekeeper launch & deep links |
 | `src/components/app/SearchClient.tsx` | Search across assets, theses, X traders |
 | `src/components/app/PortfolioClient.tsx`, `XConnect.tsx`, `NewThesisSheet.tsx` | Portfolio tabs, real X lookup/import panel, global belief sheet |
 | `src/components/InspectorSheet.tsx`, `WatchbookClient.tsx`, `LedgerClient.tsx`, `GuardrailControls.tsx` | Gatekeeper sheet, paper book, proof ledger/graveyard/webhooks, guardrail controls (re-homed into the white/violet theme) |
-| `src/lib/belief-engine.ts`, `thesis-view.ts`, `feed.ts` | Pure belief matcher, client-safe topic/market helpers, server-side pulse/recap view models |
+| `src/lib/market.ts`, `market-types.ts`, `belief-engine.ts`, `thesis-view.ts`, `feed.ts` | Live price/candle providers (Hyperliquid + Yahoo Finance) with caching, deterministic belief matcher, client-safe helpers, pulse/recap models |
 | `src/lib/app-store.ts`, `rules-store.ts`, `checklist.ts`, `ui-store.ts`, `toast-store.ts` | Local-first profile/saved memory, saved rules, checklist, overlays, toasts |
 | `src/lib/centaur.ts`, `hydrate.ts`, `crux-engine.ts`, `policy-engine.ts`, `store.ts`, `ledger.ts`, `webhook-signature.ts`, `webhook-status.ts` | Server Centaur client/hydration and deterministic domain engines |
-| `src/app/api/*` | Radar, inspect, suggest, tickets, ledger, card, belief, X lookup/search, webhooks |
+| `src/app/api/*` | Radar, inspect, suggest, tickets, ledger, card, belief, X lookup/search, webhooks, **market overview & chart** (`/api/market/overview`, `/api/market/chart`) |
 | `src/tests/*` | 35 Vitest tests (engines + belief matcher + webhook vectors) |
 | `docs/DEMO_SCRIPT.md`, `docs/X_POST.md` | Recording script and submission copy |
 

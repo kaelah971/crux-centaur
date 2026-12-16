@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  ArrowUpRight,
   Bookmark,
-  Check,
   ChevronRight,
   Search,
   ShieldCheck,
@@ -15,33 +13,29 @@ import {
   Target,
 } from "lucide-react";
 import { toggleSavedAsset, useAppState } from "@/lib/app-store";
-import { fmtCompact, fmtMoney, fmtPct, isNum, signed } from "@/lib/format";
+import { fmtCompact } from "@/lib/format";
 import { rulesLabel, rulesSummary, useRules } from "@/lib/rules-store";
-import { assetMarket, MARKET_LABEL, openReturnFor, primarySignalLine } from "@/lib/thesis-view";
+import { MARKET_LABEL, assetMarket, openReturnFor } from "@/lib/thesis-view";
 import { showToast } from "@/lib/toast-store";
 import { openNewThesis } from "@/lib/ui-store";
 import type { InspectBundle, MarketRegime } from "@/lib/types";
+import type { ChartResponse, ChartTf } from "@/lib/market-types";
 import { cx } from "@/components/ui";
 import { InspectorSheet } from "@/components/InspectorSheet";
-import {
-  MonoTag,
-  RegimeTag,
-  SideChip,
-  TickerAvatar,
-  toneForSymbol,
-} from "./primitives";
+import { MonoTag, RegimeTag, SideChip, TickerAvatar } from "./primitives";
+import { CandleChart, fmtPrice, fmtSignedPct, toneClass } from "./Charts";
 import type { TerminalAsset } from "@/lib/feed";
 
 type SheetTab = "overview" | "thesis" | "gate";
 type UniverseFilter = "all" | "trap" | "stealth" | "momentum" | "neutral";
 
+const TFS: ChartTf[] = ["1D", "1W", "1M", "1Y"];
 const FILTER_TO_REGIME: Record<Exclude<UniverseFilter, "all">, MarketRegime> = {
   trap: "EXIT_LIQUIDITY_TRAP",
   stealth: "STEALTH_ALPHA",
   momentum: "CROWDED_MOMENTUM",
   neutral: "NEUTRAL_DISCOVERY",
 };
-
 const FILTERS: { key: UniverseFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "trap", label: "Traps" },
@@ -55,97 +49,17 @@ function cap(s: string | null | undefined): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function clamp01(n: number): number {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(1, n));
-}
-
-function priceRefs(signals: TerminalAsset["signals"]): { current: number | null; entry: number | null; status?: string } {
+function priceRefs(signals: TerminalAsset["signals"]): { current: number | null; entry: number | null } {
   const cf = signals.crowdFade;
   const sm = signals.smartMoney;
   const eo = signals.earlyOpportunity;
   const si = signals.specialistIdea;
   const tr = signals.trending;
   const current =
-    cf?.currentPrice ??
-    sm?.smart.currentPrice ??
-    sm?.crowd.currentPrice ??
-    eo?.currentPrice ??
-    si?.currentPrice ??
-    tr?.currentPrice ??
-    null;
+    cf?.currentPrice ?? sm?.smart.currentPrice ?? sm?.crowd.currentPrice ?? eo?.currentPrice ?? si?.currentPrice ?? tr?.currentPrice ?? null;
   const entry =
-    cf?.averageEntry ??
-    sm?.smart.averageEntry ??
-    sm?.crowd.averageEntry ??
-    eo?.averageEntry ??
-    si?.averageEntry ??
-    tr?.averageEntry ??
-    null;
+    cf?.averageEntry ?? sm?.smart.averageEntry ?? sm?.crowd.averageEntry ?? eo?.averageEntry ?? si?.averageEntry ?? tr?.averageEntry ?? null;
   return { current: typeof current === "number" ? current : null, entry: typeof entry === "number" ? entry : null };
-}
-
-function buildDrivers(ta: TerminalAsset) {
-  const { crowdFade: cf, smartMoney: sm, earlyOpportunity: eo, specialistIdea: si, trending: tr } = ta.signals;
-  const openRet = openReturnFor(ta.signals);
-  const rows: { key: string; label: string; active: boolean; text: string; strength: number }[] = [];
-
-  rows.push({
-    key: "crowd",
-    label: "Crowd Fade",
-    active: Boolean(cf),
-    text: cf
-      ? `${cap(cf.direction)} · ${cf.traderCount} traders · net ${signed(cf.net, 0)} · fade leans ${cf.fadeDirection}`
-      : "Not flagged in Centaur's live Crowd Fade view.",
-    strength: cf ? clamp01(Math.abs(cf.net) / Math.max(4, cf.traderCount)) : 0,
-  });
-  rows.push({
-    key: "smart",
-    label: "Leaders vs crowd",
-    active: Boolean(sm),
-    text: sm
-      ? `Leaders ${sm.smart.direction} vs crowd ${sm.crowd.direction} · gap ${sm.gap.toFixed(2)} pts · ${sm.smart.eligibleCount} eligible leaders`
-      : "No leader-vs-crowd divergence live for this asset.",
-    strength: sm ? clamp01(sm.gap / 8) : 0,
-  });
-  rows.push({
-    key: "early",
-    label: "Early opportunity",
-    active: Boolean(eo),
-    text: eo
-      ? `${cap(eo.direction)} · ${eo.traderCount} traders · ${
-          isNum(eo.movementPercent) ? `${fmtPct(eo.movementPercent, 1)} move` : "move not priced"
-        } · open return ${isNum(eo.openReturnPercent) ? fmtPct(eo.openReturnPercent, 1) : "—"}`
-      : "Not in the early-opportunity screen right now.",
-    strength: eo && isNum(eo.movementPercent) ? clamp01(Math.abs(eo.movementPercent) / 30) : eo ? 0.25 : 0,
-  });
-  const avgSpecWin =
-    si && si.specialists.length > 0
-      ? si.specialists.reduce((sum, s) => sum + s.winRatePercent, 0) / si.specialists.length
-      : null;
-  rows.push({
-    key: "specialist",
-    label: "Specialist ideas",
-    active: Boolean(si),
-    text: si
-      ? `${si.specialists.length} specialist${si.specialists.length === 1 ? "" : "s"} ${si.direction}${
-          avgSpecWin != null ? ` · avg ${avgSpecWin.toFixed(1)}% win rate` : ""
-        } · open return ${isNum(si.openReturnPercent) ? fmtPct(si.openReturnPercent, 1) : "—"}`
-      : "No specialist cluster on this asset.",
-    strength: si && avgSpecWin != null ? clamp01(avgSpecWin / 80) : si ? 0.4 : 0,
-  });
-  rows.push({
-    key: "trending",
-    label: "Trending · 7D",
-    active: Boolean(tr),
-    text: tr
-      ? `${cap(tr.direction)} · ${tr.countBefore}→${tr.traderCount} traders (Δ ${signed(tr.delta, 0)}) · net ${signed(tr.netBefore, 0)}→${signed(tr.netNow, 0)} · open return ${
-          isNum(tr.openReturnPercent) ? fmtPct(tr.openReturnPercent, 1) : "—"
-        }`
-      : "Positioning is not accelerating over 7 days.",
-    strength: tr ? clamp01(Math.abs(tr.delta) / Math.max(5, tr.traderCount)) : 0,
-  });
-  return { rows, openRet };
 }
 
 function UniversePanel({
@@ -177,29 +91,22 @@ function UniversePanel({
   }, [assets, filter, query]);
 
   return (
-    <section className="flex min-h-0 flex-col rounded-[26px] border border-line bg-panel p-3.5">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div>
-          <MonoTag>Universe</MonoTag>
-          <h2 className="mt-1 font-display text-[16px] font-semibold tracking-tight text-fg">
-            Live setups
-          </h2>
-        </div>
-        <span className="font-mono text-[10px] text-mute">{counts.all} loaded</span>
+    <section className="flex min-h-0 flex-col rounded-[22px] border border-line bg-panel p-3">
+      <div className="flex items-center justify-between px-1">
+        <h2 className="font-display text-[14px] font-semibold tracking-tight text-fg">Universe</h2>
+        <span className="font-mono text-[9.5px] text-mute">{counts.all} setups</span>
       </div>
-
-      <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-line bg-[#f4f2fc] px-3">
+      <div className="mt-2.5 flex h-8 items-center gap-2 rounded-full border border-line bg-panel2 px-3">
         <Search className="h-3.5 w-3.5 shrink-0 text-mute" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filter ticker or thesis"
+          placeholder="Ticker or thesis"
           aria-label="Filter setups"
-          className="min-w-0 flex-1 bg-transparent text-[12px] text-fg outline-none placeholder:text-mute"
+          className="min-w-0 flex-1 bg-transparent text-[11.5px] text-fg outline-none placeholder:text-mute"
         />
       </div>
-
-      <div className="-mx-1 mt-2.5 flex flex-wrap gap-1.5 px-1 pb-0.5">
+      <div className="mt-2 flex flex-wrap gap-1">
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -207,23 +114,20 @@ function UniversePanel({
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
             className={cx(
-              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium leading-none transition",
+              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold leading-none transition",
               filter === f.key
                 ? "border-[#5b48f5] bg-[#5b48f5] text-white"
-                : "border-line bg-[#f4f2fc] text-dim hover:border-line2 hover:text-fg",
+                : "border-line bg-panel text-mute hover:border-line2 hover:text-fg",
             )}
           >
             {f.label}
-            <span className="font-mono text-[9px] opacity-60">{counts[f.key]}</span>
+            <span className="font-mono text-[8.5px] opacity-60">{counts[f.key]}</span>
           </button>
         ))}
       </div>
-
-      <div className="scroll-thin mt-2.5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5 lg:max-h-[calc(100vh-270px)]">
+      <div className="scroll-thin mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-0.5 lg:max-h-[calc(100vh-240px)]">
         {filtered.length === 0 ? (
-          <p className="px-2 py-6 text-center text-[12px] text-mute">
-            No setups match this filter in the current snapshot.
-          </p>
+          <p className="px-2 py-6 text-center text-[11.5px] text-mute">No setups match.</p>
         ) : (
           filtered.map((a) => {
             const active = a.asset.id === selectedId;
@@ -235,43 +139,23 @@ function UniversePanel({
                 onClick={() => onSelect(a.asset.id)}
                 aria-pressed={active}
                 className={cx(
-                  "flex w-full items-center gap-2.5 rounded-[15px] border px-2.5 py-2.5 text-left transition",
-                  active
-                    ? "border-[#d9d3f5] bg-[#f0edff]"
-                    : "border-transparent hover:border-line hover:bg-[#ffffff]",
+                  "flex w-full items-center gap-2.5 rounded-[13px] border px-2 py-2 text-left transition",
+                  active ? "border-[#b9aff0] bg-[#f0edff]" : "border-transparent hover:bg-panel2",
                 )}
               >
                 <TickerAvatar symbol={a.asset.symbol} size="xs" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="font-display text-[12.5px] font-semibold text-fg">
-                      {a.asset.symbol}
-                    </span>
-                    <span className="truncate font-mono text-[9px] text-mute">{a.asset.name}</span>
+                    <span className="font-display text-[12px] font-semibold text-fg">{a.asset.symbol}</span>
+                    <span className="truncate font-mono text-[8.5px] text-mute">{a.asset.name}</span>
                   </span>
-                  <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-[0.06em] text-mute">
+                  <span className="mt-0.5 block truncate font-mono text-[8.5px] uppercase tracking-[0.05em] text-mute">
                     {a.thesisCount > 0 ? `${a.thesisCount} ${a.thesisCount === 1 ? "thesis" : "theses"}` : "No thesis"}
                     {a.topThesis ? ` · ${cap(a.topThesis.side)}` : ""}
                   </span>
                 </span>
-                <span className="shrink-0 text-right">
-                  <span
-                    className={cx(
-                      "block font-mono text-[11px] font-semibold",
-                      !isNum(open) ? "text-mute" : open >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
-                    )}
-                  >
-                    {isNum(open) ? fmtPct(open, 1) : "—"}
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.06em] text-mute">
-                    {a.regime.regime === "EXIT_LIQUIDITY_TRAP"
-                      ? "trap"
-                      : a.regime.regime === "STEALTH_ALPHA"
-                        ? "stealth"
-                        : a.regime.regime === "CROWDED_MOMENTUM"
-                          ? "momo"
-                          : "neutral"}
-                  </span>
+                <span className={cx("shrink-0 font-mono text-[10.5px] font-semibold", toneClass(open))}>
+                  {fmtSignedPct(open, 1)}
                 </span>
               </button>
             );
@@ -298,21 +182,18 @@ export function TerminalClient({
   const router = useRouter();
   const app = useAppState();
   const rules = useRules();
-
-  const initialAsset =
-    assets.find((a) => a.asset.id === initialAssetId) ?? assets[0] ?? null;
+  const initialAsset = assets.find((a) => a.asset.id === initialAssetId) ?? assets[0] ?? null;
   const autoOpen = initialOpen || initialThesisId != null;
   const [selectedId, setSelectedId] = useState<number>(initialAsset?.asset.id ?? 0);
   const selected = useMemo(
     () => assets.find((a) => a.asset.id === selectedId) ?? assets[0] ?? null,
     [assets, selectedId],
   );
-
   const [universeFilter, setUniverseFilter] = useState<UniverseFilter>("all");
   const [universeQuery, setUniverseQuery] = useState("");
+  const [tf, setTf] = useState<ChartTf>("1D");
+  const [chartByKey, setChartByKey] = useState<{ key: string; data: ChartResponse | null; error?: boolean } | null>(null);
 
-  // Deep links open the Gatekeeper immediately: derive initial UI state from props
-  // and let the effect below only perform the async fetch.
   const [sheetOpen, setSheetOpen] = useState(autoOpen);
   const [sheetTab, setSheetTab] = useState<SheetTab>(initialTab);
   const [bundle, setBundle] = useState<InspectBundle | null>(null);
@@ -346,7 +227,6 @@ export function TerminalClient({
     }
   }
 
-  // Deep links: /terminal?asset=…&thesis=… opens the Gatekeeper on launch.
   useEffect(() => {
     if (!autoOpen || !initialAsset) return;
     const ctrl = new AbortController();
@@ -355,17 +235,11 @@ export function TerminalClient({
     if (initialThesisId != null) sp.set("thesisId", String(initialThesisId));
     (async () => {
       try {
-        const res = await fetch(`/api/inspect?${sp.toString()}`, {
-          cache: "no-store",
-          signal: ctrl.signal,
-        });
+        const res = await fetch(`/api/inspect?${sp.toString()}`, { cache: "no-store", signal: ctrl.signal });
         const json = await res.json().catch(() => null);
         if (ctrl.signal.aborted || seq !== requestSeq.current) return;
-        if (!res.ok) {
-          setBundleError(json?.error?.message ?? `Could not load this setup (HTTP ${res.status}).`);
-        } else {
-          setBundle(json as InspectBundle);
-        }
+        if (!res.ok) setBundleError(json?.error?.message ?? `Could not load this setup (HTTP ${res.status}).`);
+        else setBundle(json as InspectBundle);
       } catch (err) {
         if (ctrl.signal.aborted || seq !== requestSeq.current) return;
         setBundleError(err instanceof Error ? err.message : "Network error while loading the setup.");
@@ -375,6 +249,29 @@ export function TerminalClient({
     })();
     return () => ctrl.abort();
   }, [autoOpen, initialAsset, initialThesisId]);
+
+  // Live candles for the selected asset / timeframe
+  const chartKey = selected ? `${selected.asset.id}:${tf}` : "";
+  useEffect(() => {
+    if (!selected) return;
+    const ctrl = new AbortController();
+    const key = `${selected.asset.id}:${tf}`;
+    const assetId = selected.asset.id;
+    fetch(`/api/market/chart?assetId=${assetId}&tf=${tf}`, { signal: ctrl.signal, cache: "no-store" })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok) {
+          setChartByKey({ key, data: null, error: true });
+          return;
+        }
+        setChartByKey({ key, data: json as ChartResponse });
+      })
+      .catch((err: unknown) => {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setChartByKey({ key, data: null, error: true });
+      });
+    return () => ctrl.abort();
+  }, [selected, tf]);
 
   const counts = useMemo(() => {
     const c: Record<UniverseFilter, number> = { all: assets.length, trap: 0, stealth: 0, momentum: 0, neutral: 0 };
@@ -388,36 +285,33 @@ export function TerminalClient({
   }, [assets]);
 
   const strip = useMemo(() => {
-    const withPrice = [...assets]
-      .filter((a) => isNum(openReturnFor(a.signals)))
+    const ranked = [...assets]
+      .filter((a) => openReturnFor(a.signals) != null)
       .sort((a, b) => Math.abs(openReturnFor(b.signals) ?? 0) - Math.abs(openReturnFor(a.signals) ?? 0));
-    return withPrice.slice(0, 22);
+    return (ranked.length > 0 ? ranked : assets).slice(0, 22);
   }, [assets]);
-  const tickerItems = strip.length > 0 ? strip : assets.slice(0, 22);
 
   if (!selected) {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-        <div className="rounded-[28px] border border-line bg-panel p-6">
+        <div className="rounded-[24px] border border-line bg-panel p-6">
           <h1 className="font-display text-[19px] font-semibold text-fg">No live setups loaded</h1>
-          <p className="mt-2 text-[13px] leading-relaxed text-mute">
-            Centaur returned no signal rows for this snapshot. CRUX never fills the terminal with
-            placeholder prices — retry when the API is available.
-          </p>
+          <p className="mt-2 text-[13px] text-mute">Centaur returned no signal rows. Retry shortly.</p>
         </div>
       </main>
     );
   }
 
-  const openReturn = openReturnFor(selected.signals);
+  const chart = chartByKey?.key === chartKey ? chartByKey : null;
+  const live = chart?.data ?? null;
   const prices = priceRefs(selected.signals);
-  const { rows: drivers } = buildDrivers(selected);
+  const openReturn = openReturnFor(selected.signals);
   const top = selected.topThesis;
   const watched = app.savedAssetIds.includes(selected.asset.id);
   const marketLabel = MARKET_LABEL[assetMarket(selected.asset)];
-
   const cf = selected.signals.crowdFade;
   const sm = selected.signals.smartMoney;
+  const eo = selected.signals.earlyOpportunity;
   const si = selected.signals.specialistIdea;
   const tr = selected.signals.trending;
 
@@ -428,73 +322,89 @@ export function TerminalClient({
       : tr
         ? `${cap(tr.direction)} · ${tr.traderCount}`
         : "—";
-  const crowdHint = cf
-    ? "traders in Crowd Fade"
-    : sm
-      ? "crowd cohort, eligible"
-      : tr
-        ? "traders trending 7D"
-        : "no crowd read";
   const leaderValue = sm
     ? `${cap(sm.smart.direction)} · ${sm.smart.eligibleCount}`
     : si
       ? `${cap(si.direction)} · ${si.specialists.length}`
       : "—";
-  const leaderHint = sm ? "leaders, eligible" : si ? "specialists clustered" : "no leader read";
+  const livePrice = live?.price ?? prices.current;
+  const liveChange = live?.changePct ?? null;
 
-  const regimeColor =
-    toneForSymbol(selected.asset.symbol);
+  const readRows: { label: string; active: boolean; text: string }[] = [
+    {
+      label: "Crowd Fade",
+      active: Boolean(cf),
+      text: cf
+        ? `${cap(cf.direction)} · ${cf.traderCount} traders · net ${cf.net > 0 ? "+" : ""}${cf.net} · fade ${cf.fadeDirection}`
+        : "Not flagged",
+    },
+    {
+      label: "Leaders vs crowd",
+      active: Boolean(sm),
+      text: sm
+        ? `Leaders ${sm.smart.direction} vs crowd ${sm.crowd.direction} · gap ${sm.gap.toFixed(2)} pts`
+        : "Not flagged",
+    },
+    {
+      label: "Early opportunity",
+      active: Boolean(eo),
+      text: eo
+        ? `${cap(eo.direction)} · ${eo.traderCount} traders · ${
+            typeof eo.movementPercent === "number" ? `${eo.movementPercent.toFixed(1)}% move` : "—"
+          }`
+        : "Not flagged",
+    },
+    {
+      label: "Specialist ideas",
+      active: Boolean(si),
+      text: si ? `${si.specialists.length} specialists · ${cap(si.direction)}` : "Not flagged",
+    },
+    {
+      label: "Trending · 7D",
+      active: Boolean(tr),
+      text: tr ? `${cap(tr.direction)} · ${tr.countBefore}→${tr.traderCount} traders · Δ ${tr.netNow - tr.netBefore > 0 ? "+" : ""}${tr.netNow - tr.netBefore}` : "Not flagged",
+    },
+  ];
 
   function onWatch() {
+    if (!selected) return;
     const next = toggleSavedAsset(selected.asset.id);
-    showToast(next ? "Added to Watchlist" : "Removed from Watchlist", {
-      detail: `${selected.asset.symbol} · ${selected.asset.name}`,
+    showToast(next ? `Watching ${selected.asset.symbol}` : `Removed ${selected.asset.symbol}`, {
+      detail: next ? "Pinned to Portfolio → Watchlist." : undefined,
       tone: next ? "ok" : "default",
     });
   }
 
   return (
-    <main className="mx-auto max-w-[1320px] px-4 pb-8 pt-3 sm:px-6 lg:px-8 lg:pt-6">
-      {/* Heading (desktop) */}
-      <div className="hidden flex-wrap items-end justify-between gap-3 lg:flex">
+    <main className="mx-auto max-w-[1320px] px-4 pb-8 pt-3 sm:px-6 lg:px-8 lg:pt-5">
+      {/* Heading */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <MonoTag>Terminal · signals, thesis, gate</MonoTag>
-          <h1 className="mt-2 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg">
-            Terminal
+          <MonoTag>Terminal</MonoTag>
+          <h1 className="mt-1 font-display text-[24px] font-semibold leading-none tracking-[-0.025em] text-fg sm:text-[28px]">
+            Live tape
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-dim">
-            A live read of what the crowd and leaders are doing, the strongest structured thesis on
-            the asset, and the gate that decides whether it can be armed.
-          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 lg:flex">
           <Link
             href="/theses"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-[12.5px] font-medium text-fg transition hover:border-line2"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-2 text-[12px] font-medium text-fg transition hover:border-line2"
           >
-            Explore theses <ArrowUpRight className="h-3.5 w-3.5" />
+            Theses
           </Link>
           <button
             type="button"
             onClick={() => openNewThesis()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
+            <Sparkles className="h-3.5 w-3.5" /> State a belief
           </button>
         </div>
       </div>
 
-      {/* Mobile heading */}
-      <div className="pt-1 lg:hidden">
-        <MonoTag>Terminal · signals, thesis, gate</MonoTag>
-        <h1 className="mt-1.5 font-display text-[26px] font-semibold leading-tight tracking-[-0.025em] text-fg">
-          Terminal
-        </h1>
-      </div>
-
-      {/* Ticker strip */}
-      <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto border-y border-line/70 py-2.5 pr-4 pl-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-4 lg:rounded-full lg:border lg:bg-panel lg:px-2">
-        {tickerItems.map((a) => {
+      {/* Open-return ticker strip */}
+      <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto border-y border-line/80 py-2 pr-4 pl-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-full lg:border lg:bg-panel lg:px-2">
+        {strip.map((a) => {
           const v = openReturnFor(a.signals);
           const active = a.asset.id === selected.asset.id;
           return (
@@ -502,37 +412,21 @@ export function TerminalClient({
               key={a.asset.id}
               type="button"
               onClick={() => setSelectedId(a.asset.id)}
-              aria-pressed={active}
-              title={`${a.asset.name} · open return since avg entry`}
               className={cx(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition",
-                active
-                  ? "bg-[#5b48f5] text-white"
-                  : "text-dim hover:bg-panel2 hover:text-fg",
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 font-mono text-[10.5px] transition",
+                active ? "bg-[#17142b] text-white" : "text-mute hover:bg-panel2 hover:text-fg",
               )}
             >
               <span className="font-semibold">{a.asset.symbol}</span>
-              <span
-                className={cx(
-                  active
-                    ? "opacity-70"
-                    : (v ?? 0) >= 0
-                      ? "text-[#0a7a57]"
-                      : "text-[#d23c50]",
-                )}
-              >
-                {isNum(v) ? fmtPct(v, 1) : "—"}
+              <span className={active ? "opacity-80" : v != null && v >= 0 ? "text-[#0a8f68]" : "text-[#d23c50]"}>
+                {fmtSignedPct(v, 1)}
               </span>
             </button>
           );
         })}
-        <span className="ml-auto hidden shrink-0 items-center pr-3 font-mono text-[9px] uppercase tracking-[0.08em] text-mute lg:inline-flex">
-          Ticker · open return
-        </span>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[292px_minmax(0,1fr)]">
-        {/* Desktop universe sidebar */}
+      <div className="mt-3 grid gap-3 lg:grid-cols-[270px_minmax(0,1fr)]">
         <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:block lg:self-start">
           <UniversePanel
             assets={assets}
@@ -546,42 +440,23 @@ export function TerminalClient({
           />
         </aside>
 
-        {/* Main terminal */}
-        <div className="min-w-0 space-y-4">
-          {/* Asset header */}
-          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#ffffff_0%,#ffffff_55%,#f8f7ff_100%)] p-4 sm:p-5">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.15] blur-3xl"
-            />
-            <div className="relative flex items-start gap-3.5">
-              <span
-                className={cx(
-                  "flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] border bg-gradient-to-br font-mono text-[13px] font-bold tracking-tight",
-                  regimeColor,
-                )}
-              >
-                {selected.asset.symbol.slice(0, 4).toUpperCase()}
-              </span>
+        <div className="min-w-0 space-y-3">
+          {/* Chart + quote */}
+          <section className="rounded-[24px] border border-line bg-panel p-3.5 sm:p-4">
+            <div className="flex items-start gap-3">
+              <TickerAvatar symbol={selected.asset.symbol} size="md" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h2 className="font-display text-[24px] font-semibold leading-none tracking-[-0.02em] text-fg sm:text-[28px]">
+                  <h2 className="font-display text-[19px] font-semibold leading-none tracking-tight text-fg">
                     {selected.asset.name}
                   </h2>
-                  <span className="font-mono text-[12px] font-medium text-mute">
-                    {selected.asset.symbol}
-                  </span>
+                  <span className="font-mono text-[11px] font-medium text-mute">{selected.asset.symbol}</span>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <RegimeTag regime={selected.regime.regime} />
-                  <span className="rounded-full border border-line bg-[#f1efff] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <RegimeTag regime={selected.regime.regime} short />
+                  <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                     {marketLabel}
                   </span>
-                  {selected.regime.trapSide && (
-                    <span className="rounded-full border border-[#f1c9cd] bg-[#fff1f2] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#d23c50]">
-                      trap side · {selected.regime.trapSide}
-                    </span>
-                  )}
                 </div>
               </div>
               <button
@@ -590,10 +465,10 @@ export function TerminalClient({
                 aria-pressed={watched}
                 title={watched ? "Remove from Watchlist" : "Add to Watchlist"}
                 className={cx(
-                  "flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-medium transition active:scale-[0.97]",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-semibold transition",
                   watched
-                    ? "border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]"
-                    : "border-line bg-[#f1efff] text-dim hover:border-line2 hover:text-fg",
+                    ? "border-[#b9aff0] bg-[#f0edff] text-[#5b48f5]"
+                    : "border-line bg-panel text-mute hover:border-line2 hover:text-fg",
                 )}
               >
                 <Bookmark className={cx("h-3.5 w-3.5", watched && "fill-[#5b48f5]")} />
@@ -601,324 +476,224 @@ export function TerminalClient({
               </button>
             </div>
 
-            <p className="relative mt-4 max-w-3xl font-display text-[18px] font-medium leading-snug tracking-[-0.01em] text-fg sm:text-[20px]">
-              {selected.regime.headline}
-            </p>
-            <p className="relative mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
-              {selected.regime.label} · asset #{selected.asset.id} ·{" "}
-              {selected.regime.flags.smartMoneyDivergence
-                ? "leaders vs crowd divergence live"
-                : selected.regime.flags.crowdFade
-                  ? "crowd fade live"
-                  : "Centaur live read"}
-            </p>
-
-            {/* Metrics */}
-            <div className="relative mt-5 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-line/80 pt-4 sm:grid-cols-4">
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
-                  Open return
+                <div className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-fg">
+                  {fmtPrice(livePrice)}
                 </div>
-                <div
-                  className={cx(
-                    "mt-1 font-display text-[23px] font-semibold leading-none tracking-tight",
-                    !isNum(openReturn) ? "text-mute" : openReturn >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11.5px]">
+                  <span className={cx("font-semibold", toneClass(liveChange))}>{fmtSignedPct(liveChange)}</span>
+                  <span className="text-mute">24h</span>
+                  {live?.high != null && live?.low != null && (
+                    <span className="hidden text-mute sm:inline">
+                      · H {fmtPrice(live.high)} · L {fmtPrice(live.low)}
+                    </span>
                   )}
-                >
-                  {isNum(openReturn) ? fmtPct(openReturn, 1) : "—"}
+                  <span className="text-mute/70">· {live?.source ?? "live prices"}</span>
                 </div>
-                <div className="mt-1 text-[10.5px] text-mute">since avg entry</div>
               </div>
-              <div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">Crowd</div>
-                <div className="mt-1 font-display text-[23px] font-semibold leading-none tracking-tight text-fg">
-                  {crowdValue}
-                </div>
-                <div className="mt-1 text-[10.5px] text-mute">{crowdHint}</div>
-              </div>
-              <div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">Leaders</div>
-                <div className="mt-1 font-display text-[23px] font-semibold leading-none tracking-tight text-fg">
-                  {leaderValue}
-                </div>
-                <div className="mt-1 text-[10.5px] text-mute">{leaderHint}</div>
-              </div>
-              <div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
-                  Live theses
-                </div>
-                <div className="mt-1 font-display text-[23px] font-semibold leading-none tracking-tight text-fg">
-                  {selected.thesisCount}
-                </div>
-                <div className="mt-1 text-[10.5px] text-mute">
-                  {top ? `top ${cap(top.side)} · ${fmtCompact(top.backerCount)} backers` : "none structured yet"}
-                </div>
+              <div className="flex items-center gap-1 rounded-full bg-panel2 p-1">
+                {TFS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setTf(r)}
+                    className={cx(
+                      "rounded-full px-2.5 py-1.5 font-mono text-[10px] font-semibold transition",
+                      tf === r ? "bg-white text-fg shadow-sm" : "text-mute hover:text-fg",
+                    )}
+                  >
+                    {r}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Price reference + actions */}
-            <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/80 pt-4">
-              <div className="min-w-0 text-[11px] leading-relaxed text-mute">
-                {isNum(prices.current) ? (
-                  <>
-                    <span className="font-mono text-fg">{fmtMoney(prices.current)}</span> live quote
-                    {isNum(prices.entry) && (
-                      <>
-                        {" "}· avg entry <span className="font-mono text-dim">{fmtMoney(prices.entry)}</span>
-                      </>
-                    )}
-                    {prices.current != null && <span className="ml-1 font-mono text-[9px]">· Centaur price snapshot</span>}
-                  </>
-                ) : (
-                  "No priced quote in this signal snapshot — CRUX shows “—” instead of inventing a price."
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {top ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#f1efff] px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
-                    >
-                      Read thesis
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void fetchBundle(selected.asset.id, top.id, "gate")}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
-                    >
-                      <ShieldCheck className="h-3.5 w-3.5" /> Open gate
-                    </button>
-                  </>
-                ) : (
+            <div className="mt-3">
+              {chart?.error ? (
+                <div className="flex h-[280px] flex-col items-center justify-center gap-1 rounded-[16px] bg-panel2 px-4 text-center">
+                  <span className="text-[13px] font-medium text-fg">No live chart for {selected.asset.symbol}</span>
+                  <span className="text-[11.5px] text-mute">
+                    {live?.source ?? "Price provider"} does not list this ticker, or the feed is down.
+                  </span>
+                </div>
+              ) : live ? (
+                <CandleChart
+                  candles={live.candles}
+                  tf={tf}
+                  refEntry={prices.entry}
+                  refLabel="Centaur avg entry"
+                  height={286}
+                />
+              ) : (
+                <div className="h-[286px] animate-pulse rounded-[16px] bg-panel2" />
+              )}
+            </div>
+
+            {/* Key metrics */}
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-line pt-3 sm:grid-cols-4">
+              {[
+                { label: "Crowd", value: crowdValue, tone: "" },
+                { label: "Leaders", value: leaderValue, tone: "" },
+                { label: "Open return", value: fmtSignedPct(openReturn, 1), tone: toneClass(openReturn) },
+                {
+                  label: "Avg entry",
+                  value: prices.entry != null ? fmtPrice(prices.entry) : "—",
+                  tone: "",
+                },
+              ].map((m) => (
+                <div key={m.label}>
+                  <div className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-mute">{m.label}</div>
+                  <div className={cx("mt-0.5 font-display text-[15px] font-semibold leading-none tracking-tight", m.tone || "text-fg")}>
+                    {m.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              {top ? (
+                <>
                   <button
                     type="button"
-                    onClick={() => openNewThesis()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
+                    onClick={() => void fetchBundle(selected.asset.id, top.id, "gate")}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] sm:flex-none"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief on {selected.asset.symbol}
+                    <ShieldCheck className="h-3.5 w-3.5" /> Open gate
                   </button>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
+                    className="inline-flex flex-1 items-center justify-center rounded-full border border-line bg-panel px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2 sm:flex-none"
+                  >
+                    Read thesis
+                  </button>
+                  <span className="ml-auto hidden font-mono text-[9.5px] text-mute sm:inline">
+                    {selected.thesisCount} live thesis{selected.thesisCount === 1 ? "" : "es"} ·{" "}
+                    {selected.regime.trapSide ? `trap side ${selected.regime.trapSide.toUpperCase()}` : selected.regime.label}
+                  </span>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openNewThesis()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> State a belief on {selected.asset.symbol}
+                </button>
+              )}
             </div>
           </section>
 
-          {/* Signal profile + thesis */}
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            {/* Signal profile */}
-            <section className="rounded-[26px] border border-line bg-panel p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <MonoTag>Signal profile</MonoTag>
-                  <h3 className="mt-1 font-display text-[18px] font-semibold tracking-tight text-fg">
-                    What Centaur sees
-                  </h3>
-                </div>
-                <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-                  live inputs
-                </span>
+          {/* Read + thesis */}
+          <div className="grid gap-3 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <section className="rounded-[22px] border border-line bg-panel p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-[14.5px] font-semibold tracking-tight text-fg">Centaur read</h3>
+                <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-mute">live positioning</span>
               </div>
-              <p className="mt-2 text-[11.5px] leading-relaxed text-mute">
-                Five live views, shown only when the asset is flagged. Bars normalize each view&apos;s
-                own real input — crowd net per trader, leader gap, move %, specialist win rate and
-                7D trader delta. This is not a price chart.
-              </p>
-              <div className="mt-3 divide-y divide-line">
-                {drivers.map((d) => (
-                  <div key={d.key} className="py-3 first:pt-1 last:pb-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={cx(
-                          "text-[12px] font-semibold",
-                          d.active ? "text-fg" : "text-mute",
-                        )}
-                      >
-                        {d.label}
-                      </span>
-                      {d.active ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#0a7a57]">
-                          <Check className="h-3 w-3" /> flagged
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-mute/70">
-                          not flagged
-                        </span>
-                      )}
-                    </div>
-                    <p
+              <div className="mt-2 divide-y divide-line">
+                {readRows.map((row) => (
+                  <div key={row.label} className="flex items-center gap-2 py-2">
+                    <span
                       className={cx(
-                        "mt-1 text-[12px] leading-relaxed",
-                        d.active ? "text-dim" : "text-mute/80",
+                        "h-1.5 w-1.5 shrink-0 rounded-full",
+                        row.active ? "bg-[#5b48f5]" : "bg-line2",
                       )}
+                    />
+                    <span className={cx("w-[112px] shrink-0 text-[11.5px] font-medium", row.active ? "text-fg" : "text-mute")}>
+                      {row.label}
+                    </span>
+                    <span
+                      className={cx(
+                        "min-w-0 flex-1 truncate text-right font-mono text-[10px]",
+                        row.active ? "text-dim" : "text-mute/70",
+                      )}
+                      title={row.text}
                     >
-                      {d.text}
-                    </p>
-                    {d.active && (
-                      <div className="mt-2 flex items-center gap-2">
-                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-line/70">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#5b48f5]/70 to-[#6a58ff]"
-                            style={{ width: `${Math.max(6, d.strength * 100)}%` }}
-                          />
-                        </div>
-                        <span className="w-8 text-right font-mono text-[9px] text-mute">
-                          {Math.round(d.strength * 100)}
-                        </span>
-                      </div>
-                    )}
+                      {row.text}
+                    </span>
                   </div>
                 ))}
               </div>
-              {primarySignalLine(selected) && (
-                <p className="mt-3 border-t border-line pt-3 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.06em] text-mute">
-                  {primarySignalLine(selected)}
-                </p>
-              )}
             </section>
 
-            {/* Thesis + gate */}
-            <section className="flex flex-col rounded-[26px] border border-line bg-panel p-4 sm:p-5">
+            <section className="flex flex-col rounded-[22px] border border-line bg-panel p-4">
               {top ? (
                 <>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <MonoTag>Top live thesis · #{top.id}</MonoTag>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <SideChip side={top.side} />
-                        <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-                          {top.category ?? "Thesis"}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <SideChip side={top.side} />
+                      {top.hasDebate && (
+                        <span className="rounded-full border border-[#c9d8f6] bg-[#eef4ff] px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.08em] text-[#2f5fb3]">
+                          debate
                         </span>
-                        {top.horizon && (
-                          <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-                            {top.horizon}
-                          </span>
-                        )}
-                        {top.hasDebate && (
-                          <span className="rounded-full border border-[#c9d8f6] bg-[#eef4ff] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#2f5fb3]">
-                            debate
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-display text-[20px] font-semibold leading-none text-fg">
-                        {fmtCompact(top.backerCount)}
-                      </div>
-                      <div className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.1em] text-mute">
-                        backers
-                      </div>
-                    </div>
+                    <span className="font-mono text-[9.5px] text-mute">
+                      #{top.id} · {fmtCompact(top.backerCount)} backers
+                    </span>
                   </div>
-
-                  <h3 className="mt-4 font-display text-[21px] font-semibold leading-[1.22] tracking-[-0.015em] text-fg sm:text-[23px]">
+                  <h3 className="mt-2.5 font-display text-[18px] font-semibold leading-[1.24] tracking-[-0.015em] text-fg sm:text-[20px]">
                     {top.title}
                   </h3>
-                  <p className="mt-2.5 text-[13px] leading-relaxed text-dim">{top.statement}</p>
-
-                  <div className="mt-4 space-y-2.5">
-                    {top.mustBeTrue && (
-                      <div className="rounded-[16px] border border-line bg-[#f4f2fc] p-3.5">
-                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#0a7a57]">
-                          Must be true
-                        </div>
-                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/90">{top.mustBeTrue}</p>
-                      </div>
-                    )}
-                    {top.wrongIf && (
-                      <div className="rounded-[16px] border border-[#f0c9ce] bg-[#fff5f5] p-3.5">
-                        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#d23c50]">
-                          <Target className="h-3 w-3" /> Wrong if · kill-switch trigger
-                        </div>
-                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8a3340]">{top.wrongIf}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-mute">
-                    <span>{fmtCompact(top.voices)} voices</span>
-                    <span>importance {Math.round(top.importance)}</span>
-                    <span className="text-[#0a7a57]">{top.status}</span>
-                    {selected.thesisCount > 1 && (
-                      <span>+{selected.thesisCount - 1} more live theses on {selected.asset.symbol}</span>
-                    )}
-                  </div>
-
-                  <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+                  {top.wrongIf && (
+                    <div className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#f2ccd1] bg-[#fff5f5] px-3 py-2.5">
+                      <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
+                      <p className="min-w-0 text-[12px] leading-snug text-[#6b2331]">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#d23c50]">
+                          Breaks if{" "}
+                        </span>
+                        <span className="line-clamp-2">{top.wrongIf}</span>
+                      </p>
+                    </div>
+                  )}
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                    <span className="font-mono text-[9.5px] text-mute">
+                      {top.mustBeTrue ? "Must-be-true on file" : "No must-be-true"} · {top.status}
+                    </span>
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
-                      className="rounded-full border border-line bg-[#f4f2fc] px-4 py-3 text-[12.5px] font-semibold text-fg transition hover:border-line2"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#5b48f5] hover:underline"
                     >
-                      Explore thesis
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void fetchBundle(selected.asset.id, top.id, "overview")}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-3 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
-                    >
-                      Open Gatekeeper <ArrowRight className="h-3.5 w-3.5" />
+                      Full thesis <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </>
               ) : (
-                <div className="flex flex-1 flex-col">
-                  <MonoTag>Structured thesis</MonoTag>
-                  <h3 className="mt-2 font-display text-[20px] font-semibold leading-snug tracking-tight text-fg">
-                    No live thesis on {selected.asset.symbol} yet
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-dim">
-                    There is nothing to arm on this asset right now. The signals still show which side
-                    is crowded — and if you have a view, state it and CRUX will search live Centaur
-                    theses for the closest match.
+                <>
+                  <h3 className="font-display text-[16px] font-semibold text-fg">No live thesis on {selected.asset.symbol}</h3>
+                  <p className="mt-1.5 text-[12.5px] text-mute">
+                    Signals still show which side is crowded. Nothing to arm until a structured thesis appears.
                   </p>
-                  <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <div className="mt-auto pt-3">
                     <button
                       type="button"
                       onClick={() => openNewThesis()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-3.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#4a38e0]"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
+                      <Sparkles className="h-3.5 w-3.5" /> State a belief
                     </button>
-                    <Link
-                      href="/theses"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
-                    >
-                      Explore live theses <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
                   </div>
-                </div>
+                </>
               )}
             </section>
           </div>
 
-          {/* Rules strip */}
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-line bg-panel px-4 py-3.5">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[12.5px] font-semibold text-fg">
-                    Your gate · {rulesLabel(rules.presetId)}
-                  </span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-                    saved on this device
-                  </span>
-                </div>
-                <p className="mt-0.5 truncate text-[11.5px] text-mute">{rulesSummary(rules.policy)}</p>
-              </div>
-            </div>
-            <Link
-              href="/portfolio?tab=rules"
-              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
-            >
-              Tune rules <ChevronRight className="h-3.5 w-3.5" />
+          {/* Rules line */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-line bg-panel px-4 py-2.5">
+            <span className="flex items-center gap-2 text-[11.5px] text-mute">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#5b48f5]" />
+              Gate: <b className="font-semibold text-fg">{rulesLabel(rules.presetId)}</b> · {rulesSummary(rules.policy)}
+            </span>
+            <Link href="/portfolio?tab=rules" className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#5b48f5] hover:underline">
+              Tune <ChevronRight className="h-3.5 w-3.5" />
             </Link>
-          </section>
+          </div>
 
-          {/* Mobile universe list */}
+          {/* Mobile universe */}
           <div className="lg:hidden">
             <UniversePanel
               assets={assets}
@@ -937,7 +712,6 @@ export function TerminalClient({
         </div>
       </div>
 
-      {/* Gatekeeper sheet */}
       {sheetOpen && (
         <InspectorSheet
           initialTab={sheetTab}
@@ -951,9 +725,7 @@ export function TerminalClient({
           }}
           onSelectThesis={(thesisId) => void fetchBundle(selected.asset.id, thesisId, sheetTab)}
           onRetry={() => void fetchBundle(selected.asset.id, bundle?.selectedThesis?.summary.id ?? top?.id ?? null, sheetTab)}
-          onActionComplete={() => {
-            router.refresh();
-          }}
+          onActionComplete={() => router.refresh()}
         />
       )}
     </main>

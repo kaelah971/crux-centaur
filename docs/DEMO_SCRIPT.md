@@ -31,10 +31,10 @@
 
 ### 0:36 – 0:56 · Home — the tape in one screen
 
-**Do:** On **Home**, point at the market pulse card (“The crowd is crowded”), the diverging bars and the caption underneath. Hover the universe chips (**For you**, **All markets**, Stocks, Crypto, ETFs & indices, Commodities). Click **Daily recap** briefly to show the generated three-point brief, then back to **Overview**. Point at **Get started** on the right (Connect X ✓, State a belief ✓, Arm a paper ticket, Tune your rules).
+**Do:** On **Home**, point at the live S&P 500 chart and its 1D / 1W / 1M / 1Y chips, the breadth line (43 up ? 15 down), then the **Top movers** sparklines and **Themes ? 24h** bars. Hover the universe chips, click **Daily recap** briefly, then back to **Overview**. Point at **Get started** if any steps remain.
 
 **Say:**
-> “Home reads the live tape. Forty-six of sixty-two flagged setups are exit-liquidity traps. These bars are real open return since average entry for the ten largest crowded setups — green is profit, coral is underwater — and I label exactly that. The daily recap turns the snapshot into three points, and the checklist tracks what I’ve actually done. Everything is filtered to my universe.”
+> ?Home is a live tape, not a report. This is the real S&P 500 chart with intraday and monthly ranges, real movers, and real 24-hour theme moves. Centaur overlays what the crowd and leaders are doing: forty-seven traps out of sixty-four flagged setups. My universe filters the theses, and the checklist stays out of the way until it is done.?
 
 ### 0:56 – 1:16 · Theses — Discover, My theses, and a second belief
 
@@ -45,10 +45,10 @@
 
 ### 1:16 – 1:42 · Terminal and the Gatekeeper
 
-**Do:** Open **Terminal**. Show the ticker strip and the **Universe** filters (All / Traps / Stealth / Momentum / Neutral). Keep the default asset (BTC, a Trap). Point at the metrics (open return, crowd, live theses) and **What Centaur sees** (Crowd Fade flagged; other views not flagged). Click **Open gate**. On the **Gate** tab pause on **BLOCKED** (5/7 rules passed, reasons inline). Click **Contrarian** → pause on **Approved** → click **Discipline** → **Blocked** again. Close the sheet via the back arrow.
+**Do:** Open **Terminal**. Show the live ticker strip and **Universe** filters. On BTC, point at the **real Hyperliquid candlesticks**, volume and 1D / 1W / 1M / 1Y chips, then the metrics row (Crowd, Leaders, Open return, Avg entry). Point at **Open gate** and switch to **Read thesis** only if time allows. Click **Open gate**; on the **Gate** tab pause on **BLOCKED**, click **Contrarian** to flip to **Approved**, then **Discipline** back to **Blocked**. Close the sheet.
 
 **Say:**
-> “The Terminal shows only what Centaur actually sees on this asset: crowd crowded long, ninety-seven traders, net plus seventy-six, open return minus twenty-five percent. Crowded books are the exit liquidity. Open the gate: under my saved Discipline rules, Bitcoin is blocked on the trap check and the lead backer’s win rate. Switch to Contrarian, which turns the trap filter off — the same live data flips to Approved. Back to Discipline, blocked again. Every rule shows its real number.”
+> ?The Terminal is a real trading view. These are live Bitcoin candles from Hyperliquid, with volume, live price and 24-hour change. The purple line is Centaur's average crowd entry. Crowd and leaders come from Centaur positioning, and the open return is the crowd's live P&L. Open the gate: under my saved Discipline rules Bitcoin is blocked on the trap check and lead-backer win rate. Contrarian turns the trap filter off and the same data flips to Approved. Back to Discipline, blocked again.?
 
 ### 1:42 – 2:02 · Portfolio → Watchlist matched ideas → arm a kill-switch
 

@@ -3,16 +3,15 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { HomeClient } from "@/components/app/HomeClient";
 import { describeCentaurError } from "@/lib/centaur";
 import {
-  buildCategoryBars,
   buildFeedTheses,
   buildHomePulse,
   buildMarketStats,
   buildTopTraps,
 } from "@/lib/feed";
 import { buildRadarData } from "@/lib/hydrate";
-import { computeLedgerStats, sortTicketsNewestFirst } from "@/lib/ledger";
+import { computeLedgerStats } from "@/lib/ledger";
 import { readState } from "@/lib/store";
-import type { PaperTicketLite, StoreState } from "@/lib/types";
+import type { StoreState } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +30,7 @@ export default async function AppHomePage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 sm:px-6">
         <div className="rounded-[28px] border border-line bg-panel p-6">
-          <div className="flex items-center gap-2.5 text-[15px] font-semibold text-[#ff9c96]">
+          <div className="flex items-center gap-2.5 text-[15px] font-semibold text-[#d23c50]">
             <AlertTriangle className="h-5 w-5" />
             Centaur data could not be loaded
           </div>
@@ -45,7 +44,7 @@ export default async function AppHomePage() {
           </p>
           <Link
             href="/app"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#f2ede3] px-4 py-2.5 text-[13px] font-semibold text-[#111112]"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Retry live load
           </Link>
@@ -56,35 +55,30 @@ export default async function AppHomePage() {
 
   const state: StoreState = stateResult.status === "fulfilled" ? stateResult.value : EMPTY_STATE;
   const stats = computeLedgerStats(state);
-  const tickets: PaperTicketLite[] = sortTicketsNewestFirst(state.tickets)
-    .slice(0, 3)
-    .map((t) => ({
-      id: t.id,
-      thesisId: t.thesisId,
-      assetId: t.assetId,
-      assetSymbol: t.assetSymbol,
-      direction: t.direction,
-      status: t.status,
-      createdAt: t.createdAt,
-      thesisTitle: t.thesisTitle,
-      wrongIf: t.wrongIf,
-    }));
-
   const pulse = buildHomePulse(radar);
-  const themes = buildCategoryBars(radar.theses);
   const theses = buildFeedTheses(radar);
   const marketStats = buildMarketStats(radar);
   const topTraps = buildTopTraps(radar, 6);
-  const nowIso = new Date().toISOString();
+  const heroItem =
+    radar.items.find((i) => i.asset.symbol.toUpperCase() === "SP500") ??
+    radar.items.find((i) => i.asset.symbol.toUpperCase() === "BTC") ??
+    radar.items[0] ??
+    null;
+  const hero = heroItem
+    ? {
+        assetId: heroItem.asset.id,
+        symbol: heroItem.asset.symbol,
+        name: heroItem.asset.name,
+        refEntry: heroItem.signals.crowdFade?.averageEntry ?? null,
+      }
+    : { assetId: 1, symbol: "BTC", name: "Bitcoin", refEntry: null };
 
   return (
     <HomeClient
       pulse={pulse}
-      themes={themes}
       theses={theses}
       marketStats={marketStats}
       topTraps={topTraps}
-      tickets={tickets}
       stats={{
         trapsBlocked: stats.trapsBlocked,
         ticketsArmed: stats.ticketsArmed,
@@ -92,8 +86,9 @@ export default async function AppHomePage() {
         killSwitchesFired: stats.killSwitchesFired,
         activeTickets: stats.activeTickets,
       }}
-      nowIso={nowIso}
+      nowIso={new Date().toISOString()}
       initialName="Explorer"
+      hero={hero}
     />
   );
 }

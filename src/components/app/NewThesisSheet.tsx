@@ -292,7 +292,7 @@ export function NewThesisSheet() {
       open={open}
       onClose={closeNewThesis}
       title="What do you believe?"
-      subtitle="One sentence about the world. CRUX turns it into a live thesis you can gate — and shows what would make it wrong."
+      subtitle="One sentence. CRUX maps it to live theses and their wrong-if."
     >
       {open && <NewThesisInner key={nonce} />}
     </Sheet>

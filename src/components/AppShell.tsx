@@ -162,7 +162,7 @@ function ProfileMenuSheet({
       open={open}
       onClose={onClose}
       title="Your CRUX"
-      subtitle="Stored on this device. Centaur supplies the live data; CRUX keeps your memory."
+      subtitle="Your interests, rules and saves on this device."
     >
       <div className="space-y-4">
         <div className="rounded-[24px] border border-line bg-panel p-4">
@@ -309,8 +309,7 @@ function ProfileMenuSheet({
           </a>
         </div>
         <p className="rounded-[16px] border border-line bg-panel/60 px-4 py-3 text-[11.5px] leading-relaxed text-mute">
-          Paper tickets only. CRUX places no orders and holds no funds. Rules:{" "}
-          {rulesSummary(rules.policy)}.
+          Paper tickets only. Rules: {rulesSummary(rules.policy)}.
         </p>
       </div>
     </Sheet>

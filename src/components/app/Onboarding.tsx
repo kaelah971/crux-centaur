@@ -253,9 +253,7 @@ export function Onboarding() {
                 How do you want to start?
               </h1>
               <p className="mx-auto mt-3 max-w-[400px] text-[14px] leading-relaxed text-dim">
-                Two ways in. Everything stays tunable later in{" "}
-                <span className="text-fg">Portfolio → Rules</span> — your guardrails, interests and
-                feed.
+                Retune anytime in <span className="text-fg">Portfolio → Rules</span>.
               </p>
             </div>
 
@@ -282,8 +280,7 @@ export function Onboarding() {
                   Tune it to me
                 </h2>
                 <p className="relative mt-2 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                  A few adaptive questions, one belief, your permission layer — then an optional X
-                  import.
+                  Markets, themes, one belief and your X account. About 60 seconds.
                 </p>
                 <span className="relative mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5b48f5]">
                   Start tuning <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
@@ -305,8 +302,7 @@ export function Onboarding() {
                   I know my way
                 </h2>
                 <p className="mt-2 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                  Straight to the app with a neutral feed. CRUX learns as you react — save, follow
-                  and gate what matters to you.
+                  Straight to the feed. CRUX learns as you go.
                 </p>
                 <span className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-dim transition group-hover:text-fg">
                   Skip to the app <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
@@ -351,8 +347,7 @@ export function Onboarding() {
                   Where do you play?
                 </h1>
                 <p className="mt-3 max-w-[400px] text-[13.5px] leading-relaxed text-dim">
-                  Pick every market you actually follow. We tune Home and Theses around it — the
-                  options come from the asset classes live in Centaur right now.
+                  Pick the markets you follow.
                 </p>
                 <div className="mt-7 flex max-w-[440px] flex-wrap justify-center gap-2.5">
                   {MARKETS.map((m) => {
@@ -418,8 +413,7 @@ export function Onboarding() {
                   What do you believe in?
                 </h1>
                 <p className="mt-3 max-w-[400px] text-[13.5px] leading-relaxed text-dim">
-                  Choose the narratives you think are mispriced. We use them to rank live theses
-                  and map your next sentence into a trade.
+                  Pick the themes you think are mispriced.
                 </p>
                 <div className="mt-7 flex max-w-[500px] flex-wrap justify-center gap-2.5">
                   {TOPICS.map((t) => {
@@ -476,8 +470,7 @@ export function Onboarding() {
                     What do you believe?
                   </h1>
                   <p className="mx-auto mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                    One sentence about the world. CRUX turns it into a premise, maps it to live
-                    Centaur theses and shows what would make it wrong.
+                    One sentence. CRUX maps it to live theses and the wrong-if.
                   </p>
                 </div>
 
@@ -698,8 +691,7 @@ export function Onboarding() {
                     Connect your X
                   </h1>
                   <p className="mx-auto mt-3 max-w-[410px] text-[13.5px] leading-relaxed text-dim">
-                    See which tracked X traders are backing your ideas — and follow the live theses
-                    they back. Public data only, via Centaur&apos;s directory.
+                    Follow the live theses backed by your X account.
                   </p>
                 </div>
 
@@ -749,8 +741,7 @@ export function Onboarding() {
                   Your universe is ready.
                 </h1>
                 <p className="mx-auto mt-3 max-w-[380px] text-[13.5px] leading-relaxed text-dim">
-                  Here&apos;s what CRUX will keep in mind. Nothing here is locked — retune it anytime
-                  from Portfolio → Rules.
+                  Retune anytime from Portfolio → Rules.
                 </p>
               </div>
 

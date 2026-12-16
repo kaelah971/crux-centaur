@@ -190,10 +190,6 @@ export function PortfolioClient({
           <h1 className="mt-2 hidden font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[34px] lg:block">
             Portfolio
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-dim">
-            Your paper book, watchlist, saved rules and proof receipts. No orders, no custody —
-            CRUX remembers your discipline so you don&apos;t have to.
-          </p>
         </div>
         <div className="hidden items-center gap-2 lg:flex">
           <Link
@@ -228,13 +224,8 @@ export function PortfolioClient({
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">
-                Paper book · no orders, no custody
+                Paper book · paper tickets only
               </div>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
-                Each ticket is a paper watch on a live thesis. CRUX tracks its wrong-if and whether
-                backers are still holding. Sync live to re-read Centaur, stress-test a what-if
-                exodus, or confirm the wrong-if by hand.
-              </p>
             </div>
           </div>
           <WatchbookClient initialTickets={tickets} embedded />
@@ -269,10 +260,6 @@ export function PortfolioClient({
                 <h2 className="mt-1.5 font-display text-[22px] font-semibold tracking-[-0.015em] text-fg">
                   Live theses passing {rulesLabel(rules.presetId)}
                 </h2>
-                <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-dim">
-                  Refreshed automatically when you tune your rules. Discovery evaluates cached
-                  Centaur reads; the authoritative gate still re-checks fresh evidence when you arm.
-                </p>
               </div>
               <div className="flex items-center gap-2 pb-1">
                 {suggestState === "done" && (
@@ -519,11 +506,6 @@ export function PortfolioClient({
                   <h2 className="mt-1.5 font-display text-[21px] font-semibold tracking-[-0.015em] text-fg">
                     Your gate guardrails
                   </h2>
-                  <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-dim">
-                    Rules are saved on this device and applied to every verdict and matched idea.
-                    The server re-evaluates them from fresh Centaur evidence before any ticket is
-                    armed — the client is never trusted.
-                  </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d9d3f5] bg-[#f0edff] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5b48f5]">
                   {rulesLabel(rules.presetId)}
@@ -571,17 +553,17 @@ export function PortfolioClient({
                 {[
                   {
                     title: "Gate every setup",
-                    body: "Discipline, Explorer, Contrarian or your custom thresholds decide Approved vs Blocked in the Terminal.",
+                    body: "Approved or Blocked on every setup.",
                     icon: ShieldCheck,
                   },
                   {
                     title: "Rank matched ideas",
-                    body: "Watchlist → “Matched to your rules” re-evaluates live theses whenever you save new rules.",
+                    body: "Re-ranks live theses when rules change.",
                     icon: Sparkles,
                   },
                   {
                     title: "Guard kill-switches",
-                    body: "Your backer attrition limit is snapshotted on each paper ticket, so syncs fire on your terms.",
+                    body: "Your attrition limit rides on every ticket.",
                     icon: Target,
                   },
                 ].map((c) => {
@@ -725,8 +707,7 @@ export function PortfolioClient({
                     Connect your X
                   </h2>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-dim">
-                    Follow the live theses backed by your tracked X account and finish your set-up.
-                    Public directory data from Centaur only.
+                    Follow the live theses backed by your X account.
                   </p>
                   <button
                     type="button"
@@ -740,9 +721,7 @@ export function PortfolioClient({
             </section>
 
             <div className="rounded-[20px] border border-line bg-panel/60 px-4 py-3 text-[11.5px] leading-relaxed text-mute">
-              Paper tickets only. CRUX places no orders and holds no funds. Rules persist in this
-              browser under <span className="font-mono text-[10.5px]">crux.rules.v1</span>; profile,
-              saved theses and watchlist live under <span className="font-mono text-[10.5px]">crux.app.v1</span>.
+              Paper tickets only. Rules, profile and watchlist stay in this browser.
             </div>
           </div>
         </div>
@@ -757,13 +736,10 @@ export function PortfolioClient({
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">
-                Proof ledger · receipts, graveyard &amp; signed webhooks
+                Proof ledger
               </div>
               <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
-                Every refusal, approval, override and fired kill-switch with its evidence snapshot,
-                rule breakdown, sources and Centaur request IDs. The Graveyard shows real ended
-                theses with citations; the webhook panel shows the live endpoint and verified
-                deliveries.
+                Receipts, rule breakdowns, ended theses and webhook deliveries.
               </p>
             </div>
           </div>

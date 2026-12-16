@@ -198,14 +198,7 @@ export function SearchClient({
   return (
     <main className="mx-auto max-w-[1120px] px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pt-7">
       <div>
-        <MonoTag>Search center</MonoTag>
-        <h1 className="mt-2 font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[34px]">
-          Find anything.
-        </h1>
-        <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-dim">
-          Live assets, structured theses, themes and tracked X traders — one search across the
-          Centaur universe.
-        </p>
+        <h1 className="font-display text-[26px] font-semibold leading-none tracking-[-0.025em] text-fg sm:text-[30px]">Search</h1>
       </div>
 
       {/* Search bar */}
@@ -215,7 +208,7 @@ export function SearchClient({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search BTC, “memory”, “rate cuts”, or @KillaXBT"
+          placeholder="Search tickers, theses, or @handles"
           aria-label="Search CRUX"
           className="min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-mute"
         />
@@ -448,13 +441,7 @@ export function SearchClient({
         {/* -------------------------------- TRADERS -------------------------------- */}
         {tab === "traders" && (
           <section className="space-y-3">
-            <div className="rounded-[20px] border border-line bg-panel px-4 py-4">
-              <p className="text-[12.5px] leading-relaxed text-dim">
-                Type an X handle or display name above. Results are live tracked accounts from
-                Centaur — open one to preview its public profile, 30D track record and the live
-                theses it backs before importing.
-              </p>
-            </div>
+            
             {!showTraderResults && (
               <div className="flex flex-wrap gap-2">
                 {EXAMPLE_TRADERS.map((h) => (

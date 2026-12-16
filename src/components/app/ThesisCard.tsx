@@ -193,30 +193,24 @@ export function ThesisCard({
       </div>
 
       {/* Claim */}
-      <Link href={href} className="mt-3.5 block">
-        <h3 className="font-display text-[18px] font-semibold leading-[1.28] tracking-[-0.01em] text-fg transition group-hover:text-[#5b48f5] sm:text-[19px]">
-          {thesis.title}
+      <Link href={href} className="mt-3 block">
+        <h3 className="font-display text-[17px] font-semibold leading-[1.26] tracking-[-0.01em] text-fg transition group-hover:text-[#5b48f5] sm:text-[18px]">
+          <span className="line-clamp-2">{thesis.title}</span>
         </h3>
       </Link>
-      <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-dim">{thesis.statement}</p>
 
       {/* Evidence */}
       {(item || signalLine) && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-line/70 bg-[#f4f2fc] px-3 py-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {item && <RegimeTag regime={item.regime.regime} short />}
           {isNum(openReturn) && (
             <span
               className={cx(
                 "font-mono text-[11px] font-semibold",
-                openReturn >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
+                openReturn >= 0 ? "text-[#0a8f68]" : "text-[#d23c50]",
               )}
             >
-              {fmtPct(openReturn, 1)} open return
-            </span>
-          )}
-          {signalLine && (
-            <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-mute" title={signalLine}>
-              {signalLine}
+              {fmtPct(openReturn, 1)} open
             </span>
           )}
         </div>
@@ -224,13 +218,13 @@ export function ThesisCard({
 
       {/* Wrong-if */}
       {thesis.wrongIf && (
-        <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#f2ccd1] bg-[#fff5f5] px-3 py-2.5">
-          <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
-          <p className="min-w-0 text-[11.5px] leading-snug text-[#8a3340]">
-            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#d23c50]">
+        <div className="mt-2.5 flex items-center gap-2 rounded-[12px] border border-[#f2ccd1] bg-[#fff5f5] px-2.5 py-2">
+          <Target className="h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
+          <p className="min-w-0 truncate text-[11.5px] leading-snug text-[#6b2331]" title={thesis.wrongIf}>
+            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#d23c50]">
               Breaks if{" "}
             </span>
-            <span className="line-clamp-2">{thesis.wrongIf}</span>
+            {thesis.wrongIf}
           </p>
         </div>
       )}

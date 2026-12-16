@@ -469,28 +469,21 @@ export function ThesesClient({
   return (
     <main className="mx-auto max-w-[1180px] px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pt-7">
       {/* Page heading */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <MonoTag>Theses hub</MonoTag>
-          <h1 className="mt-2 hidden font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[34px] lg:block">
-            Theses
-          </h1>
-          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-dim">
-            Discover what credible traders believe, see what would break it, or turn your own
-            sentence into a live thesis.
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-[26px] font-semibold leading-none tracking-[-0.025em] text-fg sm:text-[30px]">
+          Theses
+        </h1>
         <button
           type="button"
           onClick={() => openNewThesis()}
-          className="hidden items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98] lg:inline-flex"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
         >
           <Plus className="h-3.5 w-3.5" /> New thesis
         </button>
       </div>
 
       {/* Discover / My theses + search */}
-      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <SegTabs<View>
           className="w-full sm:w-auto"
           items={[
@@ -527,17 +520,13 @@ export function ThesesClient({
 
       {/* ================================ DISCOVER ================================ */}
       {view === "discover" && (
-        <div className="mt-6">
+        <div className="mt-5">
           {/* What do you believe composer */}
           <section>
-            <h2 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">
+            <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[26px]">
               What do you believe?
             </h2>
-            <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-dim">
-              Describe an investment or a trade idea in plain words. CRUX maps it to live Centaur
-              theses, shows who backs them and what would make them wrong.
-            </p>
-            <div className="mt-3.5 flex items-center gap-2 rounded-[22px] border border-line bg-panel py-2 pl-4 pr-2 transition focus-within:border-[#4a38e0]/45">
+            <div className="mt-2.5 flex items-center gap-2 rounded-[20px] border border-line bg-panel py-1.5 pl-4 pr-1.5 transition focus-within:border-[#5b48f5]">
               <input
                 value={composerText}
                 onChange={(e) => setComposerText(e.target.value)}
@@ -566,14 +555,14 @@ export function ThesesClient({
 
           {/* Featured idea */}
           {featured && (
-            <section className="mt-6">
+            <section className="mt-5">
               <div className="flex items-center justify-between gap-2">
-                <MonoTag>Idea of the day · highest Centaur importance</MonoTag>
+                <MonoTag>Top thesis · highest Centaur importance</MonoTag>
                 <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
                   {ageLabel(featured.thesis.lastSupportAt ?? featured.thesis.firstVoicedAt, nowIso)}
                 </span>
               </div>
-              <article className="relative mt-2.5 overflow-hidden rounded-[28px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f0edff_0%,#f8f7ff_52%,#f8f7ff_100%)] p-4 sm:p-6">
+              <article className="relative mt-2 overflow-hidden rounded-[24px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f0edff_0%,#f8f7ff_52%,#ffffff_100%)] p-4 sm:p-5">
                 <span
                   aria-hidden
                   className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.18] blur-3xl"
@@ -600,26 +589,13 @@ export function ThesesClient({
                   </div>
                 </div>
 
-                <h3 className="relative mt-4 max-w-3xl font-display text-[24px] font-semibold leading-[1.16] tracking-[-0.02em] text-fg sm:text-[30px]">
+                <h3 className="relative mt-3 max-w-3xl font-display text-[22px] font-semibold leading-[1.16] tracking-[-0.02em] text-fg sm:text-[27px]">
                   {featured.thesis.title}
                 </h3>
-                <p className="relative mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-dim">
-                  {featured.thesis.statement}
-                </p>
 
-                <div className="relative mt-5 grid gap-2.5 md:grid-cols-2">
-                  {featured.thesis.mustBeTrue && (
-                    <div className="rounded-[18px] border border-line bg-[#f1efff] p-3.5">
-                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#0a7a57]">
-                        Must be true
-                      </div>
-                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/90">
-                        {featured.thesis.mustBeTrue}
-                      </p>
-                    </div>
-                  )}
+                <div className="relative mt-3.5 grid gap-2.5">
                   {featured.thesis.wrongIf && (
-                    <div className="rounded-[18px] border border-[#f0c9ce] bg-[#fff5f5]/80 p-3.5">
+                    <div className="rounded-[14px] border border-[#f0c9ce] bg-[#fff5f5]/80 px-3.5 py-3">
                       <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#d23c50]">
                         <Target className="h-3 w-3" /> Wrong if · kill-switch trigger
                       </div>
@@ -630,10 +606,10 @@ export function ThesesClient({
                   )}
                 </div>
 
-                <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono text-[10px] text-mute">
+                <div className="relative mt-4 flex flex-wrap items-center justify-end gap-3">
+                  <span className="hidden font-mono text-[10px] text-mute">
                     {featured.thesis.debate
-                      ? "Has a live counter-thesis · open the debate in Terminal"
+                      ? "live counter-thesis · open the debate in Terminal"
                       : "Structured Centaur thesis · live backers & citations"}
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -666,17 +642,12 @@ export function ThesesClient({
           )}
 
           {/* Discover list with topic tabs */}
-          <section className="mt-7">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <MonoTag>Discover theses</MonoTag>
-                <h2 className="mt-1.5 font-display text-[22px] font-semibold tracking-[-0.015em] text-fg">
-                  Live ideas from tracked traders
-                </h2>
-              </div>
-              <span className="pb-1 font-mono text-[10px] text-mute">
-                {discoverList.length} live · sorted by Centaur importance
-              </span>
+          <section className="mt-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-[18px] font-semibold tracking-[-0.015em] text-fg">
+                Live theses
+              </h2>
+              <span className="font-mono text-[10px] text-mute">{discoverList.length} live</span>
             </div>
 
             <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
@@ -735,28 +706,16 @@ export function ThesesClient({
 
       {/* ================================ MY THESES ================================ */}
       {view === "my" && (
-        <div className="mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">
-                My theses
-              </h2>
-              <p className="mt-1 text-[12.5px] text-mute">
-                {myCounts.all} item{myCounts.all === 1 ? "" : "s"} saved on this device · never
-                leaves your browser
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openNewThesis()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-[12.5px] font-semibold text-fg transition hover:border-line2"
-            >
-              <Plus className="h-3.5 w-3.5" /> New thesis
-            </button>
+        <div className="mt-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[26px]">
+              My theses
+            </h2>
+            <span className="font-mono text-[10px] text-mute">{myCounts.all} saved</span>
           </div>
 
           <UnderlineTabs<MyTab>
-            className="mt-4"
+            className="mt-3"
             items={MY_TABS.map((t) => ({ key: t.key, label: t.label, count: myCounts[t.key] }))}
             value={myTab}
             onChange={setMyTab}
