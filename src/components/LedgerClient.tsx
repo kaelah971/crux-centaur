@@ -4,10 +4,15 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Ban,
+  Check,
   CheckCircle2,
   ChevronDown,
-  Radio,
+  ExternalLink,
+  Gavel,
   Radar,
+  Radio,
+  ShieldAlert,
   Skull,
   XCircle,
 } from "lucide-react";
@@ -20,11 +25,11 @@ import type {
 } from "@/lib/types";
 import { fmtUtcDate, fmtUtcDateTime, safeUrl, signed, truncate } from "@/lib/format";
 import {
-  ActionBadge,
-  ExternalA,
-  MonoLabel,
-  SidePill,
+  ACTION_LABEL,
+  ACTION_STYLE,
+  SideBadge,
   cx,
+  filterPill,
 } from "./ui";
 
 type Filter = "ALL" | LedgerActionType;
@@ -38,18 +43,33 @@ const ACTION_FILTERS: { key: Filter; label: string }[] = [
   { key: "TICKET_CLOSED", label: "Closed" },
 ];
 
-const END_REASON_TONE: Record<string, string> = {
-  invalidated: "border-trap/35 bg-trap/10 text-[#ff93a2]",
-  played_out: "border-warn/35 bg-warn/10 text-warn",
-  target_hit: "border-alpha/35 bg-alpha/10 text-alpha",
-  expired: "border-line2 bg-white/[0.04] text-dim",
+const END_TONE: Record<string, string> = {
+  invalidated: "bg-[#ef4468]/[0.1] text-[#dc2f55]",
+  played_out: "bg-[#dd8b05]/[0.13] text-[#bd7704]",
+  target_hit: "bg-[#0fa875]/[0.11] text-[#0a9468]",
+  expired: "bg-[#17151f]/[0.06] text-[#5e5b71]",
 };
 
-function SnapshotKV({ k, v }: { k: string; v: string }) {
+function actionIcon(type: LedgerActionType) {
+  switch (type) {
+    case "TRAP_BLOCKED":
+      return <Ban className="h-[18px] w-[18px]" />;
+    case "TICKET_APPROVED":
+      return <CheckCircle2 className="h-[18px] w-[18px]" />;
+    case "CONTRARIAN_OVERRIDE":
+      return <Gavel className="h-[18px] w-[18px]" />;
+    case "KILL_SWITCH_FIRED":
+      return <ShieldAlert className="h-[18px] w-[18px]" />;
+    default:
+      return <XCircle className="h-[18px] w-[18px]" />;
+  }
+}
+
+function KV({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-b border-line/50 pb-1">
-      <span className="text-[9.5px] uppercase tracking-[0.12em] text-mute">{k}</span>
-      <span className="text-[11px] text-fg">{v}</span>
+    <div className="min-w-0">
+      <div className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute">{k}</div>
+      <div className="mt-0.5 break-words text-[12.5px] font-medium text-fg">{v}</div>
     </div>
   );
 }
@@ -57,35 +77,48 @@ function SnapshotKV({ k, v }: { k: string; v: string }) {
 function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
   const s = entry.evidenceSnapshot;
   const passedRules = entry.ruleResults.filter((r) => r.passed).length;
+  const style = ACTION_STYLE[entry.actionType];
   return (
-    <details className="group border-b border-line/70 last:border-b-0">
-      <summary className="flex cursor-pointer flex-wrap items-start gap-x-3 gap-y-2 px-3 py-3 transition hover:bg-white/[0.02] sm:px-4">
-        <span className="w-[130px] shrink-0 pt-0.5 font-mono text-[10.5px] leading-relaxed text-mute">
-          {fmtUtcDateTime(entry.timestamp)}
+    <details className="group">
+      <summary className="flex cursor-pointer items-start gap-3 px-4 py-3.5 transition hover:bg-[#fbfaff] sm:px-5">
+        <span
+          className={cx(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+            style.tile,
+          )}
+        >
+          {actionIcon(entry.actionType)}
         </span>
-        <ActionBadge actionType={entry.actionType} />
-        <span className="inline-flex items-center gap-2 pt-0.5 font-mono text-[11.5px] font-semibold text-fg">
-          {entry.assetSymbol}
-          <SidePill side={entry.direction} className="px-1 py-0 text-[9px]" />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-[12.5px] font-semibold text-fg">
+              {ACTION_LABEL[entry.actionType]}
+            </span>
+            <span className="text-[11.5px] text-mute">{fmtUtcDateTime(entry.timestamp)}</span>
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display text-[14.5px] font-bold tracking-tight text-fg">
+              {entry.assetSymbol}
+            </span>
+            <SideBadge side={entry.direction} />
+            {entry.thesisId != null && (
+              <span className="text-[11.5px] text-mute">thesis #{entry.thesisId}</span>
+            )}
+          </span>
+          <span className="mt-1.5 block text-[13px] leading-snug text-[#5e5b71]">
+            {entry.summary}
+          </span>
         </span>
-        <span className="min-w-[200px] flex-1 text-[12px] leading-relaxed text-dim">
-          {entry.summary}
-        </span>
-        <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-mute transition group-open:rotate-180" />
+        <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-[#c9c6d8] transition group-open:rotate-180" />
       </summary>
-      <div className="space-y-3.5 border-t border-line/60 bg-ink/35 px-3 py-4 sm:px-4">
+
+      <div className="space-y-4 border-t border-line bg-[#fbfaff] px-4 py-4 sm:px-5">
         <div>
-          <MonoLabel>Evidence snapshot at decision time</MonoLabel>
-          <div className="mt-2 grid grid-cols-1 gap-x-5 gap-y-1.5 font-mono sm:grid-cols-2 lg:grid-cols-3">
-            <SnapshotKV
-              k="Win rate · 30D"
-              v={s.winRatePct != null ? `${s.winRatePct.toFixed(1)}%` : "—"}
-            />
-            <SnapshotKV
-              k="Scored 30D sample"
-              v={s.sampleSize != null ? `${s.sampleSize} positions` : "—"}
-            />
-            <SnapshotKV
+          <h5 className="text-[12.5px] font-semibold text-fg">Evidence at decision time</h5>
+          <div className="mt-2.5 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
+            <KV k="Win rate · 30D" v={s.winRatePct != null ? `${s.winRatePct.toFixed(1)}%` : "—"} />
+            <KV k="Scored 30D sample" v={s.sampleSize != null ? `${s.sampleSize} positions` : "—"} />
+            <KV
               k="Backers"
               v={
                 s.backerCount != null
@@ -93,23 +126,19 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
                   : "—"
               }
             />
-            <SnapshotKV k="Leaders direction" v={s.smartMoneyDirection?.toUpperCase() ?? "—"} />
-            <SnapshotKV k="Crowd direction" v={s.crowdDirection?.toUpperCase() ?? "—"} />
-            <SnapshotKV k="Trap side" v={s.trapSide?.toUpperCase() ?? "none"} />
-            <SnapshotKV
+            <KV k="Leaders direction" v={s.smartMoneyDirection?.toUpperCase() ?? "—"} />
+            <KV k="Crowd direction" v={s.crowdDirection?.toUpperCase() ?? "—"} />
+            <KV k="Trap side" v={s.trapSide?.toUpperCase() ?? "None"} />
+            <KV
               k="Entry drift"
-              v={s.entryDriftPct != null ? `${signed(s.entryDriftPct)}%` : "no price reference"}
+              v={s.entryDriftPct != null ? `${signed(s.entryDriftPct)}%` : "No reference"}
             />
-            <SnapshotKV k="Wrong-if" v={s.wrongIfCount > 0 ? "present" : "missing"} />
-            {s.sharpeRatio != null && (
-              <SnapshotKV k="Sharpe · 30D" v={s.sharpeRatio.toFixed(2)} />
-            )}
+            <KV k="Wrong-if" v={s.wrongIfCount > 0 ? "Present" : "Missing"} />
+            {s.sharpeRatio != null && <KV k="Sharpe · 30D" v={s.sharpeRatio.toFixed(2)} />}
           </div>
           {s.wrongIf && (
-            <p className="mt-2 rounded-md border border-line bg-panel2/50 px-2.5 py-2 text-[11.5px] leading-relaxed text-dim">
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-mute">
-                Wrong-if at decision:{" "}
-              </span>
+            <p className="mt-3 rounded-[16px] bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-[#5e5b71]">
+              <span className="font-semibold text-fg">Wrong-if: </span>
               {s.wrongIf}
             </p>
           )}
@@ -117,21 +146,27 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
 
         {entry.ruleResults.length > 0 && (
           <div>
-            <MonoLabel>
-              Rule breakdown · {passedRules}/{entry.ruleResults.length} passed
-            </MonoLabel>
-            <ul className="mt-2 grid gap-1.5 lg:grid-cols-2">
+            <h5 className="text-[12.5px] font-semibold text-fg">
+              Rule breakdown{" "}
+              <span className="font-normal text-mute">
+                {passedRules}/{entry.ruleResults.length} passed
+              </span>
+            </h5>
+            <ul className="mt-2 grid gap-2 lg:grid-cols-2">
               {entry.ruleResults.map((r) => (
-                <li key={r.ruleId} className="flex items-start gap-1.5 text-[11px] leading-snug">
+                <li
+                  key={r.ruleId}
+                  className="flex items-start gap-2 rounded-[16px] bg-white px-3 py-2.5"
+                >
                   {r.passed ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-alpha" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0fa875]" />
                   ) : (
-                    <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-trap" />
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ef4468]" />
                   )}
-                  <span className={r.passed ? "text-dim" : "text-[#ffb3bd]"}>
-                    <span className="font-medium text-fg">{r.label}</span> —{" "}
-                    <span className="font-mono text-[10px]">{r.actualDisplay}</span>
-                    <span className="block text-[10.5px] text-mute">{r.reason}</span>
+                  <span className="min-w-0 text-[12px] leading-snug">
+                    <span className="font-medium text-fg">{r.label}</span>
+                    <span className="text-mute"> — {r.actualDisplay}</span>
+                    <span className="mt-0.5 block text-[11.5px] text-mute">{r.reason}</span>
                   </span>
                 </li>
               ))}
@@ -140,12 +175,12 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
         )}
 
         {entry.triggeredReasons.length > 0 && (
-          <div className="rounded-lg border border-trap/35 bg-trap/[0.06] px-2.5 py-2">
-            <MonoLabel className="text-[#ff93a2]">Kill-switch triggers</MonoLabel>
-            <ul className="mt-1 space-y-0.5 text-[11.5px] leading-snug text-[#ffd0d6]">
+          <div className="rounded-[18px] bg-[#ef4468]/[0.08] px-3.5 py-3">
+            <div className="text-[12px] font-semibold text-[#dc2f55]">Kill-switch triggers</div>
+            <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug text-[#8f2a42]">
               {entry.triggeredReasons.map((r, i) => (
                 <li key={i} className="break-words">
-                  ▸ {r}
+                  • {r}
                 </li>
               ))}
             </ul>
@@ -153,31 +188,32 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
         )}
 
         {entry.overrideReason && (
-          <div className="rounded-lg border border-warn/25 bg-warn/[0.05] px-2.5 py-2 text-[11.5px] leading-relaxed text-[#f3d9a4]">
-            <span className="font-mono text-[9.5px] uppercase tracking-wider text-warn/85">
-              Override reason:{" "}
-            </span>
+          <div className="rounded-[18px] bg-[#dd8b05]/[0.09] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#8a5c04]">
+            <span className="font-semibold">Override reason: </span>
             {entry.overrideReason}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-mute">
-          <span>entry {entry.id.slice(0, 8)}…</span>
-          {entry.thesisId != null && <span>thesis #{entry.thesisId}</span>}
-          {entry.ticketId && <span>ticket {entry.ticketId.slice(0, 8)}…</span>}
-          {entry.centaurRequestId ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-mute">
+          <span>Entry {entry.id.slice(0, 8)}…</span>
+          {entry.ticketId && <span>Ticket {entry.ticketId.slice(0, 8)}…</span>}
+          {entry.centaurRequestId && (
             <span title={entry.centaurRequestId}>
-              centaur req {entry.centaurRequestId.slice(0, 8)}…
+              Centaur req {entry.centaurRequestId.slice(0, 8)}…
             </span>
-          ) : (
-            <span>no upstream request id</span>
           )}
           {entry.sourceUrls.slice(0, 3).map((u, i) => {
             const url = safeUrl(u);
             return url ? (
-              <ExternalA key={i} href={url} className="font-sans text-[10.5px]">
-                source {i + 1} ↗
-              </ExternalA>
+              <a
+                key={i}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#4f3ef0] hover:underline"
+              >
+                Source {i + 1} <ExternalLink className="h-3 w-3" />
+              </a>
             ) : null;
           })}
         </div>
@@ -186,13 +222,7 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
   );
 }
 
-function GraveyardPanel({
-  items,
-  error,
-}: {
-  items: GraveyardItem[];
-  error: string | null;
-}) {
+function GraveyardPanel({ items, error }: { items: GraveyardItem[]; error: string | null }) {
   const reasonCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const item of items) {
@@ -203,22 +233,21 @@ function GraveyardPanel({
   }, [items]);
 
   return (
-    <section className="rounded-[28px] border border-line bg-panel/75 shadow-[0_16px_50px_-28px_rgba(0,0,0,0.8)] backdrop-blur-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/80 px-4 py-4 sm:px-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <Skull className="h-4 w-4 text-[#ff93a2]" />
-            <h2 className="font-display text-[17px] font-semibold tracking-tight text-fg">
+    <section className="rounded-[28px] bg-white p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ef4468]/[0.1] text-[#dc2f55]">
+            <Skull className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="font-display text-[20px] font-semibold tracking-tight text-fg">
               Thesis Graveyard
             </h2>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-mute">
-              · state=ended
-            </span>
+            <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-[#5e5b71]">
+              Real theses Centaur ended recently — mostly invalidated or played out, with citations.
+              These are the moments a CRUX kill-switch exists to catch.
+            </p>
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-dim">
-            Real theses Centaur ended recently — mostly invalidated or played out, with citations.
-            These are the invalidation events a CRUX kill-switch exists to catch.
-          </p>
         </div>
         {items.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -226,8 +255,8 @@ function GraveyardPanel({
               <span
                 key={reason}
                 className={cx(
-                  "rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider",
-                  END_REASON_TONE[reason] ?? END_REASON_TONE.expired,
+                  "rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
+                  END_TONE[reason] ?? END_TONE.expired,
                 )}
               >
                 {count} {reason.replace("_", " ")}
@@ -237,65 +266,71 @@ function GraveyardPanel({
         )}
       </div>
 
-      <div className="p-3 sm:p-4">
+      <div className="mt-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-warn/30 bg-warn/[0.06] px-2.5 py-2 text-[11.5px] text-warn">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <div className="flex items-start gap-2 rounded-[18px] bg-[#dd8b05]/[0.1] px-3.5 py-3 text-[12px] text-[#9a6603]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>Could not load ended theses: {error}</span>
           </div>
         )}
         {!error && items.length === 0 && (
-          <p className="px-1 py-3 text-[12.5px] text-mute">
-            Centaur returned no ended theses in the last 30 days for this key.
+          <p className="py-3 text-[13px] text-mute">
+            Centaur returned no ended theses for this key right now.
           </p>
         )}
         {items.length > 0 && (
-          <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {items.map(({ thesis, asset }) => {
               const reason = thesis.end?.reason ?? "ended";
               const citations = thesis.end?.check?.citations ?? [];
               return (
                 <article
                   key={thesis.id}
-                  className="flex flex-col rounded-xl border border-line bg-panel2/45 p-3"
+                  className="flex flex-col rounded-[22px] bg-[#f7f6fb] p-4"
                 >
                   <div className="flex items-center gap-2">
-                    <SidePill side={thesis.side} />
-                    <span className="font-mono text-[12px] font-semibold tracking-wide text-fg">
+                    <SideBadge side={thesis.side} />
+                    <span className="font-display text-[13px] font-bold tracking-tight text-fg">
                       {asset.symbol}
                     </span>
-                    <span className="max-w-[110px] truncate text-[11px] text-mute">
+                    <span className="max-w-[100px] truncate text-[11.5px] text-mute">
                       {asset.name}
                     </span>
                     <span
                       className={cx(
-                        "ml-auto rounded-md border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider",
-                        END_REASON_TONE[reason] ?? END_REASON_TONE.expired,
+                        "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize leading-none",
+                        END_TONE[reason] ?? END_TONE.expired,
                       )}
                     >
                       {reason.replace("_", " ")}
                     </span>
                   </div>
-                  <h3 className="mt-2 line-clamp-3 text-[13px] font-medium leading-snug text-fg/95">
+                  <h3 className="mt-2.5 line-clamp-3 text-[13.5px] font-medium leading-snug text-fg">
                     {thesis.title}
                   </h3>
-                  <div className="mt-1.5 font-mono text-[10px] text-mute">
-                    ended {fmtUtcDate(thesis.end?.at)} · {thesis.backerCount} backers · thesis #
-                    {thesis.id}
-                  </div>
+                  <p className="mt-2 text-[11.5px] text-mute">
+                    Ended {fmtUtcDate(thesis.end?.at)} · {thesis.backerCount} backers
+                  </p>
                   {citations.length > 0 && (
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <div className="mt-2.5 space-y-1.5">
                       {citations.slice(0, 2).map((c, i) => {
                         const url = safeUrl(c.url);
                         return url ? (
-                          <ExternalA key={i} href={url} className="text-[11px]">
-                            {truncate(c.title, 46)} ↗
-                          </ExternalA>
+                          <a
+                            key={i}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-start gap-1.5 text-[12px] font-medium leading-snug text-[#4f3ef0] hover:underline"
+                          >
+                            <span className="line-clamp-2">{truncate(c.title, 60)}</span>
+                            <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" />
+                          </a>
                         ) : null;
                       })}
                       {citations.length > 2 && (
-                        <span className="font-mono text-[10px] text-mute">
-                          +{citations.length - 2} sources
+                        <span className="text-[11px] text-mute">
+                          +{citations.length - 2} more sources
                         </span>
                       )}
                     </div>
@@ -312,128 +347,134 @@ function GraveyardPanel({
 
 function WebhookPanel({ webhook }: { webhook: LedgerPageData["webhook"] }) {
   return (
-    <section className="rounded-[28px] border border-line bg-panel/75 p-4 shadow-[0_16px_50px_-28px_rgba(0,0,0,0.8)] backdrop-blur-sm sm:p-5">
+    <section className="rounded-[28px] bg-white p-5 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Radio className="h-4 w-4 text-info" />
-          <h2 className="font-display text-[17px] font-semibold tracking-tight text-fg">
-            Centaur webhook channel
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5b48f5]/[0.09] text-[#4f3ef0]">
+            <Radio className="h-5 w-5" />
+          </span>
+          <h2 className="font-display text-[20px] font-semibold tracking-tight text-fg">
+            Webhook channel
           </h2>
         </div>
         <span
           className={cx(
-            "rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
+            "rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
             webhook.available
-              ? "border-alpha/35 bg-alpha/10 text-alpha"
-              : "border-warn/35 bg-warn/10 text-warn",
+              ? "bg-[#0fa875]/[0.11] text-[#0a9468]"
+              : "bg-[#dd8b05]/[0.13] text-[#bd7704]",
           )}
         >
-          {webhook.available ? "Management enabled" : "Locked · partner scope required"}
+          {webhook.available ? "Active" : "Partner scope required"}
         </span>
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-dim">{webhook.message}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-line bg-panel2/50 px-2.5 py-2">
-          <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">
+      <p className="mt-2.5 text-[13px] leading-relaxed text-[#5e5b71]">{webhook.message}</p>
+
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+        <div className="rounded-[18px] bg-[#f7f6fb] p-3.5">
+          <div className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute">
             Receiver endpoint
           </div>
-          <div className="mt-0.5 break-all font-mono text-[10.5px] text-fg">
-            /api/webhooks/centaur
-          </div>
+          <div className="mt-1 break-all font-mono text-[11px] text-fg">/api/webhooks/centaur</div>
         </div>
-        <div className="rounded-lg border border-line bg-panel2/50 px-2.5 py-2">
-          <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">
+        <div className="rounded-[18px] bg-[#f7f6fb] p-3.5">
+          <div className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute">
             Signing secret
           </div>
-          <div className="mt-0.5 font-mono text-[10.5px] text-fg">
-            {webhook.receiverConfigured ? "configured" : "not set"}
+          <div className="mt-1 text-[12.5px] font-medium text-fg">
+            {webhook.receiverConfigured ? "Configured" : "Not set"}
           </div>
         </div>
-        <div className="rounded-lg border border-line bg-panel2/50 px-2.5 py-2">
-          <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">
+        <div className="rounded-[18px] bg-[#f7f6fb] p-3.5">
+          <div className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute">
             Kill-switch sync
           </div>
-          <div className="mt-0.5 font-mono text-[10.5px] text-fg">REST polling (primary)</div>
+          <div className="mt-1 text-[12.5px] font-medium text-fg">REST polling (primary)</div>
         </div>
       </div>
-      <p className="mt-2.5 text-[11px] leading-relaxed text-mute">
-        Sync live re-reads Centaur over REST, so kill-switch checks work without webhooks. When an
-        active partner key with <span className="font-mono text-dim">webhooks.manage</span> is
-        configured: register{" "}
-        <span className="break-all font-mono text-dim">https://&lt;your-domain&gt;/api/webhooks/centaur</span>{" "}
-        for <span className="font-mono text-dim">thesis.ended</span> and{" "}
-        <span className="font-mono text-dim">positioning.*.updated</span>, set{" "}
-        <span className="font-mono text-dim">CENTAUR_WEBHOOK_SECRET</span>, and CRUX verifies each
-        delivery on the raw body (Centaur-Signature: HMAC-SHA256, 300s tolerance) before a{" "}
-        <span className="font-mono text-dim">thesis.ended</span> auto-fires matching tickets.
-      </p>
 
       {webhook.endpoints.length > 0 && (
-        <div className="mt-3">
-          <MonoLabel>Registered endpoints</MonoLabel>
+        <div className="mt-4">
+          <h3 className="text-[12.5px] font-semibold text-fg">Registered endpoints</h3>
           <ul className="mt-2 space-y-2">
             {webhook.endpoints.map((ep) => (
-              <li
-                key={ep.id}
-                className="rounded-lg border border-line bg-panel2/50 px-2.5 py-2 font-mono text-[10.5px]"
-              >
+              <li key={ep.id} className="rounded-[18px] bg-[#f7f6fb] px-3.5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={cx(
-                      "rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider",
-                      ep.status === "active"
-                        ? "bg-alpha/10 text-alpha"
-                        : "bg-warn/10 text-warn",
+                      "rounded-full px-2 py-0.5 text-[10px] font-semibold leading-none",
+                      ep.status === "active" || ep.status === "ACTIVE"
+                        ? "bg-[#0fa875]/[0.11] text-[#0a9468]"
+                        : "bg-[#dd8b05]/[0.13] text-[#bd7704]",
                     )}
                   >
                     {ep.status}
                   </span>
-                  <span className="break-all text-fg">{ep.url}</span>
-                  <span className="ml-auto text-mute">
+                  <span className="break-all font-mono text-[11px] text-fg">{ep.url}</span>
+                  <span className="ml-auto text-[11px] text-mute">
                     schema v{ep.payloadSchemaVersion ?? "?"}
                   </span>
                 </div>
-                <div className="mt-1 text-mute">
-                  events: <span className="text-dim">{ep.eventTypes.join(", ") || "—"}</span>
-                  {ep.description ? (
-                    <>
-                      {" "}
-                      · <span className="text-dim">{ep.description}</span>
-                    </>
-                  ) : null}
-                </div>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-mute">
+                  Listens for{" "}
+                  <span className="font-medium text-[#5e5b71]">
+                    {ep.eventTypes.join(", ") || "—"}
+                  </span>
+                  {ep.description ? ` · ${ep.description}` : ""}
+                </p>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      <div className="mt-3">
-        <MonoLabel>Deliveries verified by this deployment</MonoLabel>
+      <div className="mt-4">
+        <h3 className="text-[12.5px] font-semibold text-fg">Verified deliveries</h3>
         {webhook.events.length === 0 ? (
-          <p className="mt-1.5 text-[11.5px] text-mute">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-mute">
             None yet. This list fills as signed Centaur deliveries reach the receiver.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-ink/40">
+          <ul className="mt-2 space-y-2">
             {webhook.events.map((ev: WebhookEventLog) => (
               <li
                 key={ev.id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-2 font-mono text-[10.5px]"
+                className="flex items-center gap-3 rounded-[16px] bg-[#f7f6fb] px-3.5 py-1.5"
               >
-                <span className="text-fg">{ev.type}</span>
-                <span className="text-dim">{ev.summary}</span>
-                {ev.test && (
-                  <span className="rounded border border-info/30 bg-info/10 px-1 text-[9px] text-info">
-                    TEST
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0fa875]/[0.11] text-[#0a9468]">
+                  <Check className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1 py-1.5">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="break-all font-mono text-[11.5px] font-medium text-fg">
+                      {ev.type}
+                    </span>
+                    {ev.test && (
+                      <span className="rounded-full bg-[#5b48f5]/[0.09] px-2 py-0.5 text-[9.5px] font-semibold leading-none text-[#4f3ef0]">
+                        Test
+                      </span>
+                    )}
                   </span>
-                )}
-                <span className="ml-auto text-mute">{fmtUtcDateTime(ev.receivedAt)}</span>
+                  <span className="mt-0.5 block text-[11.5px] text-mute">
+                    {fmtUtcDateTime(ev.receivedAt)}
+                  </span>
+                </span>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      <p className="mt-4 text-[12px] leading-relaxed text-mute">
+        Sync live re-reads Centaur over REST, so kill-switch checks work without webhooks. When the
+        key has <span className="font-medium text-[#5e5b71]">webhooks.manage</span>, CRUX registers{" "}
+        <span className="break-all font-mono text-[11px] text-[#5e5b71]">
+          https://&lt;domain&gt;/api/webhooks/centaur
+        </span>{" "}
+        for <span className="font-medium text-[#5e5b71]">thesis.ended</span> and positioning updates.
+        Every delivery is verified on the raw body with Centaur-Signature before a{" "}
+        <span className="font-medium text-[#5e5b71]">thesis.ended</span> auto-fires matching tickets.
+      </p>
     </section>
   );
 }
@@ -457,131 +498,132 @@ export function LedgerClient({ data }: { data: LedgerPageData }) {
     {
       label: "Traps blocked",
       value: stats.trapsBlocked,
-      hint: "refusals + blocked arm attempts",
-      tone: stats.trapsBlocked > 0 ? "text-[#ff93a2]" : "text-mute",
+      hint: "Refusals & blocked arms",
+      tone: stats.trapsBlocked > 0 ? "text-[#dc2f55]" : "text-mute",
     },
     {
       label: "Tickets armed",
       value: stats.ticketsArmed,
-      hint: "paper kill-switch watches",
-      tone: stats.ticketsArmed > 0 ? "text-alpha" : "text-mute",
+      hint: "Paper kill-switch watches",
+      tone: stats.ticketsArmed > 0 ? "text-[#0a9468]" : "text-mute",
     },
     {
       label: "Overrides",
       value: stats.overrides,
-      hint: "documented contrarian arms",
-      tone: stats.overrides > 0 ? "text-warn" : "text-mute",
+      hint: "Documented contrarian arms",
+      tone: stats.overrides > 0 ? "text-[#bd7704]" : "text-mute",
     },
     {
       label: "Kill-switches fired",
       value: stats.killSwitchesFired,
-      hint: "real invalidation alerts",
-      tone: stats.killSwitchesFired > 0 ? "text-trap" : "text-mute",
+      hint: "Real invalidation alerts",
+      tone: stats.killSwitchesFired > 0 ? "text-[#dc2f55]" : "text-mute",
     },
     {
       label: "Tickets closed",
       value: stats.ticketsClosed,
-      hint: "archived by the user",
-      tone: "text-dim",
+      hint: "Archived by you",
+      tone: "text-[#5e5b71]",
     },
   ];
 
   return (
-    <main className="mx-auto max-w-[1500px] space-y-5 px-4 py-6 lg:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <main className="mx-auto max-w-[1180px] space-y-4 px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <MonoLabel>Proof ledger</MonoLabel>
-          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fg sm:text-[28px]">
-            Every decision, with its receipts
+          <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
+            Proof Ledger
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-dim">
-            Blocked traps, approved tickets, documented overrides and fired kill-switches — each
-            entry stores the exact numbers, rule breakdown, sources and Centaur request IDs at
-            decision time.
+          <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-mute">
+            Every decision with its receipts — numbers, rules, sources and Centaur request IDs.
           </p>
         </div>
         <Link
-          href="/app"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line2 bg-white/[0.04] px-3 py-2 text-[12.5px] font-medium text-fg transition hover:bg-white/[0.08]"
+          href="/radar"
+          aria-label="Open Radar & Gate"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white shadow-hero transition active:scale-95"
         >
-          <Radar className="h-3.5 w-3.5 text-brand" /> Open Radar &amp; Gate
+          <Radar className="h-5 w-5" />
         </Link>
       </div>
 
+      {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-line bg-panel/70 px-3.5 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
-              {tile.label}
-            </div>
-            <div className={cx("mt-1 font-display text-[26px] font-bold leading-none", tile.tone)}>
+        {tiles.map((tile, i) => (
+          <div
+            key={tile.label}
+            className={cx(
+              "rounded-[24px] bg-white px-4 py-4 shadow-soft",
+              i === tiles.length - 1 && "col-span-2 sm:col-span-1",
+            )}
+          >
+            <div className="text-[12px] font-medium text-mute">{tile.label}</div>
+            <div
+              className={cx(
+                "mt-1.5 font-display text-[30px] font-bold leading-none tracking-tight",
+                tile.tone,
+              )}
+            >
               {tile.value}
             </div>
-            <div className="mt-1 text-[11px] text-mute">{tile.hint}</div>
+            <div className="mt-2 text-[11px] text-mute">{tile.hint}</div>
           </div>
         ))}
       </div>
 
-      <section className="rounded-[28px] border border-line bg-panel/75 shadow-[0_16px_50px_-28px_rgba(0,0,0,0.8)] backdrop-blur-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 px-4 py-3.5 sm:px-5">
-          <div>
-            <h2 className="font-display text-[17px] font-semibold tracking-tight text-fg">
+      {/* Decisions */}
+      <section className="overflow-hidden rounded-[28px] bg-white shadow-soft">
+        <div className="px-4 pb-3 pt-5 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-[20px] font-semibold tracking-tight text-fg">
               Decisions &amp; receipts
             </h2>
-            <p className="mt-0.5 text-[11.5px] text-mute">
-              Newest first · click any row to expand the evidence snapshot and rule breakdown
-            </p>
+            <span className="text-[12px] text-mute">Tap a row to expand</span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-0.5">
             {ACTION_FILTERS.map((f) => (
               <button
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
                 aria-pressed={filter === f.key}
-                className={cx(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition",
-                  filter === f.key
-                    ? "border-brand/50 bg-brand/[0.09] text-fg"
-                    : "border-line bg-panel2/40 text-dim hover:border-line2 hover:text-fg",
-                )}
+                className={filterPill(filter === f.key)}
               >
                 {f.label}
-                <span className="font-mono text-[10px] text-mute">{actionCounts[f.key] ?? 0}</span>
+                <span className="font-mono text-[10.5px] opacity-60">{actionCounts[f.key] ?? 0}</span>
               </button>
             ))}
           </div>
         </div>
 
         {entries.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="font-display text-[15px] font-semibold text-fg">
-              No decisions logged yet
-            </p>
-            <p className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-relaxed text-dim">
+          <div className="border-t border-line px-6 py-12 text-center">
+            <p className="font-display text-[17px] font-semibold text-fg">No decisions logged yet</p>
+            <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#5e5b71]">
               Open the Radar, run a thesis through the gate, and either log a refusal or arm a
-              kill-switch. Every action creates a verifiable receipt here.
+              kill-switch. Every action creates a receipt here.
             </p>
             <Link
-              href="/app"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2 text-[12.5px] font-semibold text-[#0a0d12] transition hover:bg-[#e2ff90]"
+              href="/radar"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
             >
               <Radar className="h-4 w-4" /> Gate your first setup
             </Link>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-10 text-center text-[12.5px] text-mute">
+          <div className="border-t border-line px-6 py-10 text-center text-[13px] text-mute">
             No entries of this type yet.{" "}
             <button
               type="button"
               onClick={() => setFilter("ALL")}
-              className="font-medium text-brand hover:underline"
+              className="font-semibold text-[#4f3ef0] hover:underline"
             >
               Show all
             </button>
           </div>
         ) : (
-          <div>
+          <div className="divide-y divide-line border-t border-line">
             {filtered.map((entry) => (
               <EntryRow key={entry.id} entry={entry} />
             ))}

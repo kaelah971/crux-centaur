@@ -1,10 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { GuardrailPolicy } from "@/lib/types";
 import { GUARDRAIL_PRESETS, type PolicyPresetId } from "@/lib/policy-engine";
-import { MonoLabel, cx } from "./ui";
+import { cx } from "./ui";
 
 interface GuardrailControlsProps {
   policy: GuardrailPolicy;
@@ -36,12 +36,12 @@ function RangeRow({
   return (
     <label className="block select-none">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="text-[11.5px] text-dim">{label}</span>
-        <span className="font-mono text-[11px] font-semibold text-fg">{display}</span>
+        <span className="text-[12.5px] text-[#5e5b71]">{label}</span>
+        <span className="font-display text-[13px] font-bold text-fg">{display}</span>
       </span>
       <input
         type="range"
-        className="crux-range mt-2.5"
+        className="crux-range mt-3"
         style={{ "--fill": `${fill}%` } as CSSProperties}
         min={min}
         max={max}
@@ -76,25 +76,24 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cx(
-        "flex w-full items-center justify-between gap-3 rounded-lg border px-2.5 py-2 text-left transition",
-        checked ? "border-line2 bg-white/[0.035]" : "border-line bg-transparent hover:border-line2",
+        "flex w-full items-center justify-between gap-4 py-3 text-left transition",
         disabled && "cursor-not-allowed opacity-50",
       )}
     >
       <span className="min-w-0">
-        <span className="block text-[12px] font-medium text-fg">{label}</span>
-        <span className="mt-0.5 block text-[10.5px] leading-snug text-mute">{hint}</span>
+        <span className="block text-[13.5px] font-medium text-fg">{label}</span>
+        <span className="mt-0.5 block text-[11.5px] leading-snug text-mute">{hint}</span>
       </span>
       <span
         className={cx(
-          "relative h-4 w-7 shrink-0 rounded-full transition",
-          checked ? "bg-brand" : "bg-white/10",
+          "relative h-[28px] w-[46px] shrink-0 rounded-full transition-colors duration-200",
+          checked ? "bg-[#5b48f5]" : "bg-[#e6e3f0]",
         )}
       >
         <span
           className={cx(
-            "absolute top-0.5 h-3 w-3 rounded-full transition-all",
-            checked ? "left-3.5 bg-[#0a0d12]" : "left-0.5 bg-mute",
+            "absolute top-[2px] h-[24px] w-[24px] rounded-full bg-white shadow-[0_2px_5px_rgba(23,21,31,0.22)] transition-all duration-200",
+            checked ? "left-[20px]" : "left-[2px]",
           )}
         />
       </span>
@@ -112,18 +111,9 @@ export function GuardrailControls({
   const update = (patch: Partial<GuardrailPolicy>) => onChange({ ...policy, ...patch }, "custom");
 
   return (
-    <section className="rounded-xl border border-line bg-panel2/50 p-3.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-brand" />
-          <MonoLabel>Your guardrails</MonoLabel>
-        </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-mute">
-          Deterministic · server re-checked
-        </span>
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
+    <div>
+      {/* iOS-style segmented preset control */}
+      <div className="flex rounded-full bg-[#efedf6] p-1">
         {GUARDRAIL_PRESETS.map((preset) => {
           const active = preset.id === presetId;
           return (
@@ -133,11 +123,11 @@ export function GuardrailControls({
               disabled={disabled}
               onClick={() => onChange({ ...preset.policy }, preset.id)}
               className={cx(
-                "rounded-full border px-3 py-2 text-[12.5px] font-medium transition active:scale-[0.97]",
+                "flex-1 rounded-full px-2 py-2 text-[12.5px] transition active:scale-[0.98]",
                 active
-                  ? "border-brand/50 bg-brand/[0.09] text-brand"
-                  : "border-line bg-transparent text-dim hover:border-line2 hover:text-fg",
-                disabled && "cursor-not-allowed opacity-50",
+                  ? "bg-white font-semibold text-fg shadow-[0_2px_8px_rgba(23,21,31,0.1)]"
+                  : "font-medium text-[#6f6c84] hover:text-fg",
+                disabled && "cursor-not-allowed opacity-60",
               )}
             >
               {preset.label}
@@ -145,13 +135,18 @@ export function GuardrailControls({
           );
         })}
       </div>
-      <p className="mt-2 min-h-[30px] text-[11px] leading-snug text-mute">
+      <p className="mt-2.5 px-1 text-[12px] leading-relaxed text-mute">
         {activePreset
           ? activePreset.tagline
           : "Custom thresholds — edits apply instantly. The server re-evaluates before any ticket is armed."}
       </p>
 
-      <div className="mt-1 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+      <details className="group mt-4 rounded-[18px] bg-[#f7f6fb] px-3.5">
+        <summary className="flex cursor-pointer items-center justify-between gap-2 py-3 text-[12.5px] font-semibold text-[#4f3ef0]">
+          Fine-tune thresholds &amp; toggles
+          <ChevronDown className="h-4 w-4 text-mute transition group-open:rotate-180" />
+        </summary>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-5 pb-1 pt-2 sm:grid-cols-2">
         <RangeRow
           label="Min 30D win rate"
           value={policy.minWinRatePct}
@@ -194,29 +189,31 @@ export function GuardrailControls({
         />
       </div>
 
-      <div className="mt-3.5 grid gap-1.5">
-        <Toggle
-          label="Block crowded-side traps"
-          hint="Rejects the crowded side of a Crowd Fade or Smart Money divergence."
-          checked={policy.blockExitLiquidityTraps}
-          disabled={disabled}
-          onChange={(v) => update({ blockExitLiquidityTraps: v })}
-        />
-        <Toggle
-          label="Require explicit wrong-if"
-          hint="No structured invalidation rule, no kill-switch."
-          checked={policy.requireWrongIfTrigger}
-          disabled={disabled}
-          onChange={(v) => update({ requireWrongIfTrigger: v })}
-        />
-        <Toggle
-          label="Require live thesis"
-          hint="Only active or emerging theses can be armed."
-          checked={policy.requireLiveThesis}
-          disabled={disabled}
-          onChange={(v) => update({ requireLiveThesis: v })}
-        />
-      </div>
-    </section>
+        <div className="mt-5 divide-y divide-line border-t border-line">
+          <Toggle
+            label="Block crowded-side traps"
+            hint="Rejects the crowded side of a Crowd Fade or Smart Money divergence."
+            checked={policy.blockExitLiquidityTraps}
+            disabled={disabled}
+            onChange={(v) => update({ blockExitLiquidityTraps: v })}
+          />
+          <Toggle
+            label="Require explicit wrong-if"
+            hint="No structured invalidation rule, no kill-switch."
+            checked={policy.requireWrongIfTrigger}
+            disabled={disabled}
+            onChange={(v) => update({ requireWrongIfTrigger: v })}
+          />
+          <Toggle
+            label="Require live thesis"
+            hint="Only active or emerging theses can be armed."
+            checked={policy.requireLiveThesis}
+            disabled={disabled}
+            onChange={(v) => update({ requireLiveThesis: v })}
+          />
+        </div>
+        <div className="pb-4" />
+      </details>
+    </div>
   );
 }

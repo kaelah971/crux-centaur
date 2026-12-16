@@ -156,3 +156,115 @@ input[type="range"].crux-range:disabled {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   CRUX App — scoped light iOS trading-app theme (landing keeps the dark theme)
+   ========================================================================== */
+
+.crux-app {
+  color-scheme: light;
+  --bg: #f2f1f7;
+  --panel: #ffffff;
+  --panel-2: #f7f6fb;
+  --line: #e9e7f1;
+  --line-2: #dad7e7;
+  --fg: #17151f;
+  --fg-dim: #5e5b71;
+  --mute: #918ea4;
+  --brand: #5b48f5;
+  --trap: #ef4468;
+  --alpha: #0fa875;
+  --warn: #dd8b05;
+  --info: #3b82f6;
+
+  min-height: 100vh;
+  color: var(--fg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 100% -8%, rgba(91, 72, 245, 0.07), transparent 62%),
+    radial-gradient(720px 380px at 0% 0%, rgba(61, 130, 246, 0.055), transparent 62%);
+  background-attachment: fixed;
+}
+
+.crux-app .shadow-soft {
+  box-shadow:
+    0 14px 34px -18px rgba(23, 21, 31, 0.18),
+    0 2px 6px rgba(23, 21, 31, 0.035);
+}
+.crux-app .shadow-float {
+  box-shadow:
+    0 22px 46px -16px rgba(23, 21, 31, 0.28),
+    0 4px 12px rgba(23, 21, 31, 0.06);
+}
+.crux-app .shadow-hero {
+  box-shadow:
+    0 24px 48px -18px rgba(91, 72, 245, 0.55),
+    0 8px 18px -8px rgba(91, 72, 245, 0.3);
+}
+
+/* Light scrollbars inside the app */
+.crux-app .scroll-thin {
+  scrollbar-color: #d3d0e2 transparent;
+}
+.crux-app .scroll-thin::-webkit-scrollbar-thumb {
+  background: #d7d4e5;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.crux-app .scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: #bfbbd4;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Light range slider */
+.crux-app input[type="range"].crux-range {
+  background: linear-gradient(90deg, #5b48f5 var(--fill, 50%), #e7e4f1 var(--fill, 50%));
+}
+.crux-app input[type="range"].crux-range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border: 1px solid #e4e1ef;
+  box-shadow: 0 2px 6px rgba(23, 21, 31, 0.18);
+}
+.crux-app input[type="range"].crux-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border: 1px solid #e4e1ef;
+  box-shadow: 0 2px 6px rgba(23, 21, 31, 0.18);
+}
+
+/* Subtle sheet backdrop animation */
+@keyframes crux-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-sheet-in {
+  animation: crux-sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes crux-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade {
+  animation: crux-fade 0.18s ease-out both;
+}

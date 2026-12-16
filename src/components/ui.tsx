@@ -1,17 +1,19 @@
 import type { ReactNode } from "react";
 import type {
-  AssetSignals,
   KillSwitchStatus,
   LedgerActionType,
-  LedgerVerdict,
   MarketRegime,
-  RuleEvaluation,
+  Side,
+  Side as SideType,
 } from "@/lib/types";
-import { fmtPct, signed, truncate } from "@/lib/format";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/* ------------------------------------------------------------------ */
+/* Brand + shared (landing page uses LogoMark / MonoLabel / cx)        */
+/* ------------------------------------------------------------------ */
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -52,52 +54,56 @@ export function MonoLabel({
   );
 }
 
-export const REGIME_TONE: Record<
+/* ------------------------------------------------------------------ */
+/* Light iOS design tokens (used inside .crux-app)                     */
+/* ------------------------------------------------------------------ */
+
+export const REGIMES: Record<
   MarketRegime,
-  { badge: string; bar: string; dot: string; text: string; panel: string; border: string }
+  {
+    label: string;
+    short: string;
+    pill: string;
+    tile: string;
+    dot: string;
+    text: string;
+  }
 > = {
   EXIT_LIQUIDITY_TRAP: {
-    badge: "border-trap/35 bg-trap/10 text-[#ff93a2]",
-    bar: "bg-trap",
-    dot: "bg-trap",
-    text: "text-[#ff8296]",
-    panel: "bg-trap/[0.06]",
-    border: "border-trap/35",
+    label: "Exit-Liquidity Trap",
+    short: "Trap",
+    pill: "bg-[#ef4468]/[0.1] text-[#dc2f55]",
+    tile: "bg-[#ef4468]/[0.1] text-[#dc2f55]",
+    dot: "bg-[#ef4468]",
+    text: "text-[#dc2f55]",
   },
   STEALTH_ALPHA: {
-    badge: "border-alpha/35 bg-alpha/10 text-[#7aeec3]",
-    bar: "bg-alpha",
-    dot: "bg-alpha",
-    text: "text-alpha",
-    panel: "bg-alpha/[0.06]",
-    border: "border-alpha/35",
+    label: "Stealth Alpha",
+    short: "Stealth",
+    pill: "bg-[#0fa875]/[0.11] text-[#0a9468]",
+    tile: "bg-[#0fa875]/[0.11] text-[#0a9468]",
+    dot: "bg-[#0fa875]",
+    text: "text-[#0a9468]",
   },
   CROWDED_MOMENTUM: {
-    badge: "border-warn/35 bg-warn/10 text-[#f8cf7c]",
-    bar: "bg-warn",
-    dot: "bg-warn",
-    text: "text-warn",
-    panel: "bg-warn/[0.06]",
-    border: "border-warn/35",
+    label: "Crowded Momentum",
+    short: "Momentum",
+    pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]",
+    tile: "bg-[#dd8b05]/[0.13] text-[#bd7704]",
+    dot: "bg-[#dd8b05]",
+    text: "text-[#bd7704]",
   },
   NEUTRAL_DISCOVERY: {
-    badge: "border-line2 bg-white/[0.04] text-dim",
-    bar: "bg-slate-500",
-    dot: "bg-slate-400",
-    text: "text-dim",
-    panel: "bg-white/[0.03]",
-    border: "border-line2",
+    label: "Neutral Discovery",
+    short: "Neutral",
+    pill: "bg-[#5b48f5]/[0.09] text-[#4f3ef0]",
+    tile: "bg-[#5b48f5]/[0.09] text-[#4f3ef0]",
+    dot: "bg-[#5b48f5]",
+    text: "text-[#4f3ef0]",
   },
 };
 
-const REGIME_SHORT: Record<MarketRegime, string> = {
-  EXIT_LIQUIDITY_TRAP: "Exit-Liquidity Trap",
-  STEALTH_ALPHA: "Stealth Alpha",
-  CROWDED_MOMENTUM: "Crowded Momentum",
-  NEUTRAL_DISCOVERY: "Neutral Discovery",
-};
-
-export function RegimeBadge({
+export function RegimePill({
   regime,
   short = false,
   className,
@@ -106,29 +112,22 @@ export function RegimeBadge({
   short?: boolean;
   className?: string;
 }) {
-  const tone = REGIME_TONE[regime];
-  const label = REGIME_SHORT[regime];
+  const r = REGIMES[regime];
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]",
-        tone.badge,
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
+        r.pill,
         className,
       )}
     >
-      <span className={cx("h-1.5 w-1.5 rounded-full", tone.dot)} />
-      {short && regime === "EXIT_LIQUIDITY_TRAP"
-        ? "Trap"
-        : short && regime === "NEUTRAL_DISCOVERY"
-          ? "Neutral"
-          : short && regime === "CROWDED_MOMENTUM"
-            ? "Momentum"
-            : label}
+      <span className={cx("h-1.5 w-1.5 rounded-full", r.dot)} />
+      {short ? r.short : r.label}
     </span>
   );
 }
 
-export function SidePill({
+export function SideBadge({
   side,
   className,
 }: {
@@ -140,7 +139,7 @@ export function SidePill({
     return (
       <span
         className={cx(
-          "inline-flex items-center rounded-md border border-alpha/35 bg-alpha/10 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-alpha",
+          "inline-flex items-center rounded-full bg-[#0fa875]/[0.11] px-2 py-0.5 text-[10.5px] font-bold leading-none tracking-wide text-[#0a9468]",
           className,
         )}
       >
@@ -152,7 +151,7 @@ export function SidePill({
     return (
       <span
         className={cx(
-          "inline-flex items-center rounded-md border border-trap/35 bg-trap/10 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-[#ff8296]",
+          "inline-flex items-center rounded-full bg-[#ef4468]/[0.1] px-2 py-0.5 text-[10.5px] font-bold leading-none tracking-wide text-[#dc2f55]",
           className,
         )}
       >
@@ -163,7 +162,7 @@ export function SidePill({
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-md border border-line2 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-dim",
+        "inline-flex items-center rounded-full bg-[#17151f]/[0.06] px-2 py-0.5 text-[10.5px] font-bold leading-none tracking-wide text-[#5e5b71]",
         className,
       )}
     >
@@ -172,142 +171,140 @@ export function SidePill({
   );
 }
 
-const STATUS_TONE: Record<KillSwitchStatus, string> = {
-  ARMED: "border-alpha/35 bg-alpha/10 text-alpha",
-  WARNING: "border-warn/35 bg-warn/10 text-warn",
-  KILL_SWITCH_TRIGGERED: "border-trap/45 bg-trap/15 text-[#ff8a9b]",
-  CLOSED: "border-line2 bg-white/[0.04] text-mute",
+const STATUS_STYLE: Record<KillSwitchStatus, { label: string; pill: string; dot: string }> = {
+  ARMED: { label: "Armed", pill: "bg-[#0fa875]/[0.11] text-[#0a9468]", dot: "bg-[#0fa875]" },
+  WARNING: { label: "Warning", pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]", dot: "bg-[#dd8b05]" },
+  KILL_SWITCH_TRIGGERED: {
+    label: "Kill-switch fired",
+    pill: "bg-[#ef4468]/[0.11] text-[#dc2f55]",
+    dot: "bg-[#ef4468]",
+  },
+  CLOSED: { label: "Closed", pill: "bg-[#17151f]/[0.06] text-[#5e5b71]", dot: "bg-[#918ea4]" },
 };
 
-const STATUS_LABEL: Record<KillSwitchStatus, string> = {
-  ARMED: "ARMED",
-  WARNING: "WARNING",
-  KILL_SWITCH_TRIGGERED: "KILL-SWITCH FIRED",
-  CLOSED: "CLOSED",
-};
-
-export function TicketStatusBadge({ status }: { status: KillSwitchStatus }) {
+export function StatusPill({ status }: { status: KillSwitchStatus }) {
+  const s = STATUS_STYLE[status];
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em]",
-        STATUS_TONE[status],
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
+        s.pill,
       )}
     >
-      {status === "KILL_SWITCH_TRIGGERED" && (
+      {status === "KILL_SWITCH_TRIGGERED" ? (
         <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-trap opacity-70" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-trap" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef4468] opacity-70" />
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#ef4468]" />
         </span>
+      ) : (
+        <span className={cx("h-1.5 w-1.5 rounded-full", s.dot)} />
       )}
-      {STATUS_LABEL[status]}
+      {s.label}
     </span>
   );
 }
 
-const ACTION_TONE: Record<LedgerActionType, string> = {
-  TRAP_BLOCKED: "border-trap/35 bg-trap/10 text-[#ff8a9b]",
-  TICKET_APPROVED: "border-alpha/35 bg-alpha/10 text-alpha",
-  CONTRARIAN_OVERRIDE: "border-warn/35 bg-warn/10 text-warn",
-  KILL_SWITCH_FIRED: "border-trap/45 bg-trap/15 text-[#ff8a9b]",
-  TICKET_CLOSED: "border-line2 bg-white/[0.04] text-dim",
+export const ACTION_LABEL: Record<LedgerActionType, string> = {
+  TRAP_BLOCKED: "Trap blocked",
+  TICKET_APPROVED: "Ticket approved",
+  CONTRARIAN_OVERRIDE: "Contrarian override",
+  KILL_SWITCH_FIRED: "Kill-switch fired",
+  TICKET_CLOSED: "Ticket closed",
 };
 
-const ACTION_LABEL: Record<LedgerActionType, string> = {
-  TRAP_BLOCKED: "TRAP BLOCKED",
-  TICKET_APPROVED: "TICKET APPROVED",
-  CONTRARIAN_OVERRIDE: "CONTRARIAN OVERRIDE",
-  KILL_SWITCH_FIRED: "KILL-SWITCH FIRED",
-  TICKET_CLOSED: "TICKET CLOSED",
+export const ACTION_STYLE: Record<LedgerActionType, { pill: string; tile: string }> = {
+  TRAP_BLOCKED: { pill: "bg-[#ef4468]/[0.1] text-[#dc2f55]", tile: "bg-[#ef4468]/[0.1] text-[#dc2f55]" },
+  TICKET_APPROVED: { pill: "bg-[#0fa875]/[0.11] text-[#0a9468]", tile: "bg-[#0fa875]/[0.11] text-[#0a9468]" },
+  CONTRARIAN_OVERRIDE: { pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]", tile: "bg-[#dd8b05]/[0.13] text-[#bd7704]" },
+  KILL_SWITCH_FIRED: { pill: "bg-[#ef4468]/[0.11] text-[#dc2f55]", tile: "bg-[#ef4468]/[0.11] text-[#dc2f55]" },
+  TICKET_CLOSED: { pill: "bg-[#17151f]/[0.06] text-[#5e5b71]", tile: "bg-[#17151f]/[0.06] text-[#5e5b71]" },
 };
 
-export function ActionBadge({ actionType }: { actionType: LedgerActionType }) {
+const TICKER_TONES: { bg: string; text: string }[] = [
+  { bg: "bg-[#5b48f5]/[0.1]", text: "text-[#4f3ef0]" },
+  { bg: "bg-[#3b82f6]/[0.11]", text: "text-[#2563eb]" },
+  { bg: "bg-[#0fa875]/[0.11]", text: "text-[#0a9468]" },
+  { bg: "bg-[#ef4468]/[0.1]", text: "text-[#dc2f55]" },
+  { bg: "bg-[#dd8b05]/[0.13]", text: "text-[#bd7704]" },
+  { bg: "bg-[#8b5cf6]/[0.11]", text: "text-[#7c3aed]" },
+  { bg: "bg-[#06a4c4]/[0.11]", text: "text-[#0787a3]" },
+  { bg: "bg-[#e0559a]/[0.11]", text: "text-[#c73d82]" },
+];
+
+function hashString(input: string): number {
+  let h = 0;
+  for (let i = 0; i < input.length; i += 1) h = (h * 31 + input.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+export function tickerTone(symbol: string): { bg: string; text: string } {
+  return TICKER_TONES[hashString(symbol || "?") % TICKER_TONES.length];
+}
+
+/** Rounded-square ticker chip, like the app-icon tiles in iOS finance apps. */
+export function TickerTile({
+  symbol,
+  tone,
+  size = "md",
+  className,
+}: {
+  symbol: string;
+  tone?: { bg: string; text: string };
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const t = tone ?? tickerTone(symbol);
+  const dims =
+    size === "lg"
+      ? "h-12 w-12 rounded-[18px] text-[13px]"
+      : size === "sm"
+        ? "h-9 w-9 rounded-[13px] text-[10px]"
+        : "h-11 w-11 rounded-[16px] text-[12px]";
+  const label = (symbol || "—").slice(0, 4).toUpperCase();
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em]",
-        ACTION_TONE[actionType],
+        "flex shrink-0 items-center justify-center font-display font-bold tracking-tight",
+        dims,
+        t.bg,
+        t.text,
+        className,
       )}
     >
-      {ACTION_LABEL[actionType]}
+      {label}
     </span>
   );
 }
 
-const VERDICT_TONE: Record<LedgerVerdict, string> = {
-  APPROVED: "border-alpha/30 bg-alpha/[0.07] text-alpha",
-  BLOCKED: "border-trap/30 bg-trap/[0.07] text-[#ff8a9b]",
-  TRIGGERED: "border-trap/40 bg-trap/10 text-[#ff8a9b]",
-  CLOSED: "border-line2 bg-white/[0.04] text-dim",
-};
-
-export function VerdictBadge({ verdict }: { verdict: LedgerVerdict }) {
-  return (
-    <span
-      className={cx(
-        "inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em]",
-        VERDICT_TONE[verdict],
-      )}
-    >
-      {verdict}
-    </span>
-  );
+export function avatarInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export function signalChips(signals: AssetSignals): string[] {
-  const chips: string[] = [];
-  const { crowdFade: cf, smartMoney: sm, earlyOpportunity: eo, specialistIdea: si, trending: tr } =
-    signals;
-  if (cf) {
-    chips.push(`Crowd ${cf.direction} · net ${signed(cf.net, 0)} · ${cf.traderCount} traders`);
-  }
-  if (sm) {
-    if (sm.smart.direction !== sm.crowd.direction) {
-      chips.push(
-        `Leaders ${sm.smart.direction} ${sm.smart.longs}L/${sm.smart.shorts}S vs crowd ${sm.crowd.direction} ${sm.crowd.longs}L/${sm.crowd.shorts}S · gap ${sm.gap.toFixed(2)}`,
-      );
-    } else {
-      chips.push(`Leaders + crowd ${sm.smart.direction} · gap ${sm.gap.toFixed(2)}`);
-    }
-  }
-  if (eo) {
-    chips.push(`Early ${eo.direction} · ${fmtPct(eo.movementPercent, 1)} move · ${eo.traderCount} traders`);
-  }
-  if (si) {
-    chips.push(
-      `Specialists ${si.direction} · ${si.specialists.length} (${si.specialists
-        .map((s) => `${s.winRatePercent.toFixed(0)}%/${s.evaluatedCount}`)
-        .join(", ")})`,
-    );
-  }
-  if (tr) {
-    chips.push(`Trending ${tr.direction} · ${tr.countBefore}→${tr.traderCount} · Δ ${signed(tr.delta, 0)}`);
-  }
-  return chips;
-}
-
-export function Meter({
+export function ProgressBar({
   value,
   max,
-  tone = "alpha",
+  tone = "violet",
   className,
 }: {
   value: number;
   max: number;
-  tone?: "alpha" | "warn" | "trap" | "brand";
+  tone?: "violet" | "alpha" | "trap" | "warn";
   className?: string;
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   const bar =
     tone === "trap"
-      ? "bg-trap"
+      ? "bg-[#ef4468]"
       : tone === "warn"
-        ? "bg-warn"
-        : tone === "brand"
-          ? "bg-brand"
-          : "bg-alpha";
+        ? "bg-[#dd8b05]"
+        : tone === "alpha"
+          ? "bg-[#0fa875]"
+          : "bg-[#5b48f5]";
   return (
-    <div className={cx("h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]", className)}>
+    <div className={cx("h-2 w-full overflow-hidden rounded-full bg-[#efedf6]", className)}>
       <div
         className={cx("h-full rounded-full transition-[width] duration-500", bar)}
         style={{ width: `${pct}%` }}
@@ -316,30 +313,22 @@ export function Meter({
   );
 }
 
-export function ExternalA({
-  href,
-  children,
-  className,
-}: {
-  href: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cx(
-        "inline-flex items-center gap-1 text-info underline decoration-info/30 underline-offset-2 transition hover:decoration-info",
-        className,
-      )}
-    >
-      {children}
-    </a>
+export function segButton(active: boolean): string {
+  return cx(
+    "inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition active:scale-[0.97]",
+    active
+      ? "bg-white text-[#17151f] shadow-[0_2px_8px_rgba(23,21,31,0.1)]"
+      : "text-[#5e5b71] hover:text-[#17151f]",
   );
 }
 
-export function ruleShortLabel(rule: RuleEvaluation): string {
-  return truncate(rule.label, 60);
+export function filterPill(active: boolean): string {
+  return cx(
+    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-medium transition active:scale-[0.97]",
+    active
+      ? "bg-[#17151f] text-white shadow-[0_6px_16px_-6px_rgba(23,21,31,0.5)]"
+      : "bg-white text-[#5e5b71] hover:text-[#17151f]",
+  );
 }
+
+export type { Side, SideType };

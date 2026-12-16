@@ -123,7 +123,7 @@ export default function LandingPage() {
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/app"
+              href="/radar"
               className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-semibold text-[#0a0d12] shadow-[0_8px_30px_-8px_rgba(212,255,95,0.55)] transition hover:bg-[#e2ff90]"
             >
               <Radar className="h-4.5 w-4.5" /> Open Radar &amp; Gate
