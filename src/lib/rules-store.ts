@@ -16,6 +16,8 @@ export type RulesPresetId = PolicyPresetId | "custom";
 export interface RulesState {
   presetId: RulesPresetId;
   policy: GuardrailPolicy;
+  /** True once the trader has explicitly saved/tuned rules on this device. */
+  stored: boolean;
 }
 
 export const RULES_STORAGE_KEY = "crux.rules.v1";
@@ -23,6 +25,7 @@ export const RULES_STORAGE_KEY = "crux.rules.v1";
 const DEFAULT_RULES: RulesState = {
   presetId: "discipline",
   policy: { ...DEFAULT_GUARDRAIL_POLICY },
+  stored: false,
 };
 
 const listeners = new Set<() => void>();
@@ -55,7 +58,7 @@ function readSnapshot(): RulesState {
       rawPreset === "custom"
         ? rawPreset
         : "discipline";
-    cachedState = { presetId, policy: sanitizePolicy(parsed?.policy) };
+    cachedState = { presetId, policy: sanitizePolicy(parsed?.policy), stored: true };
   } catch {
     cachedState = DEFAULT_RULES;
   }
@@ -87,7 +90,7 @@ export function useRules(): RulesState {
 /** Save rules to memory (localStorage) and broadcast the change to every listener. */
 export function saveRules(policy: GuardrailPolicy, presetId: RulesPresetId): void {
   const safe = sanitizePolicy(policy);
-  const next: RulesState = { presetId, policy: safe };
+  const next: RulesState = { presetId, policy: safe, stored: true };
   const raw = JSON.stringify(next);
   cachedState = next;
   cachedRaw = raw;

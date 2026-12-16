@@ -39,7 +39,13 @@ type StressResult = {
   exitPct: number;
 };
 
-export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookTicket[] }) {
+export function WatchbookClient({
+  initialTickets,
+  embedded = false,
+}: {
+  initialTickets: WatchbookTicket[];
+  embedded?: boolean;
+}) {
   const router = useRouter();
   const [tickets, setTickets] = useState<WatchbookTicket[]>(initialTickets);
   const [busy, setBusy] = useState<{ id: string; action: Action } | null>(null);
@@ -154,27 +160,29 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
   ];
 
   return (
-    <main className="mx-auto max-w-[1180px] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">
+    <div className={embedded ? "space-y-4" : "mx-auto max-w-[1180px] px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8"}>
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
-            Watchbook
-          </h1>
-          <p className="mt-1 max-w-md text-[13px] leading-relaxed text-mute">
-            Theses you&apos;re watching. CRUX fires when the reason breaks.
-          </p>
+      {!embedded && (
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
+              Watchbook
+            </h1>
+            <p className="mt-1 max-w-md text-[13px] leading-relaxed text-mute">
+              Theses you&apos;re watching. CRUX fires when the reason breaks.
+            </p>
+          </div>
+          <Link
+            href="/terminal"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-95"
+          >
+            <Radar className="h-4 w-4" /> Scan
+          </Link>
         </div>
-        <Link
-          href="/radar"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-95"
-        >
-          <Radar className="h-4 w-4" /> Scan
-        </Link>
-      </div>
+      )}
 
       {/* Stat tiles */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className={embedded ? "grid grid-cols-2 gap-3 sm:grid-cols-4" : "mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"}>
         {tiles.map((tile) => (
           <div key={tile.label} className="rounded-[24px] bg-white px-4 py-4 shadow-soft">
             <div className="text-[12px] font-medium text-mute">{tile.label}</div>
@@ -208,14 +216,14 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
             No tickets armed yet
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#5e5b71]">
-            Run a setup through the gate on the Radar. When it passes your guardrails, arm the
+            Run a setup through the gate in the Terminal. When it passes your guardrails, arm the
             kill-switch and it shows up here.
           </p>
           <Link
-            href="/radar"
+            href="/terminal"
             className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3 text-[14px] font-semibold text-white shadow-hero"
           >
-            Open Radar <ArrowRight className="h-4 w-4" />
+            Open Terminal <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       ) : (
@@ -612,7 +620,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
           })}
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

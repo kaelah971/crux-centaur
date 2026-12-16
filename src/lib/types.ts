@@ -691,3 +691,91 @@ export interface WebhookStatus {
   endpoints: WebhookEndpointInfo[];
   events: WebhookEventLog[];
 }
+
+/* ------------------------------------------------------------------ */
+/* CRUX — belief mapping, X lookup, personalised views                 */
+/* ------------------------------------------------------------------ */
+
+export type BeliefStrength = "strong" | "related" | "loose";
+
+export interface BeliefMatchItem {
+  thesisId: number;
+  assetId: number;
+  symbol: string;
+  name: string;
+  side: string;
+  title: string;
+  statement: string;
+  mustBeTrue: string | null;
+  wrongIf: string | null;
+  category: string | null;
+  horizon: string | null;
+  backerCount: number;
+  importance: number;
+  status: string;
+  topicId: string;
+  regime: MarketRegime | null;
+  signalLine: string | null;
+  score: number;
+  strength: BeliefStrength;
+  matchedTerms: string[];
+}
+
+export interface BeliefResponse {
+  premise: string;
+  matchedCount: number;
+  evaluated: number;
+  matches: BeliefMatchItem[];
+  generatedAt: string;
+}
+
+export interface XProfileSummary {
+  traderId: number;
+  name: string;
+  handle: string;
+  profileUrl: string | null;
+  avatarUrl: string | null;
+  followers: number | null;
+  platform: string;
+}
+
+export interface XPerformance30d {
+  winRatePct: number | null;
+  scoredCount: number | null;
+  sampledCount: number | null;
+  medianReturnPct: number | null;
+  sharpeRatio: number | null;
+}
+
+export interface XLookupThesis {
+  thesisId: number;
+  assetId: number;
+  symbol: string;
+  name: string;
+  side: string;
+  title: string;
+  category: string | null;
+  horizon: string | null;
+  backerCount: number;
+  status: string;
+}
+
+export interface XLookupResponse {
+  profile: XProfileSummary;
+  performance: XPerformance30d | null;
+  directionBias: string | null;
+  theses: XLookupThesis[];
+  generatedAt: string;
+}
+
+export interface PaperTicketLite {
+  id: string;
+  thesisId: number;
+  assetId: number;
+  assetSymbol: string;
+  direction: "LONG" | "SHORT";
+  status: KillSwitchStatus;
+  createdAt: string;
+  thesisTitle: string;
+  wrongIf: string;
+}

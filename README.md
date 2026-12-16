@@ -1,137 +1,194 @@
-# CRUX — Exit-Liquidity Radar & Thesis Kill-Switch
+# CRUX — Don't just copy the call. Know what kills it.
 
-**Don't just copy the call — know what kills it.**
+**The permission layer for social trades.** CRUX turns a one-sentence belief into a live, structured Centaur thesis, shows who actually holds the position, runs it through your saved guardrails, and arms a paper kill-switch on the thesis' own wrong-if.
 
-CRUX is a **pre-trade permission gate** and **thesis invalidation monitor** for social trades, built live on **Centaur API v2** for the [Centaur Builder Challenge](https://www.centaur.io/campaigns/builder-challenge).
+Built live on **Centaur API v2** for the [Centaur Builder Challenge](https://www.centaur.io/campaigns/builder-challenge).
 
 - **Live app:** https://crux-centaur.vercel.app
 - **Repo:** https://github.com/kaelah971/crux-centaur
 - **Stack:** Next.js 16.5 (App Router) · TypeScript strict · Tailwind CSS v4 · Vitest · Vercel Functions + private Vercel Blob
-- **Tests:** 28 passing (`npm test`) — deterministic engines, policy gate, kill-switch, rule-aware suggestion pre-filter, and Centaur's published webhook signature vectors
+- **Tests:** 35 passing (`npm test`) — deterministic engines, policy gate, kill-switch, saved-rule suggestion pre-filter, belief-to-thesis matcher and Centaur webhook signature vectors
 
 ![CRUX landing page](docs/screenshots/00-landing.png)
 
-Inside the app: a light, iOS-style trading-app UI — a Home dashboard, a Radar with a tabbed Gatekeeper sheet, a Watchbook and a Proof Ledger. Same fonts (Geist / Space Grotesk), same live Centaur data and deterministic engines.
+---
 
-| Home dashboard `/app` | Radar list `/radar` | Gatekeeper sheet · Overview |
+## The 2026 structural overhaul
+
+CRUX was rebuilt from the ground up as a belief-first trading workflow — not a one-page radar.
+
+| Before | Now |
+| --- | --- |
+| Light iOS-style screens; Home, Radar, Watchbook and Ledger as separate destinations | Near-black warm **Hence-inspired** UI with cream/amber controls, hairline panels and a five-tab information architecture |
+| No onboarding; empty states with nowhere to start | **Two-path onboarding**: *Tune it to me* (markets → narratives → belief → X import) or *I know my way* (neutral feed) |
+| Tickers were the only entry point | **Belief → live thesis** via a deterministic matching engine and `/api/belief` |
+| Fake social profiles would need scraping | **Real X account import** powered by Centaur's tracked trader directory (`/traders`, `/traders/stats`, `/theses?traderId=`) |
+| Radar list + hidden sheet | **Terminal**: ticker strip, live universe, what Centaur sees, top thesis, and the Gatekeeper sheet |
+| Watchbook / Ledger off the tab bar | **Portfolio** re-homes everything: Paper book, Watchlist (matched to your rules), Rules and Proof ledger |
+| Rules saved but buried | Rules are first-class: visible in the sidebar, tunable in Portfolio → Rules, and they drive every verdict and matched idea |
+
+Old routes still work as forwards: `/radar` → `/terminal` (preserving `asset` / `thesis` deep links), `/watchbook` → `/portfolio?tab=paper`, `/ledger` → `/portfolio?tab=ledger`.
+
+### Five tabs, one continuous loop
+
+| Tab | Route | What it does |
 | --- | --- | --- |
-| ![Home dashboard](docs/screenshots/01-home.png) | ![Radar list](docs/screenshots/02-radar.png) | ![Overview tab](docs/screenshots/03-sheet-overview.png) |
-| **Gatekeeper · Thesis tab** | **Gatekeeper · Gate tab** | **Watchbook `/watchbook`** |
-| ![Thesis tab](docs/screenshots/04-sheet-thesis.png) | ![Gate tab](docs/screenshots/05-sheet-gate.png) | ![Watchbook](docs/screenshots/06-watchbook.png) |
+| **Home** | `/app` | Greeting, universe chips, a live market pulse built from real Centaur open returns, *Daily recap*, latest thesis cards, theme distribution, *Get started* checklist and the saved-rules card |
+| **Theses** | `/theses` | *Discover* (What do you believe? composer, idea of the day, topic tabs, live thesis cards) and *My theses* (All / Saved / Created / Following / Paper / Archived) |
+| **Search** | `/search` | One search across live assets, structured theses, themes and tracked X traders; searching a trader opens their real profile preview |
+| **Terminal** | `/terminal` | Ticker strip, universe browser, asset header with real reference metrics, *What Centaur sees* (five live signal views), top thesis with must-be-true & wrong-if, and the Gatekeeper sheet |
+| **Portfolio** | `/portfolio` | *Paper book* (armed kill-switch tickets), *Watchlist* (saved assets/theses + live "Matched to your rules"), *Rules* (presets, fine-tune, reset, universe, X account) and *Proof ledger* (receipts, Graveyard, webhooks) |
 
-![Proof Ledger](docs/screenshots/07-ledger-full.png)
+On desktop the five destinations live in a collapsible left sidebar; on mobile they are a floating bottom bar with **Search** as the raised centre action — the same spatial model as the reference app.
+
+### Onboarding that actually sets the product up
+
+![Onboarding](docs/screenshots/16-onboarding-start.png)
+
+1. **How do you want to start?** — *Tune it to me* (~60 seconds) or *I know my way* (neutral feed, straight to Home).
+2. **Where do you play?** — multi-select from the asset classes live in Centaur: Stocks, Crypto, ETFs & indices, Commodities.
+3. **What do you believe in?** — narratives derived from live thesis categories: AI & compute, Crypto & liquidity, Macro & rates, Valuation & earnings, Flow & positioning, Sector themes.
+4. **What do you believe?** — one sentence, e.g. *"AI capex keeps running hot into 2027"*. CRUX calls `/api/belief` and shows a **Starter read**: the closest live theses, the claim, the statement, the wrong-if and the shared terms. The premise is seeded into *My theses → Created* and the closest live thesis is followed.
+5. **Connect your X** (optional) — enter `@KillaXBT`, `@aleabitoreddit` or `@CryptoMichNL`, preview the real tracked profile and its 30D stats / live theses, then Import or *Not me*.
+6. **Your universe is ready** — summary of mode, markets, narratives, first thesis and X account. Everything is retunable later from the profile pill or Portfolio → Rules.
+
+Profile, saved/followed theses, watchlist, created premises and onboarding choices live in `localStorage` (`crux.app.v1`). Rules live in `crux.rules.v1`. No account, no wallet, no server-side profile database.
+
+### Belief → live thesis, deterministically
+
+`src/lib/belief-engine.ts` is a pure, network-free matcher:
+
+- tokenises the sentence (conservative plural-only stemmer, hyphen-aware `re-rate` → `rerate`),
+- maps financial concepts such as *rate cuts* → rates/macro, *AI capex* → AI/compute, *leverage flush* → crypto/liquidity, while excluding ambiguous words from the thesis side so "growth rate" is not mistaken for a Fed thesis,
+- scores title, statement, must-be-true/wrong-if, category/horizon, asset name and explicit ticker mentions,
+- uses selected onboarding narratives/markets only as a light prior,
+- returns `strong` / `related` / `loose` matches plus the terms that actually overlapped.
+
+Pure and unit-tested: identical inputs always produce identical ranking. The API route evaluates the 50 live Centaur theses and returns the top matches; gibberish with no context returns **zero** matches rather than inventing one.
+
+### Real X import, no scraping, no fake profiles
+
+When you enter an X handle, CRUX calls its own `/api/x/lookup` route, which:
+
+1. searches Centaur's live trader directory (`GET /v2/traders?search=<handle>`),
+2. requires an exact, case-insensitive handle match on an X account (otherwise returns an honest "not tracked yet" message),
+3. fetches `GET /v2/traders/stats?traderIds=…` for the 30D win rate, scored sample and coverage,
+4. fetches `GET /v2/theses?traderId=…` and resolves asset symbols for the live theses that account backs.
+
+Importing adds the tracked account to your on-device profile and follows its live theses. Search uses `/api/x/search` for type-ahead profile results. There is no X login, no posting, no DMs and no scraped bio.
 
 ---
 
-## The problem
+## Screens
 
-Retail traders lose money following social calls in two repeatable ways:
+| Home `/app` | Daily recap | Theses — Discover | My theses |
+| --- | --- | --- | --- |
+| ![Home](docs/screenshots/01-home-desktop.png) | ![Daily recap](docs/screenshots/02-home-daily-recap.png) | ![Theses Discover](docs/screenshots/03-theses-discover.png) | ![My theses](docs/screenshots/04-theses-my.png) |
+| **Search** | **Terminal** | **Gatekeeper — Overview** | **Gatekeeper — Thesis** |
+| ![Search](docs/screenshots/05-search.png) | ![Terminal](docs/screenshots/06-terminal-desktop.png) | ![Overview tab](docs/screenshots/07-gate-overview.png) | ![Thesis tab](docs/screenshots/08-gate-thesis.png) |
+| **Gatekeeper — Gate** | **Portfolio — Paper book** | **Paper ticket** | **Watchlist — matched to your rules** |
+| ![Gate tab](docs/screenshots/09-gate-gate.png) | ![Paper book](docs/screenshots/10-portfolio-paper.png) | ![Paper ticket](docs/screenshots/11-portfolio-paper-ticket.png) | ![Matched to rules](docs/screenshots/12-portfolio-watchlist.png) |
+| **Rules** | **Proof ledger** | **Thesis Graveyard** | **Onboarding — belief → Starter read** |
+| ![Rules](docs/screenshots/13-portfolio-rules.png) | ![Proof ledger](docs/screenshots/14-portfolio-ledger.png) | ![Graveyard](docs/screenshots/15-graveyard.png) | ![Starter read](docs/screenshots/17-onboarding-belief.png) |
 
-1. **Becoming exit liquidity.** By the time a ticker is loud on X and Telegram, the crowd is already crowded on one side — and the leaders who got in early are leaning the other way.
-2. **Thesis amnesia.** People copy a ticker and an entry, then hold through chop with no written answer to *"what would prove this wrong?"* — or notice too late that the original backers quietly left.
+| Onboarding — connect X | Onboarding — finish | Mobile — Home | Mobile — Theses |
+| --- | --- | --- | --- |
+| ![Connect X](docs/screenshots/18-onboarding-x.png) | ![Finish](docs/screenshots/19-onboarding-finish.png) | ![Mobile Home](docs/screenshots/20-mobile-home.png) | ![Mobile Theses](docs/screenshots/21-mobile-theses.png) |
+| **Mobile — Terminal** | **Mobile — Gatekeeper** | **Mobile — Watchlist** | **Mobile — Onboarding** |
+| ![Mobile Terminal](docs/screenshots/22-mobile-terminal.png) | ![Mobile Gate](docs/screenshots/23-mobile-gate.png) | ![Mobile Watchlist](docs/screenshots/24-mobile-watchlist.png) | ![Mobile onboarding](docs/screenshots/26-mobile-onboarding.png) |
 
-Centaur turns public trader activity into structured data: crowd and leader positioning, track records with real sample sizes, and **theses with `mustBeTrue`, `wrongIf`, debates and live backers**. CRUX adds the layer above it: **signals propose; permissions govern.**
-
-## What CRUX does
-
-| Page | What a visitor does | Centaur reads behind it |
-| --- | --- | --- |
-| **`/` Landing** | Clean light marketing page in the same violet iOS style, with its own slim header (no sidebar, no tab bar, **no live data** — zero API calls): hero, static phone mock + app preview images, how-it-works, feature grid and a Thesis Graveyard CTA. Every **Open app / Open the app** button leads to the **Home dashboard** (`/app`); all live calls, gates and kill-switches live inside the app. | — (static) |
-| **`/app` Home** | App home dashboard: hero **Top signal right now** gradient card, four regime tiles (Traps / Stealth Alpha / Momentum / Neutral — each deep-links to the filtered radar), a **Top signals** carousel, a Watchbook preview and a Graveyard shortcut. | `GET /v2/signals/*`, `GET /v2/theses`, `GET /v2/assets` |
-| **`/radar` Radar & Gate** | Saved-rules pill (**Your rules: Discipline · 45% win rate · 20 scored sample …**), search pill, Signals / Live theses segmented tabs, regime filter pills and clean signal cards. A **Matched to your rules** strip evaluates live theses against your saved rules (via `/api/suggest`) and shows the ones that pass. Tapping any card or match opens the **Gatekeeper sheet** (bottom sheet on mobile, centered modal on desktop) with three tabs: **Overview** (live signals + quick verdict), **Thesis** (thesis switcher, must-be-true, *Thesis breaks if*, debate vs counter-thesis, web check, holdings-backed backers list), **Gate** (verdict, Discipline / Explorer / Contrarian presets, collapsible fine-tune sliders & toggles, rule checks, arm / refuse / override actions). Rules are **saved automatically on the device** (localStorage `crux.rules.v1`) and drive every verdict and suggestion. The share button opens the verdict card. | `GET /v2/signals/crowd-fade`, `/v2/signals/smart-money`, `/v2/signals/early-opportunities`, `/v2/signals/specialist-ideas`, `/v2/signals/trending`, `GET /v2/theses`, `GET /v2/assets/{id}/theses`, `GET /v2/theses/{id}`, `GET /v2/traders/stats`, `GET /v2/assets` |
-| **`/watchbook` Watchbook** | Each armed ticket is a **paper watch** on one thesis, shown as a clean card: wrong-if, backer & holding progress bars, live thesis state, and pill actions — **Sync live** (re-reads Centaur, moves `ARMED → WARNING → KILL_SWITCH_TRIGGERED`), **Stress-test** (clearly labelled deterministic what-if exodus), **Wrong-if hit** (two-tap confirm) and **Close**. Details collapse into "More details". | `GET /v2/theses/{id}` (no-cache), `GET /v2/signals/smart-money` |
-| **`/ledger` Proof Ledger** | Summary tiles, filter pills, expandable receipts (evidence snapshot, rule breakdown, sources, Centaur `requestId`), the **Thesis Graveyard** (real recently ended theses with citations) and the **Webhook channel** (registered endpoint + verified deliveries). | `GET /v2/theses?state=ended`, `GET /v2/webhooks`, inbound signed `thesis.ended` / `positioning.*` deliveries |
-
-Every setup also has a **shareable Verdict Card** (1200×630 PNG rendered on demand by `/api/card`, opened from the share button in the sheet header):
-
-| Blocked under Discipline | Approved after policy flip | Approved under Discipline |
-| --- | --- | --- |
-| ![Blocked verdict card](docs/screenshots/08-verdict-card-blocked.png) | ![Contrarian verdict card](docs/screenshots/09-verdict-card-contrarian.png) | ![Approved verdict card](docs/screenshots/10-verdict-card-approved.png) |
-
-> Screenshots and counts in this README were captured on **Dec 16, 2026** against the live API. Centaur data changes continuously, so the live app will show different assets and numbers over time.
+> Screenshots were captured on **Dec 16, 2026** from the production deployment using a demo on-device profile (Centaur-tracked X account `@KillaXBT`, real live Centaur data). The live tape changes continuously, so numbers will differ. The landing page (`docs/screenshots/00-landing.png`) is static and makes zero API calls.
 
 ---
 
-## 10-Minute Judge Verification (Do X → See Y)
+## 3-minute judge walkthrough (live deployment)
 
-### Option A — on the live deployment (2 minutes)
+Open **https://crux-centaur.vercel.app**. The landing page is static marketing only (no sidebar, no tab bar, no live API calls); **Open app** leads to `/app`.
 
-Open **https://crux-centaur.vercel.app** (clean landing — no live data shown there) and click **Open the app** (or **Open app** in the header): it takes you to the **Home dashboard** at `/app`. Inside the app, desktop has a collapsible sidebar and mobile has a floating pill tab bar (Home · Radar · Watchbook · Ledger); the marketing landing page has neither. Click **Radar & Gate** in the sidebar / tab bar to reach `/radar`, where signals and the gate live.
+### 1. Onboard in 30 seconds (or skip)
 
-| # | Do this | See this |
-| --- | --- | --- |
-| 0 | Tap **Radar & Gate**. Look at the pill under the title and the **Matched to your rules** strip. | **Your rules: Discipline** with its thresholds (saved automatically on this device), and live theses that pass those rules today — COHR, CRWV, NCLD, CIBR-style cards with a green **Passes** pill. Change a preset once and this list updates everywhere. |
-| 1 | On **Radar**, tap the **NVDA** card. | The Gatekeeper sheet slides up (bottom sheet on mobile, centered modal on desktop) with the **Overview** tab: big `NVDA`, pill **GATE · BLOCKED**, a "Blocked under discipline" card, and the live **Crowd Fade** signal — *Crowd crowded long: 58 traders, net +51. Fade leans short* — on a clean card with the real numbers. |
-| 2 | Tap the **Thesis** tab. | The live NVIDIA thesis #7237 with *Must be true*, *Thesis breaks if* (the wrong-if), **The debate** vs the bear counter-thesis, a collapsible **Web check** with citations, and **Backers** — top backers with 30D win rates, scored counts and *Holds / No position* pills. Switch theses with the horizontal chips above the card. |
-| 3 | Tap the **Gate** tab. | Big **Blocked** verdict card (e.g. *6 of 7 rules passed*), **Your rules — Saved on this device** (changes apply to every verdict and suggestion), the Discipline / Explorer / Contrarian segmented preset control, **Fine-tune thresholds & toggles** (collapsed sliders + iOS switches), and **Rule checks** — failed rules show their reason and threshold inline; passed rules collapse under *Details*. |
-| 4 | Tap **Contrarian**, then **Discipline**. | The verdict recomputes instantly and deterministically: the same live data flips to **Approved** under Contrarian (still requires a live thesis + wrong-if) and back to **Blocked** under Discipline. |
-| 5 | Close the sheet (back circle), tap the **Neutral** filter pill, open **COHR** (or CRWV / NCLD), go to the **Gate** tab and tap **Arm Kill-Switch Ticket**. | COHR/CRWV/NCLD are **Approved 7/7** under the default Discipline policy. Arming creates a real paper ticket with a live snapshot and offers **Open Watchbook**. On a Blocked setup you instead see **Log refusal** (appends a `TRAP_BLOCKED` receipt) and **Contrarian override** (requires a ≥ 12-character written reason, logged as `CONTRARIAN_OVERRIDE`). |
-| 6 | In **Watchbook**, tap **Sync live** on CRWV, then **Stress-test**. | Sync re-reads Centaur and reports e.g. *Synced live: ARMED · 14/14 backers · 2/2 holding*. Stress-test simulates holding-backed backers exiting and shows a clearly labelled amber card (*live data unchanged*) where the kill-switch fires with the exact trigger wording. **More details** reveals must-be-true, crux, lead backer, price references and request IDs. |
-| 7 | Open **Proof Ledger**. Tap a receipt to expand it; scroll to the bottom. | Evidence snapshot + per-rule breakdown + Centaur `requestId`. **Thesis Graveyard** lists real ended theses (`invalidated`, `played_out`, `expired`) with citation links. **Webhook channel** shows the active endpoint, the signing secret as configured, and the verified deliveries (`trade_event.created · Test` plus a real `positioning.crowd_fade.updated`). |
-| 8 | Back in the sheet, tap the **share circle** (top right). | A 1200×630 shareable Verdict Card PNG rendered from the same live data and the exact policy you have selected. |
+First visit opens **How do you want to start?** (localStorage is empty). Pick either path:
 
-### Option B — from a clean clone (5 minutes)
+- **Tune it to me** → select *Stocks* + *Crypto* → *AI & compute* + *Crypto & liquidity* → type **"AI capex keeps running hot into 2027"** → **Show the trade** → the Starter read maps it to live Centaur theses (e.g. ARTY / NVDA / memory theses), shows the overlap and wrong-if. **Continue** → **Connect your X** → type `KillaXBT` → **Import** (real tracked profile, 244.1K followers, 54.9% 30D win rate over 71 scored positions, 6 live theses) → **Continue** → **Enter CRUX**.
+- **I know my way** → lands on Home immediately with a neutral feed. You can retune later from the profile pill → *Retune interests & belief*.
 
-Requirements: **Node.js 24** and a Centaur API key (new keys get every read scope; webhooks additionally need an active partner account).
+On mobile, the profile pill is top-right; on desktop it is the row at the bottom of the sidebar. To replay onboarding on the same browser, use the profile pill → *Retune interests & belief*.
 
-```bash
-git clone https://github.com/kaelah971/crux-centaur.git
-cd crux-centaur
-npm ci
-cp .env.example .env.local     # then set CENTAUR_API_KEY=your-key
-npm test                       # 25 tests, no network needed
-npm run dev                    # http://localhost:3000 → landing; /app, /radar, /watchbook, /ledger inside
-```
+### 2. Home reads the tape, not a mock
 
-Without any Vercel setup, CRUX stores tickets and ledger entries in `.data/crux-store.json` (gitignored). With a real key the app loads live Centaur data immediately; it **never** falls back to mock data — API errors are shown explicitly.
+1. **Home** (`/app`): greeting, universe chips (*For you* when tuned, *All markets*, Stocks, Crypto, ETFs & indices, Commodities), and the **market pulse** card.
+2. The pulse headline and the diverging-bar chart are computed from the live snapshot: open return since average entry for the ten largest crowded setups. Copy states the exact sample size and average; green = in profit, coral = underwater; it never claims to be a price forecast.
+3. Open **Daily recap** for the three-point generated brief, the top traps list and the thesis desk.
+4. Right rail: **Get started** checklist (Connect X, State a belief, Arm a paper ticket, Tune your rules — each derived from real state), **Live theses** theme distribution, **Your permission layer** summary and the Graveyard shortcut.
 
-Other useful commands:
+### 3. Theses: belief → thesis, and My theses
 
-```bash
-npm run typecheck   # tsc --noEmit
-npm run lint        # eslint
-npm run build       # production build (all data routes are dynamic)
-```
+5. Open **Theses** (`/theses`). In **Discover**, type a sentence in *What do you believe?* and press Enter — the global belief sheet maps it to live theses with shared terms and wrong-if. Example: *"memory demand outruns supply for years"* → DRAM / MU / memory-related theses.
+6. The **Idea of the day** card is the highest-importance live thesis; it shows must-be-true and wrong-if side by side. Use the topic pills to filter, and **Start with this idea** to follow a thesis and jump to its Terminal.
+7. Switch to **My theses**: All / Saved / Created / Following / Paper / Archived. Your written premise appears under Created with its closest live match; every tab has a real empty state and all actions persist in `localStorage` (`crux.app.v1`).
 
----
+### 4. Search across the universe
 
-## How Centaur data drives CRUX
+8. Open **Search** (`/search`). Type a ticker/theme like `memory` for live assets and theses. Type `Killa` (or `Serenity`) under *X traders* to find tracked X accounts; clicking **Preview** opens the real Centaur profile card with 30D performance and live theses — the same Import flow as onboarding.
 
-CRUX is not a skin over one endpoint. Every decision fuses several Centaur v2 reads, and removing Centaur removes the product.
+### 5. Terminal and the Gatekeeper sheet
 
-| Centaur read | What CRUX uses from it | Where it shows up |
-| --- | --- | --- |
-| `GET /v2/signals/crowd-fade` | `direction`, `traderCount`, `net`, `fadeDirection`, `averageEntry`, `currentPrice`, `openReturnPercent` | **Exit-Liquidity Trap** classification, signal snapshot, entry-drift reference, deal card |
-| `GET /v2/signals/smart-money` | `gap`, `smart.{direction, longs, shorts, eligibleCount, netPercent, openReturnPercent}`, `crowd.{…}` | Leader-vs-crowd divergence cards, trap-side direction, **Smart Money Reversal** kill-switch trigger |
-| `GET /v2/signals/early-opportunities` | `traderCount`, `direction`, `movementPercent`, `openReturnPercent` | **Stealth Alpha** classification |
-| `GET /v2/signals/specialist-ideas` | `specialists[].{traderId, evaluatedCount, winRatePercent}`, `direction` | Stealth Alpha specialist cluster display |
-| `GET /v2/signals/trending` (`windowDays=7`) | `countBefore`, `traderCount`, `delta`, `netNow`, `netBefore` | **Crowded Momentum** classification |
-| `GET /v2/theses` (`limit=50`) | Ranked live theses (`side`, `title`, `status`, `importance`, `backerCount`, `wrongIf`, `debate`) | Live Theses browser, per-asset thesis counts, radar tie-ins |
-| `GET /v2/assets/{assetId}/theses` | Every live thesis on the selected asset (standard + technical) | Thesis switcher in the inspector |
-| `GET /v2/theses/{thesisId}?backerLimit=50` | `thesis` (+ `end`, `debate`), `backers.items[].holding`, `weight`, `contextNote.citations` | Structured thesis view, bull-vs-bear debate, backer integrity snapshot, kill-switch snapshots |
-| `GET /v2/traders/stats?traderIds=…` | `summary.timeBasedPerformances.30D.{winRatePercentage, positionsCount, coverage.sampledPositionsCount, sharpeRatio}` + `source.handle/profileUrl` | Lead-backer guardrails with denominators, backer table |
-| `GET /v2/assets?assetIds=…` | `symbol`, `name`, `resolvedAssetClass` | Tickers everywhere (signals only return numeric `assetId`s) |
-| `GET /v2/theses?state=ended` | Ended theses, `end.reason`, `end.at`, `end.check.citations` | **Thesis Graveyard** post-mortem feed |
-| `POST/GET /v2/webhooks`, inbound `thesis.ended` | Endpoint registration, signed deliveries, `thesis.ended` payload | **Webhook channel** panel + automatic kill-switch firing |
+9. Open **Terminal** (`/terminal`, or just tap Search and back). The ticker strip shows the largest live open returns; the left **Universe** panel filters All / Traps / Stealth / Momentum / Neutral and searches tickers or thesis titles.
+10. Select an asset (first load is typically a trapped asset such as **BTC**). The header shows the regime, real reference metrics (open return, crowd, leaders, live theses), a live quote / average entry when Centaur provides one, and **Read thesis** / **Open gate**.
+11. **What Centaur sees** lists only the live views that flagged the asset: Crowd Fade, Leaders vs crowd, Early opportunity, Specialist ideas, Trending 7D. **Top live thesis** shows claim, statement, must-be-true and wrong-if.
+12. Tap **Open gate** (or **Open Gatekeeper**). The sheet opens directly on the **Gate** tab:
+    - BTC is typically **BLOCKED** under the saved **Discipline** policy (e.g. 5/7 rules passed, with the *Exit-liquidity & crowd alignment* and *Lead backer — 30D win rate* reasons shown inline).
+    - Tap **Contrarian**: the same live data recomputes instantly and the trap rule is disabled, so the verdict can flip to Approved. Flip back to **Discipline** to see it block again.
+    - **Overview** explains why the asset is flagged. **Thesis** shows the debate counter-thesis, must-be-true, wrong-if, web-check citations and the **Backer integrity** table (who holds a position vs who only voiced support, with 30D win rate and scored sample).
+13. Approved ideas can be armed right there: **Arm Kill-Switch Ticket** writes a paper ticket and logs a receipt. Blocked ideas offer **Log refusal** (receipt) or **Contrarian override** (requires a written reason of at least 12 characters and is logged as `CONTRARIAN_OVERRIDE`).
+14. The share circle opens a 1200×630 verdict card (`/api/card`) rendered from the same live bundle and saved policy.
+
+### 6. Portfolio: paper book, matched rules, saved rules, receipts
+
+15. **Portfolio → Paper book** (`/portfolio?tab=paper`): production currently has **2 armed paper tickets** — COHR (12/12 backers, 4/4 holding) and CRWV (14/14 backers, 2/2 holding). Each shows its wrong-if, backer integrity bars and actions: **Sync live** (re-reads Centaur and moves `ARMED → WARNING → KILL_SWITCH_TRIGGERED`), **Stress-test** (clearly labelled deterministic what-if exodus), **Wrong-if hit** (two-tap confirm), **Close**, and *More details* (must-be-true, crux, lead backer, prices, request IDs). **Paper tickets only — CRUX never places orders.**
+16. **Portfolio → Watchlist** (`/portfolio?tab=watchlist`): the **Matched to your rules** section calls `/api/suggest` with your saved policy. Under Discipline it evaluates 9 live candidates and shows **4 passing** — CRWV, CIBR, NCLD, COHR — each with lead backer, 30D win rate and scored sample, and an **Open gate** button that deep-links straight into that thesis on the Terminal Gate tab. Saved assets and saved/following theses appear below.
+17. Change a preset in **Rules**, then return to Watchlist: *Matched to your rules* refetches with the new policy and the list/count updates (e.g. Explorer loosens the sample and win-rate floors). Rules are saved automatically on the device, and the server re-runs them from fresh evidence before any ticket is armed.
+18. **Portfolio → Rules** (`/portfolio?tab=rules`): Discipline / Explorer / Contrarian presets, collapsible fine-tune sliders and toggles, *Reset to Discipline*, your tuned universe, connected X account, and an explanation of how rules drive gates, matched ideas and kill-switches.
+19. **Portfolio → Proof ledger** (`/portfolio?tab=ledger`): summary tiles, filterable expandable receipts (evidence snapshot, rule breakdown, sources, Centaur request IDs), the **Thesis Graveyard** (real recently ended theses with citations) and the **Webhook channel** (live endpoint registered with Centaur, verified signed deliveries including a real `positioning.crowd_fade.updated` event).
 
 ---
 
-## Deterministic rules
+## How Centaur API v2 drives CRUX
 
-All decision logic lives in two pure, network-free modules: [`src/lib/crux-engine.ts`](src/lib/crux-engine.ts) and [`src/lib/policy-engine.ts`](src/lib/policy-engine.ts). The browser uses them for instant previews; the server re-runs them from fresh data before it writes a ticket, so the client is never trusted.
-
-### Regime classification (`classifyMarketRegime`)
-
-| Regime | Rule (evaluated in order) | Trap side |
+| Centaur read | What CRUX uses | Where it appears |
 | --- | --- | --- |
-| **Exit-Liquidity Trap** | Asset is in **Crowd Fade**, or appears in **Smart Money vs Crowd** with leaders and crowd leaning opposite ways | Crowd's side (or the crowded side of the Crowd Fade) |
-| **Stealth Alpha** | Not a trap, and flagged by **Early Opportunities** or **Specialist Ideas** | — |
-| **Crowded Momentum** | Not above, and flagged by **Trending (7D)** | — |
-| **Neutral Discovery** | None of Centaur's signal views flag the asset (it may still carry live theses) | — |
+| `GET /v2/signals/crowd-fade` | Crowded direction, trader count, net, average entry, live price, open return, fade direction | Trap classification, Home pulse bars, Terminal metrics, Gatekeeper Overview |
+| `GET /v2/signals/smart-money` | Leader vs crowd direction, gap, eligible counts, long/short mix, open return | Leader divergence cards, trap side, Smart Money Reversal trigger |
+| `GET /v2/signals/early-opportunities` | Trader count, direction, movement %, open return | Stealth Alpha classification, Signal profile |
+| `GET /v2/signals/specialist-ideas` | Specialist count, direction, per-specialist win rate, open return | Stealth Alpha, Signal profile |
+| `GET /v2/signals/trending?windowDays=7` | Trader count before/now, delta, net now/before, open return | Crowded Momentum, Signal profile |
+| `GET /v2/theses?limit=50` | Ranked live theses: claim, statement, category, horizon, must-be-true, wrong-if, debate | Belief matcher, Theses hub, Home, Search, Terminal, Gatekeeper |
+| `GET /v2/theses?traderId=…&limit=…` | Live theses backed by a tracked X account | X connect preview and import |
+| `GET /v2/theses?state=ended` | Ended theses with end reason + citations | Thesis Graveyard |
+| `GET /v2/theses/{id}?backerLimit=50` | Debate counterpart, context note/citations, backers, holding positions, thesis reasons | Gatekeeper Thesis tab, backer integrity, kill-switch evidence |
+| `GET /v2/traders?search=…` | Public tracked trader directory (X handle, display name, avatar, audience) | X lookup and X search — never guessed |
+| `GET /v2/traders/stats?traderIds=…` | 30D win rate, positions count, scored sample, coverage, Sharpe, median return | Gate rules, backer table, X profile preview, matched ideas |
+| `GET /v2/assets?assetIds=…` | Ticker symbols, names, resolved asset classes | Everywhere tickers or market filters appear |
+| `POST/GET /v2/webhooks` + inbound `thesis.ended` / `positioning.*` | Endpoint registration, signed deliveries, automatic kill-switch firing | Webhook channel panel, immediate ticket sync |
 
-A trap flag only blocks a thesis **on the crowded side**. A SHORT thesis on an asset where the crowd is crowded long is on the fade side and passes the trap rule — the gate is direction-aware.
+All reads go through the server-only client in `src/lib/centaur.ts` (key never reaches the browser; TTL cache + Next Data Cache). If Centaur is unavailable, CRUX shows an explicit error and **never falls back to mock data**.
 
-### Guardrail policies (`evaluatePolicyGate`)
+### New API routes in this overhaul
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/belief` | Deterministic belief → live thesis matching (`src/lib/belief-engine.ts`) |
+| `GET /api/x/lookup?handle=` | Exact tracked X account lookup: profile, 30D stats, live theses it backs |
+| `GET /api/x/search?q=` | Tracked X account search for the Search tab |
+| Existing `GET /api/radar`, `GET /api/inspect`, `POST /api/suggest`, `POST/GET /api/tickets`, `GET /api/ledger`, `GET /api/card`, `POST/GET /api/webhooks/*` | Unchanged contracts, re-used by the new shell |
+
+---
+
+## Deterministic engines
+
+All decision logic lives in pure, network-free modules: [`src/lib/crux-engine.ts`](src/lib/crux-engine.ts), [`src/lib/policy-engine.ts`](src/lib/policy-engine.ts) and [`src/lib/belief-engine.ts`](src/lib/belief-engine.ts). The browser uses them for instant previews; the server re-runs the gate from fresh Centaur data before writing a ticket, so the client is never trusted.
+
+### Guardrail policies
 
 | Policy | Min 30D win rate | Min scored 30D sample | Max entry drift | Block crowded-side traps | Require wrong-if | Require live thesis | Backer attrition limit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -140,186 +197,101 @@ A trap flag only blocks a thesis **on the crowded side**. A SHORT thesis on an a
 | **Contrarian** | 30% | 10 | +25% | **Off** | On | On | 50% |
 | Custom sliders | 20–80% | 0–200 | 0–40% | toggle | toggle | toggle | 10–80% |
 
-Rules evaluated for every setup (each shows actual value, threshold, and a plain-English reason):
+Rules evaluated for every setup (each shows actual value, threshold and a plain-English reason):
 
-1. `DIRECTIONAL_THESIS_CHECK` — the thesis must be a standard `long`/`short` thesis (technical summaries cannot anchor a kill-switch).
-2. `EXIT_LIQUIDITY_TRAP_CHECK` — blocks the crowded side of a trap when the filter is on.
-3. `LEAD_BACKER_SAMPLE_FLOOR` — the highest-weighted backer must have at least *N* scored 30D positions.
-4. `LEAD_BACKER_WIN_RATE_FLOOR` — that backer's 30D win rate must clear your floor (with the denominator on screen).
-5. `LEAD_BACKER_SHARPE_FLOOR` — optional (available via API / policy input; `null` by default).
-6. `ENTRY_DRIFT_GUARDRAIL` — price movement in the thesis direction since the average open entry, from the asset's live signal snapshot. If no price reference exists, the rule says so instead of pretending the price risk was checked.
-7. `THESIS_WRONG_IF_REQUIRED` — a non-empty structured `wrongIf` string is mandatory.
-8. `THESIS_LIVE_CHECK` — ends and stale theses are blocked.
+1. `DIRECTIONAL_THESIS_CHECK` — anchor must be a standard long/short thesis.
+2. `EXIT_LIQUIDITY_TRAP_CHECK` — blocks the crowded side of a trap when enabled (Contrarian turns this off).
+3. `LEAD_BACKER_SAMPLE_FLOOR` — highest-weighted backer needs at least *N* scored 30D positions.
+4. `LEAD_BACKER_WIN_RATE_FLOOR` — that backer's 30D win rate must clear your floor (denominator shown).
+5. `LEAD_BACKER_SHARPE_FLOOR` — optional (available via policy input; `null` by default).
+6. `ENTRY_DRIFT_GUARDRAIL` — price movement in the thesis direction since average entry; says so honestly when no reference exists.
+7. `THESIS_WRONG_IF_REQUIRED` — non-empty structured `wrongIf`.
+8. `THESIS_LIVE_CHECK` — ended/stale theses are blocked.
 
-Outcomes: **APPROVED** → *Arm Kill-Switch Ticket*; **BLOCKED** → *Log refusal to Proof Ledger*, or a **Contrarian override** that requires a written reason of **≥ 12 characters** and is recorded as `CONTRARIAN_OVERRIDE` with every failed rule attached.
+Outcomes: **APPROVED → Arm Kill-Switch Ticket**; **BLOCKED → Log refusal** or **Contrarian override** (≥ 12-character reason, logged with failed rules). Saved rules in `localStorage` drive verdicts and the Watchlist's *Matched to your rules* pre-filter (`pickSuggestionCandidates` + `/api/suggest`).
 
-### Kill-switch evaluation (`evaluateKillSwitch`)
+### Kill-switch evaluation
 
-| Trigger | What is compared | Result |
-| --- | --- | --- |
-| **Thesis ended** | Live `thesis.end` non-null (`invalidated`, `target_hit`, `expired`, `played_out`) or `status = "stale"` | `KILL_SWITCH_TRIGGERED` (ended) / `WARNING` (stale) |
-| **Backer exodus** | Live `backerCount` vs the count snapshotted at lock; fires at ≥ your attrition limit | `KILL_SWITCH_TRIGGERED` |
-| **Holding-backed backers exited** | Backers with `holding != null` at lock vs the live holding set (top 50 counting backers) | `KILL_SWITCH_TRIGGERED` at ≥ limit; `WARNING` below |
-| **Smart Money reversal** | Leaders' direction in `/v2/signals/smart-money` turning against a ticket that was aligned (or unflagged) at lock | `KILL_SWITCH_TRIGGERED` |
-| **Wrong-if confirmed by user** | Explicit two-click confirmation on a ticket | `KILL_SWITCH_TRIGGERED` + ledger entry |
-| **Webhook `thesis.ended`** | Signed Centaur delivery for the ticket's thesis | Auto-fires the ticket + ledger entry |
+Tickets snapshot the initial backer and holding-backed backer cohorts, price reference and policy (including your `maxBackerAttritionPct`). `Sync live` re-reads the thesis detail, backer holdings and smart-money direction, then moves `ARMED → WARNING → KILL_SWITCH_TRIGGERED` when:
 
-A fired kill-switch stays fired on that ticket until you close it, so history is never silently rewritten. Closing or confirming manually is appended to the Proof Ledger.
+- the thesis ended (`invalidated`, `played_out`, `expired`, others) or became stale,
+- a merged/superseded thesis id is observed,
+- backer attrition exceeds your saved limit,
+- holding-backed backers exit beyond your limit (leaders-only exodus is called out),
+- the smart-money direction flips against the thesis,
+- you confirm the wrong-if by hand (two-step),
+- or a verified Centaur webhook (`thesis.ended`, `positioning.smart_money.updated`, `positioning.crowd_fade.updated`) matches an armed ticket.
 
----
-
-## Built against the real v2 contract
-
-This project was deliberately engineered against live responses rather than docs-by-assumption. A few real-world details that shaped the code (useful for other builders):
-
-- **Signal paths are `/v2/signals/*`**, not `/v2/position-intelligence/*`. Responses are nested (`smart.{longs, shorts, eligibleCount, netPercent}`, `crowd.{…}`) and carry only numeric `assetId`s — tickers come from `/v2/assets`.
-- **`mustBeTrue` and `wrongIf` are single strings** on a thesis, not arrays. The bull-vs-bear "cruxes" are exposed as one `debate.{id, crux, counterpartIds}` field; the opposing thesis is fetched separately.
-- **Backers only exist on the detail read** (`GET /v2/theses/{id}`), and a backer has no `status: OPEN`. It has `holding: {positionId, direction, openedAt} | null`. Many backers support a thesis with a voice or trade view without holding: on NVDA thesis #7237, 38 backers but only 18 hold. CRUX therefore snapshots **both** the backer count and the holding-backed backer IDs — measuring attrition against "all backers must hold" would look like 53% attrition on day zero.
-- **Trader track records live under `summary.timeBasedPerformances.30D`** (`winRatePercentage`, `positionsCount`, `coverage.sampledPositionsCount`, `sharpeRatio`), not flat fields. A "specialist" can show 80% win rate in the Specialist Ideas cluster over 5–15 evaluated positions while their full 30D record is 34–49% over 100+ positions — CRUX always labels which sample a number belongs to.
-- **Rankings take a `metric`** (`win_rate`, `sharpe_ratio`, …) and no `window` parameter; the window is `timeBasedPerformanceWindow`, default `30D`.
-- **Webhooks are partner-scoped and signed.** Registration needs `webhooks.manage` (active partner account). Deliveries carry `Centaur-Signature: t=…,v1=…` (HMAC-SHA256 over `<t>.<raw body>` with the `whsec_…` secret, 300 s tolerance). `thesis.*` events arrive after Centaur's daily run, not in real time — so REST polling ("Sync live") is the primary kill-switch path and webhooks are an accelerant. The receiver verifies against the raw body and passes Centaur's published test vectors.
-- **Theses only exist for some assets.** 7 Stealth Alpha and 5 Momentum assets currently have no live thesis, so CRUX shows the signal but refuses to arm a kill-switch without a `wrong-if`. That refusal is a feature.
+The webhook endpoint `/api/webhooks/centaur` verifies the raw-body HMAC-SHA256 signature with `CENTAUR_WEBHOOK_SECRET` against Centaur's published vectors and records verified deliveries.
 
 ---
 
-## Architecture
+## Running locally
 
-```text
-Browser (React 19 client components)
-  │  pure engine preview: classifyMarketRegime · evaluatePolicyGate · simulateExodus
-  ▼
-Next.js 16 App Router (Node runtime, Vercel Functions)
-  ├─ Server Components  /  /watchbook  /ledger          live data + store reads
-  ├─ Route Handlers     /api/radar  /api/inspect  /api/tickets  /api/tickets/[id]
-  │                     /api/ledger  /api/card  /api/webhooks/centaur  /api/webhooks/status
-  ├─ src/lib/centaur.ts        server-only Centaur client, typed errors, 15s–5min TTL cache
-  ├─ src/lib/hydrate.ts        joins signals + theses + assets + stats into view models
-  ├─ src/lib/crux-engine.ts    pure regime classifier, entry drift, kill-switch, ticket builder
-  ├─ src/lib/policy-engine.ts  pure guardrail gate + presets + input sanitisation
-  ├─ src/lib/webhook-signature.ts  Centaur-Signature verification (raw body, constant time)
-  └─ src/lib/store.ts          CRUX store: private Vercel Blob (prod) · JSON file (local)
-        │
-        ├──► https://api.centaur.io/v2   (x-api-key header, server-only)
-        └──► Vercel Blob  crux/state.json  { tickets, ledger, webhookEvents }
-```
-
-**Security & trust boundaries**
-
-- `CENTAUR_API_KEY`, `CENTAUR_WEBHOOK_SECRET`, `BLOB_READ_WRITE_TOKEN` are server-side only — no `NEXT_PUBLIC_` secret exists. `src/lib/centaur.ts` and `src/lib/store.ts` import `server-only`.
-- Thesis text, titles, statements and context notes come from untrusted social posts and web checks; they are rendered **only as React text nodes** (never `dangerouslySetInnerHTML`), and the engines evaluate structured fields rather than feeding raw posts to an LLM.
-- `POST /api/tickets` and `POST /api/tickets/[id]` never trust the browser's preview: they re-hydrate live evidence and re-run the pure gate server-side, sanitise every policy field and clamp it to a safe range.
-- The webhook receiver verifies the signature on the raw body before parsing, rejects stale timestamps (> 300 s), deduplicates on event `id`, and caps the stored log at 50 entries. Webhook registration is an operator script, not a public button.
-
-**Persistence** — production uses a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN` automatically injected by the linked store); local development uses `.data/crux-store.json`. A process-local mutex serialises read-modify-write cycles inside one instance.
-
----
-
-## Honest limitations
-
-- **Paper tickets only.** CRUX never places orders, custodies funds or touches exchanges. A ticket is a monitored watch with an audit trail.
-- **Post-announcement public data.** Centaur measures public positioning and fixed-window (`1D`, `7D`, `30D`) post-announcement returns, not private order books or realised PnL.
-- **30D is the gate's window.** The lead-backer guardrails use the 30D time-based performance sample. An optional Sharpe floor exists in the engine but is off by default.
-- **Entry drift needs a price reference.** Drift is computed from the average open entry and current price in the asset's live signal snapshot (Crowd Fade → Early Opportunities → Specialist Ideas → Trending → Smart Money). Assets outside every signal view show *"no price reference — drift check skipped"* rather than a fabricated number.
-- **Holding snapshots use the top 50 counting backers** returned by `GET /v2/theses/{id}?backerLimit=50` (Centaur's maximum).
-- **Webhooks are partner-scoped and daily for theses.** `thesis.ended` events arrive after Centaur's daily run; "Sync live" uses REST and works without webhook access. The live deployment's endpoint is registered and its receiver is verified, but a real `thesis.ended` is naturally rare in a day.
-- **Synthetic stress tests are labelled.** The Watchbook's stress-test button computes a what-if exodus locally and never writes to the store or claims live status.
-- **Public demo, shared state.** Anyone visiting the live deployment shares one Watchbook and Proof Ledger. For a production multi-user build you would add authentication and per-user stores (the store interface is one file).
-- **No rate-limit layer in front of the public API routes.** Centaur reads are cached in-memory for 15 s–5 min and a single inspect hydration batches up to 50 backers into one `/traders/stats` call, but a hostile actor could still spend the demo key's allowance. Put the app behind auth or an edge rate limit before heavy traffic.
-
----
-
-## Local development
+Requirements: **Node.js 24** and a Centaur API key (new keys get every read scope; webhooks additionally need an active partner account).
 
 ```bash
-# 1. Install (Node 24)
+git clone https://github.com/kaelah971/crux-centaur.git
+cd crux-centaur
 npm ci
-
-# 2. Configure
-cp .env.example .env.local
-#   CENTAUR_API_KEY=your-key
-#   CRUX_STORE_DRIVER=file        # optional; local file store is the default without a Blob token
-
-# 3. Run
-npm run dev          # http://localhost:3000
-npm test             # 25 unit tests (Vitest)
-npm run typecheck
-npm run lint
-npm run build && npm start
+cp .env.example .env.local     # then set CENTAUR_API_KEY=your-key
+npm test                       # 35 tests, no network needed
+npm run dev                    # http://localhost:3000
 ```
 
-### Environment variables
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `CENTAUR_API_KEY` | yes | Centaur API v2 key. Server-only. |
-| `CENTAUR_DATA_MODE` | no | `live` (default). There is no mock mode: API errors are surfaced, never faked. |
-| `BLOB_READ_WRITE_TOKEN` | production | Private Vercel Blob token. When present, tickets/ledger/webhook log persist to Blob. |
-| `CRUX_STORE_DRIVER` | no | `blob` or `file` to force a store driver; default picks Blob if the token exists, else file. |
-| `CRUX_STORE_PATH` | no | Override local JSON path (default `.data/crux-store.json`). |
-| `CENTAUR_WEBHOOK_SECRET` | for webhooks | `whsec_…` signing secret (comma-separate during rotation). Enables signature verification in `/api/webhooks/centaur`. |
-
----
-
-## API routes
-
-| Route | Method | What it does |
-| --- | --- | --- |
-| `/api/radar` | `GET` | Hydrated radar: classified assets, live theses, asset map, degraded-source notices. |
-| `/api/inspect?assetId=&thesisId=` | `GET` | Gatekeeper bundle: signals, regime, asset theses, selected thesis detail, backers + 30D stats, debate counterpart, gate evidence, request IDs. |
-| `/api/tickets` | `GET` | Stored tickets (newest first) + ledger stats. |
-| `/api/tickets` | `POST` | `{ intent: "refuse" \| "arm", assetId, thesisId, policy, overrideReason? }`. Re-hydrates and re-evaluates server-side. Blocked arm without a ≥12-char override returns `422` and logs `TRAP_BLOCKED`. Success returns `201` with the ticket and ledger entry. |
-| `/api/tickets/[id]` | `POST` | `{ action: "sync" \| "close" \| "manual_wrong_if" }`. `sync` re-reads the thesis live + Smart Money direction, evaluates the kill-switch, updates the ticket and logs `KILL_SWITCH_FIRED` on transition. |
-| `/api/ledger` | `GET` | Ledger entries (newest first) + stats. |
-| `/api/suggest` | `POST` | Rule-aware suggestions: `{ policy }` → pre-filters live theses per policy (`pickSuggestionCandidates`), hydrates candidates with cacheable reads, runs the real gate and returns the passing ones ("Matched to your rules"; 60s server cache per policy). |
-| `/api/card?assetId=&thesisId=&preset=…` | `GET` | 1200×630 PNG Verdict Card (`next/og` ImageResponse) evaluated with the supplied policy parameters. |
-| `/api/webhooks/centaur` | `POST` | Signed Centaur webhook receiver (`Centaur-Signature`, raw body). Auto-fires matching tickets on `thesis.ended`; logs verified deliveries. |
-| `/api/webhooks/status` | `GET` | Webhook management availability, registered endpoints, receiver-secret status, recent verified deliveries. |
-
----
-
-## Webhook operations (operator scripts)
-
-The repo ships two small operator scripts (never called from the browser):
+Without any Vercel setup, CRUX stores paper tickets and ledger entries in `.data/crux-store.json` (gitignored). With a real key the app loads live Centaur data immediately; API errors are shown explicitly.
 
 ```bash
-# Inspect the CRUX store (uses .env.local; pass CRUX_STORE_DRIVER=blob to target Vercel Blob)
-node --env-file=.env.local --conditions=react-server --import tsx scripts/init-state.mts
-# Reset to an empty store
-node --env-file=.env.local --conditions=react-server --import tsx scripts/init-state.mts --reset
-
-# Webhooks (key needs webhooks.manage — active partner account)
-node --env-file=.env.local scripts/register-webhook.mjs --list
-node --env-file=.env.local scripts/register-webhook.mjs https://<domain>/api/webhooks/centaur
-#   → prints the endpoint id/status/events and writes the one-time signing secret to .webhook-secret
-# Add that value to Vercel as CENTAUR_WEBHOOK_SECRET, redeploy, then:
-node --env-file=.env.local scripts/register-webhook.mjs --test https://<domain>/api/webhooks/centaur
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint
+npm run build       # production build (all data routes are dynamic; landing is static)
 ```
 
-The live deployment's endpoint `https://crux-centaur.vercel.app/api/webhooks/centaur` is registered as `ACTIVE` (schema v2; events `thesis.ended`, `positioning.smart_money.updated`, `positioning.crowd_fade.updated`). Centaur's own delivery log shows two deliveries, both `SUCCEEDED` on the first attempt with HTTP `200`:
+Optional server environment for the full production behaviour: `CENTAUR_WEBHOOK_SECRET` (signature verification), `BLOB_READ_WRITE_TOKEN` (Vercel Blob store; set `CRUX_STORE_DRIVER=file` locally to use `.data/crux-store.json`, or `CRUX_STORE_PATH` to move that file).
 
-- `trade_event.created` — the signed test delivery (`test: true`)
-- `positioning.crowd_fade.updated` — a real positioning-view update delivered by Centaur because the Crowd Fade top 10 changed
+### Resetting your on-device demo state
 
-Both were verified on the raw body by `/api/webhooks/centaur` and are visible in the Proof Ledger's webhook panel. The live demo also carries real receipts from setup: two refused traps (NVDA, BTC) and two approved, armed tickets (CRWV, COHR).
-
----
-
-## Tests
-
-`npm test` runs 28 deterministic Vitest tests in [`src/tests/engines.test.ts`](src/tests/engines.test.ts):
-
-- regime classification (Crowd Fade trap, leader-vs-crowd divergence trap side, Stealth Alpha, trap priority on overlap, Momentum, Neutral)
-- directional entry drift + reference selection
-- policy gate approvals, direction-aware trap blocking, Contrarian flip, sample/win-rate floors with denominators, drift/missing wrong-if/ended/stale/technical blocks, optional Sharpe floor, input sanitisation
-- ticket snapshot semantics (38-like backer sets vs holding sets), kill-switch firing on thesis end, backer exodus, holding-backed exits, Smart Money reversal (and non-firing for override tickets), manual wrong-if, stale/missing states, closed/triggered idempotency, simulated exodus purity
-- rule-aware suggestion pre-filter (`pickSuggestionCandidates`): skips crowded-side trap theses when the trap filter is on, allows the fade side, includes trap-side theses under Contrarian, keeps one candidate per asset and honours the live-thesis / wrong-if rules and candidate cap
-- ledger stats and Centaur's published webhook signature test vectors (valid, modified body, wrong secret, stale timestamp, missing header)
+Profile/onboarding memory lives in `localStorage` under `crux.app.v1`; rules live under `crux.rules.v1`. To replay first-run onboarding, open the profile pill → **Retune interests & belief**, or clear site data for the deployment. No server state is touched.
 
 ---
 
-## Demo & submission assets
+## Limits & honesty
 
-- **2-minute demo recording script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
-- **X post & submission copy:** [`docs/X_POST.md`](docs/X_POST.md)
+- **Paper tickets only.** CRUX places no orders and holds no funds; "arming" and "firing" are deterministic alerts and audit records.
+- **No fake data.** If Centaur fails, the app shows an explicit error state; missing price references display `—` with an explanation instead of an invented number.
+- **Charts are labelled derived views.** Home shows real open return since average entry across live crowded setups; Terminal's *Signal profile* bars normalise each Centaur view's own live input. Neither is a historical price chart.
+- **X import is limited to Centaur's tracked directory.** A handle that is not tracked returns an honest 404-style message; bios and recent posts are not invented.
+- **Social sentiment samples are small.** Backer counts and scored 30D samples are shown with denominators everywhere; 9 evaluated candidates feeding 4 matched ideas is a feature of the strict policy, not a bug.
+- **On-device memory.** Profile, saved theses, watchlist and created premises are browser-local by design (no account system). Paper tickets, receipts and webhook events are server-stored (Blob in production, local file in dev).
 
-Built for the **Centaur Builder Challenge** (submissions close Dec 16, 2026, 23:59 UTC). Centaur API v2 is the sole data source; all product logic, UI, copy and tests in this repository were written for this submission.
+---
+
+## Repository map
+
+| Path | Role |
+| --- | --- |
+| `src/app/page.tsx` | Static landing page (zero API calls; all CTAs → `/app`) |
+| `src/app/(shell)/layout.tsx`, `src/components/AppShell.tsx` | Persistent app shell: desktop sidebar, mobile top bar + 5-tab bar with raised Search, onboarding gate, global sheets, toasts |
+| `src/components/app/Onboarding.tsx` | Two-path onboarding + Starter read + X connect step + summary |
+| `src/components/app/HomeClient.tsx` | Home pulse, recap, themes, checklist, paper preview |
+| `src/components/app/ThesesClient.tsx`, `ThesisCard.tsx` | Discover / My theses, premise & paper ticket cards, thesis cards |
+| `src/components/app/TerminalClient.tsx` | Terminal, universe panel, signal profile, Gatekeeper launch & deep links |
+| `src/components/app/SearchClient.tsx` | Search across assets, theses, X traders |
+| `src/components/app/PortfolioClient.tsx`, `XConnect.tsx`, `NewThesisSheet.tsx` | Portfolio tabs, real X lookup/import panel, global belief sheet |
+| `src/components/InspectorSheet.tsx`, `WatchbookClient.tsx`, `LedgerClient.tsx`, `GuardrailControls.tsx` | Gatekeeper sheet, paper book, proof ledger/graveyard/webhooks, guardrail controls (re-homed + dark-compat themed) |
+| `src/lib/belief-engine.ts`, `thesis-view.ts`, `feed.ts` | Pure belief matcher, client-safe topic/market helpers, server-side pulse/recap view models |
+| `src/lib/app-store.ts`, `rules-store.ts`, `checklist.ts`, `ui-store.ts`, `toast-store.ts` | Local-first profile/saved memory, saved rules, checklist, overlays, toasts |
+| `src/lib/centaur.ts`, `hydrate.ts`, `crux-engine.ts`, `policy-engine.ts`, `store.ts`, `ledger.ts`, `webhook-signature.ts`, `webhook-status.ts` | Server Centaur client/hydration and deterministic domain engines |
+| `src/app/api/*` | Radar, inspect, suggest, tickets, ledger, card, belief, X lookup/search, webhooks |
+| `src/tests/*` | 35 Vitest tests (engines + belief matcher + webhook vectors) |
+| `docs/DEMO_SCRIPT.md`, `docs/X_POST.md` | Recording script and submission copy |
+
+---
+
+## Demo & submission
+
+- **Demo script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- **X post copy:** [`docs/X_POST.md`](docs/X_POST.md)
+- **Live app:** https://crux-centaur.vercel.app
+
+Built for the Centaur Builder Challenge — **Dec 16, 2026**.

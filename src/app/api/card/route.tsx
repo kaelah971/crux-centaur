@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+﻿import type { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
 import { buildInspectBundle } from "@/lib/hydrate";
 import {
@@ -20,10 +20,10 @@ const REGIME_LABEL: Record<string, string> = {
 };
 
 const REGIME_COLOR: Record<string, string> = {
-  EXIT_LIQUIDITY_TRAP: "#ff5d73",
-  STEALTH_ALPHA: "#3fe0a0",
-  CROWDED_MOMENTUM: "#f5b942",
-  NEUTRAL_DISCOVERY: "#9aa5b8",
+  EXIT_LIQUIDITY_TRAP: "#ff9c96",
+  STEALTH_ALPHA: "#7fe0b4",
+  CROWDED_MOMENTUM: "#efbf75",
+  NEUTRAL_DISCOVERY: "#a9a49b",
 };
 
 function CardLogo() {
@@ -37,9 +37,9 @@ function CardLogo() {
           width: 46,
           height: 46,
           borderRadius: 12,
-          border: "1px solid rgba(212,255,95,0.4)",
-          background: "rgba(212,255,95,0.10)",
-          color: "#d4ff5f",
+          border: "1px solid rgba(242,201,125,0.4)",
+          background: "rgba(242,201,125,0.10)",
+          color: "#f2c97d",
           fontSize: 28,
           fontWeight: 700,
         }}
@@ -47,8 +47,8 @@ function CardLogo() {
         X
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#e9edf5" }}>CRUX</div>
-        <div style={{ fontSize: 12, letterSpacing: 3, color: "#7b8699" }}>SIGNAL PERMISSION LAYER</div>
+        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#f2ede3" }}>CRUX</div>
+        <div style={{ fontSize: 12, letterSpacing: 3, color: "#77736c" }}>SIGNAL PERMISSION LAYER</div>
       </div>
     </div>
   );
@@ -99,8 +99,8 @@ export async function GET(req: NextRequest) {
   });
   const gate = evidence ? evaluatePolicyGate({ evidence, policy }) : null;
   const approved = gate?.verdict === "APPROVED";
-  const verdictColor = approved ? "#3fe0a0" : "#ff5d73";
-  const regimeColor = REGIME_COLOR[regime.regime] ?? "#9aa5b8";
+  const verdictColor = approved ? "#7fe0b4" : "#ff9c96";
+  const regimeColor = REGIME_COLOR[regime.regime] ?? "#a9a49b";
   const presetLabel = custom
     ? "custom"
     : (GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label ?? "Discipline");
@@ -109,17 +109,17 @@ export async function GET(req: NextRequest) {
   const sm = signals.smartMoney;
   let metricLine = regime.headline;
   if (sm) {
-    metricLine = `Leaders ${sm.smart.longs}L / ${sm.smart.shorts}S (${sm.smart.eligibleCount} eligible)  ·  Crowd ${sm.crowd.longs}L / ${sm.crowd.shorts}S (${sm.crowd.eligibleCount} eligible)  ·  gap ${sm.gap.toFixed(2)} pts`;
+    metricLine = `Leaders ${sm.smart.longs}L / ${sm.smart.shorts}S (${sm.smart.eligibleCount} eligible)  Â·  Crowd ${sm.crowd.longs}L / ${sm.crowd.shorts}S (${sm.crowd.eligibleCount} eligible)  Â·  gap ${sm.gap.toFixed(2)} pts`;
   } else if (cf) {
-    metricLine = `Crowd ${cf.direction} · ${cf.traderCount} traders · net ${signed(cf.net, 0)} · fade ${cf.fadeDirection} · open return ${fmtPct(cf.openReturnPercent)}`;
+    metricLine = `Crowd ${cf.direction} Â· ${cf.traderCount} traders Â· net ${signed(cf.net, 0)} Â· fade ${cf.fadeDirection} Â· open return ${fmtPct(cf.openReturnPercent)}`;
   }
 
   const wrongIf = thesis?.wrongIf?.trim() ?? "";
   const blockersLine = gate && !approved
-    ? `Blocked by: ${gate.blockers.map((b) => b.label).join(" · ")}`
+    ? `Blocked by: ${gate.blockers.map((b) => b.label).join(" Â· ")}`
     : gate
-      ? `${gate.passedCount}/${gate.totalRules} guardrails passed · wrong-if on file`
-      : "No live thesis with a wrong-if — kill-switch cannot be armed";
+      ? `${gate.passedCount}/${gate.totalRules} guardrails passed Â· wrong-if on file`
+      : "No live thesis with a wrong-if â€” kill-switch cannot be armed";
 
   return new ImageResponse(
     (
@@ -131,8 +131,8 @@ export async function GET(req: NextRequest) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "50px 60px 44px 60px",
-          background: "linear-gradient(135deg, #070a0f 0%, #0b1018 55%, #0a0e16 100%)",
-          color: "#e9edf5",
+          background: "linear-gradient(135deg, #0a0a0b 0%, #101011 55%, #131315 100%)",
+          color: "#f2ede3",
           fontFamily: "sans-serif",
         }}
       >
@@ -140,8 +140,8 @@ export async function GET(req: NextRequest) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <CardLogo />
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 99, background: "#3fe0a0" }} />
-            <div style={{ fontSize: 14, letterSpacing: 2, color: "#9aa5b8" }}>LIVE CENTAUR API v2</div>
+            <div style={{ width: 10, height: 10, borderRadius: 99, background: "#7fe0b4" }} />
+            <div style={{ fontSize: 14, letterSpacing: 2, color: "#a9a49b" }}>LIVE CENTAUR API v2</div>
           </div>
         </div>
 
@@ -165,8 +165,8 @@ export async function GET(req: NextRequest) {
               {REGIME_LABEL[regime.regime] ?? regime.regime}
             </div>
             {regime.trapSide ? (
-              <div style={{ display: "flex", fontSize: 16, letterSpacing: 1.5, color: "#9aa5b8" }}>
-                {`TRAP SIDE: ${regime.trapSide.toUpperCase()} · THESIS: ${(thesis?.side ?? "none").toUpperCase()}`}
+              <div style={{ display: "flex", fontSize: 16, letterSpacing: 1.5, color: "#a9a49b" }}>
+                {`TRAP SIDE: ${regime.trapSide.toUpperCase()} Â· THESIS: ${(thesis?.side ?? "none").toUpperCase()}`}
               </div>
             ) : null}
           </div>
@@ -175,26 +175,26 @@ export async function GET(req: NextRequest) {
             <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: -1, color: "#ffffff", lineHeight: 1 }}>
               {asset.symbol}
             </div>
-            <div style={{ fontSize: 28, color: "#9aa5b8" }}>{truncate(asset.name, 42)}</div>
+            <div style={{ fontSize: 28, color: "#a9a49b" }}>{truncate(asset.name, 42)}</div>
           </div>
 
-          <div style={{ fontSize: 21, color: "#c7cfdd", marginTop: 12, lineHeight: 1.35 }}>
+          <div style={{ fontSize: 21, color: "#d6d0c6", marginTop: 12, lineHeight: 1.35 }}>
             {truncate(metricLine, 150)}
           </div>
 
           {thesis ? (
             <div style={{ display: "flex", flexDirection: "column", marginTop: 14 }}>
-              <div style={{ fontSize: 22, fontWeight: 600, color: "#e9edf5", lineHeight: 1.3 }}>
+              <div style={{ fontSize: 22, fontWeight: 600, color: "#f2ede3", lineHeight: 1.3 }}>
                 {truncate(thesis.title, 112)}
               </div>
               {wrongIf ? (
-                <div style={{ display: "flex", fontSize: 17, color: "#ff9aa8", marginTop: 8, lineHeight: 1.35 }}>
+                <div style={{ display: "flex", fontSize: 17, color: "#ffb3ae", marginTop: 8, lineHeight: 1.35 }}>
                   {`Wrong-if: ${truncate(wrongIf, 116)}`}
                 </div>
               ) : null}
             </div>
           ) : (
-            <div style={{ fontSize: 20, color: "#9aa5b8", marginTop: 14 }}>
+            <div style={{ fontSize: 20, color: "#a9a49b", marginTop: 14 }}>
               No live structured thesis on this asset right now.
             </div>
           )}
@@ -217,15 +217,15 @@ export async function GET(req: NextRequest) {
               <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 1, color: verdictColor }}>
                 {gate ? (approved ? "GATE: APPROVED" : "GATE: BLOCKED") : "GATE: UNAVAILABLE"}
               </div>
-              <div style={{ display: "flex", fontSize: 17, color: "#c7cfdd" }}>
+              <div style={{ display: "flex", fontSize: 17, color: "#d6d0c6" }}>
                 {`under ${presetLabel} policy`}
               </div>
             </div>
-            <div style={{ fontSize: 15, color: "#7b8699", letterSpacing: 1 }}>
+            <div style={{ fontSize: 15, color: "#77736c", letterSpacing: 1 }}>
               crux-centaur.vercel.app
             </div>
           </div>
-          <div style={{ display: "flex", fontSize: 18, color: "#c7cfdd", marginTop: 8, lineHeight: 1.35 }}>
+          <div style={{ display: "flex", fontSize: 18, color: "#d6d0c6", marginTop: 8, lineHeight: 1.35 }}>
             {truncate(blockersLine, 128)}
           </div>
         </div>

@@ -53,6 +53,7 @@ interface InspectorSheetProps {
   onSelectThesis: (thesisId: number) => void;
   onRetry: () => void;
   onActionComplete?: () => void;
+  initialTab?: SheetTab;
 }
 
 type Feedback = {
@@ -256,8 +257,9 @@ export function InspectorSheet({
   onSelectThesis,
   onRetry,
   onActionComplete,
+  initialTab = "overview",
 }: InspectorSheetProps) {
-  const [tab, setTab] = useState<SheetTab>("overview");
+  const [tab, setTab] = useState<SheetTab>(initialTab);
   // The trader's saved rules (persisted in memory on this device) drive every verdict.
   const { policy, presetId } = useRules();
   const [busy, setBusy] = useState<"refuse" | "arm" | "override" | null>(null);
@@ -337,8 +339,8 @@ export function InspectorSheet({
           setFeedback({
             tone: "ok",
             text: "Refusal logged to the Proof Ledger.",
-            href: "/ledger",
-            hrefLabel: "Open ledger",
+            href: "/portfolio?tab=ledger",
+            hrefLabel: "Open proof ledger",
           });
         } else {
           setArmedTicketId(String(json.ticket?.id ?? "armed"));
@@ -349,8 +351,8 @@ export function InspectorSheet({
               mode === "override"
                 ? "Override recorded — kill-switch ticket armed."
                 : "Kill-switch ticket armed.",
-            href: "/watchbook",
-            hrefLabel: "Open Watchbook",
+            href: "/portfolio?tab=paper",
+            hrefLabel: "Open paper book",
           });
         }
         onActionComplete?.();
@@ -1095,10 +1097,10 @@ export function InspectorSheet({
                                 .
                               </p>
                               <Link
-                                href="/watchbook"
+                                href="/portfolio?tab=paper"
                                 className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
                               >
-                                Open Watchbook <ArrowRight className="h-3.5 w-3.5" />
+                                Open paper book <ArrowRight className="h-3.5 w-3.5" />
                               </Link>
                             </div>
                           ) : (

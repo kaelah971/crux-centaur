@@ -18,19 +18,19 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f2f1f7",
-  colorScheme: "light",
+  themeColor: "#0a0a0b",
+  colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
-  title: "CRUX — Exit-Liquidity Radar & Thesis Kill-Switch",
+  title: "CRUX — Don't just copy the call. Know what kills it.",
   description:
-    "Check social trades against live crowd positioning, leader divergence and structured theses before you enter — then arm a kill-switch on the thesis' wrong-if condition. Built on Centaur API v2.",
+    "The permission layer for social trades. Turn a belief into a live Centaur thesis, check crowd positioning, leader divergence and backer holdings, pass your guardrails, then arm a paper kill-switch on its wrong-if. Built on Centaur API v2.",
   applicationName: "CRUX",
   openGraph: {
-    title: "CRUX — Signal permission layer for social trades",
+    title: "CRUX — The permission layer for social trades",
     description:
-      "Exit-Liquidity Radar & Thesis Kill-Switch, built live on Centaur API v2. Don't just copy the call — know what kills it.",
+      "Belief → live thesis → gate → paper kill-switch. Built live on Centaur API v2. Don't just copy the call — know what kills it.",
     type: "website",
   },
 };

@@ -556,7 +556,7 @@ export function RadarClient({
                       <span className="mt-2 flex flex-wrap items-center gap-1.5">
                         <SideBadge side={item.topThesis.side} />
                         <span className="text-[11.5px] font-medium text-mute">
-                          {item.thesisCount} live thesis{item.thesisCount === 1 ? "" : "es"}
+                          {item.thesisCount} live {item.thesisCount === 1 ? "thesis" : "theses"}
                           {item.topThesis.hasDebate ? " · debate" : ""}
                         </span>
                       </span>

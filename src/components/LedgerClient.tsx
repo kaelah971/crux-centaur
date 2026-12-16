@@ -479,7 +479,7 @@ function WebhookPanel({ webhook }: { webhook: LedgerPageData["webhook"] }) {
   );
 }
 
-export function LedgerClient({ data }: { data: LedgerPageData }) {
+export function LedgerClient({ data, embedded = false }: { data: LedgerPageData; embedded?: boolean }) {
   const { entries, stats, graveyard, graveyardError, webhook } = data;
   const [filter, setFilter] = useState<Filter>("ALL");
 
@@ -528,8 +528,9 @@ export function LedgerClient({ data }: { data: LedgerPageData }) {
   ];
 
   return (
-    <main className="mx-auto max-w-[1180px] space-y-4 px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">
+    <div className={embedded ? "space-y-4" : "mx-auto max-w-[1180px] space-y-4 px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8"}>
       {/* Header */}
+      {!embedded && (
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
@@ -540,13 +541,14 @@ export function LedgerClient({ data }: { data: LedgerPageData }) {
           </p>
         </div>
         <Link
-          href="/radar"
-          aria-label="Open Radar & Gate"
+          href="/terminal"
+          aria-label="Open Terminal"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white shadow-hero transition active:scale-95"
         >
           <Radar className="h-5 w-5" />
         </Link>
       </div>
+      )}
 
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -601,11 +603,11 @@ export function LedgerClient({ data }: { data: LedgerPageData }) {
           <div className="border-t border-line px-6 py-12 text-center">
             <p className="font-display text-[17px] font-semibold text-fg">No decisions logged yet</p>
             <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#5e5b71]">
-              Open the Radar, run a thesis through the gate, and either log a refusal or arm a
+              Open the Terminal, run a thesis through the gate, and either log a refusal or arm a
               kill-switch. Every action creates a receipt here.
             </p>
             <Link
-              href="/radar"
+              href="/terminal"
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
             >
               <Radar className="h-4 w-4" /> Gate your first setup
@@ -633,6 +635,6 @@ export function LedgerClient({ data }: { data: LedgerPageData }) {
 
       <GraveyardPanel items={graveyard} error={graveyardError} />
       <WebhookPanel webhook={webhook} />
-    </main>
+    </div>
   );
 }
