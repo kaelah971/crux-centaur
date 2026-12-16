@@ -8,7 +8,7 @@ import { cx } from "@/components/ui";
 /* ------------------------------- ticker tile ------------------------------ */
 
 const TILE_TONES = [
-  "from-[#2b2317] to-[#17130d] text-[#f2c97d] border-[#3a2f1f]",
+  "from-[#2a2468] to-[#151331] text-[#c2b9ff] border-[#4b42a0]",
   "from-[#172522] to-[#0f1614] text-[#7fe0b4] border-[#233a32]",
   "from-[#1e1c2b] to-[#12111a] text-[#b9a9ff] border-[#2d2a44]",
   "from-[#2a1c1d] to-[#171011] text-[#ff9c96] border-[#402827]",
@@ -150,7 +150,7 @@ export function Pill({
       className={cx(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12.5px] font-medium leading-none transition active:scale-[0.97]",
         active
-          ? "border-[#f2ede3] bg-[#f2ede3] text-[#111112]"
+          ? "border-[#5b48f5] bg-[#5b48f5] text-white"
           : "border-line bg-panel text-dim hover:border-line2 hover:text-fg",
         !onClick && "cursor-default",
         className,
@@ -179,7 +179,7 @@ export function Avatar({
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line2 bg-panel2 font-display text-[12px] font-semibold text-[#f2c97d]",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line2 bg-panel2 font-display text-[12px] font-semibold text-[#9d8fff]",
         className,
       )}
       style={{ width: size, height: size }}
@@ -242,7 +242,7 @@ export function SegTabs<T extends string>({
           className={cx(
             "inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-medium leading-none transition",
             value === item.key
-              ? "bg-[#f2ede3] text-[#111112]"
+              ? "bg-[#5b48f5] text-white"
               : "text-mute hover:text-fg",
           )}
         >
@@ -251,7 +251,7 @@ export function SegTabs<T extends string>({
             <span
               className={cx(
                 "font-mono text-[10px]",
-                value === item.key ? "text-[#111112]/55" : "text-mute/70",
+                value === item.key ? "text-white/55" : "text-mute/70",
               )}
             >
               {item.count}
@@ -295,7 +295,7 @@ export function UnderlineTabs<T extends string>({
               <span className="ml-1.5 font-mono text-[10.5px] text-mute">{item.count}</span>
             )}
             {active && (
-              <span className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[#f2ede3]" />
+              <span className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[#5b48f5]" />
             )}
           </button>
         );
@@ -352,7 +352,7 @@ export function Sheet({
       />
       <div
         className={cx(
-          "animate-sheet-in relative z-10 flex max-h-[91vh] w-full flex-col overflow-hidden rounded-t-[30px] border border-line bg-[#121213] shadow-[0_-20px_80px_rgba(0,0,0,0.6)] sm:max-h-[86vh] sm:rounded-[28px]",
+          "animate-sheet-in relative z-10 flex max-h-[91vh] w-full flex-col overflow-hidden rounded-t-[30px] border border-line bg-[#13131c] shadow-[0_-20px_80px_rgba(0,0,0,0.6)] sm:max-h-[86vh] sm:rounded-[28px]",
           width,
         )}
       >
@@ -381,7 +381,7 @@ export function Sheet({
         )}
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-6">{children}</div>
         {footer && (
-          <div className="shrink-0 border-t border-line bg-[#101011] px-5 py-4 sm:px-6">{footer}</div>
+          <div className="shrink-0 border-t border-line bg-[#101018] px-5 py-4 sm:px-6">{footer}</div>
         )}
       </div>
     </div>

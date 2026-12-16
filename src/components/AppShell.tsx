@@ -77,9 +77,9 @@ function activeKeyFor(pathname: string): NavKey {
 
 function BootScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0a0b]">
+    <div className="flex min-h-screen items-center justify-center bg-[#08080f]">
       <div className="flex flex-col items-center gap-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#4a3c25] bg-[#1b160f] text-[#f2c97d]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
           <LogoMark className="h-5 w-5" />
         </span>
         <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-mute">
@@ -103,12 +103,12 @@ function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="animate-fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-3 overflow-hidden rounded-[18px] border border-line2 bg-[#17171a]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+          className="animate-fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-3 overflow-hidden rounded-[18px] border border-line2 bg-[#1c1c2a]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
         >
           <span
             className={cx(
               "h-2 w-2 shrink-0 rounded-full",
-              t.tone === "ok" ? "bg-[#6fd6a7]" : t.tone === "warn" ? "bg-[#f0b45e]" : "bg-[#f2ede3]",
+              t.tone === "ok" ? "bg-[#6fd6a7]" : t.tone === "warn" ? "bg-[#f0b45e]" : "bg-[#5b48f5]",
             )}
           />
           <div className="min-w-0 flex-1">
@@ -201,7 +201,7 @@ function ProfileMenuSheet({
               { label: "Created", value: app.created.length },
               { label: "Armed", value: stats.activeTickets },
             ].map((s) => (
-              <div key={s.label} className="rounded-[14px] border border-line bg-[#0e0e10] px-2 py-2 text-center">
+              <div key={s.label} className="rounded-[14px] border border-line bg-[#0d0d15] px-2 py-2 text-center">
                 <div className="font-display text-[17px] font-semibold leading-none text-fg">
                   {s.value}
                 </div>
@@ -219,10 +219,10 @@ function ProfileMenuSheet({
             onClose();
             openXConnect("profile");
           }}
-          className="flex w-full items-center justify-between gap-3 rounded-[20px] border border-[#4a3c25] bg-[#1b160f] px-4 py-3.5 text-left transition hover:border-[#6a5635]"
+          className="flex w-full items-center justify-between gap-3 rounded-[20px] border border-[#37317a] bg-[#151331] px-4 py-3.5 text-left transition hover:border-[#4b42a0]"
         >
           <span className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f2ede3] text-[#111112]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5b48f5] text-white">
               <XGlyph className="h-4 w-4" />
             </span>
             <span>
@@ -234,7 +234,7 @@ function ProfileMenuSheet({
               </span>
             </span>
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#f2c97d]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#9d8fff]">
             {profile.handle ? "switch" : "connect"}
           </span>
         </button>
@@ -248,7 +248,7 @@ function ProfileMenuSheet({
             }}
             className={rowCls}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#f2c97d]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
               <Plus className="h-4 w-4" />
             </span>
             State a belief
@@ -262,7 +262,7 @@ function ProfileMenuSheet({
             }}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#f2c97d]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
               <Settings2 className="h-4 w-4" />
             </span>
             Retune interests &amp; belief
@@ -273,7 +273,7 @@ function ProfileMenuSheet({
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#f2c97d]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
               <Check className="h-4 w-4" />
             </span>
             Rules &amp; guardrails
@@ -286,7 +286,7 @@ function ProfileMenuSheet({
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#f2c97d]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
               <GitBranch className="h-4 w-4" />
             </span>
             Proof ledger &amp; graveyard
@@ -345,13 +345,13 @@ export function AppShell({
       {/* ---------------------------- Desktop sidebar ---------------------------- */}
       <aside
         className={cx(
-          "sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-line bg-[#0c0c0d] transition-[width] duration-300 lg:flex",
+          "sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-line bg-[#0b0b12] transition-[width] duration-300 lg:flex",
           collapsed ? "w-[84px]" : "w-[256px]",
         )}
       >
         <div className={cx("flex items-center gap-2.5 px-4 pb-4 pt-5", collapsed && "flex-col px-3")}>
           <Link href="/app" className="flex min-w-0 items-center gap-2.5" aria-label="CRUX home">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#4a3c25] bg-[#1b160f] text-[#f2c97d]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
               <LogoMark className="h-[17px] w-[17px]" />
             </span>
             {!collapsed && (
@@ -396,7 +396,7 @@ export function AppShell({
             onClick={() => openNewThesis()}
             title="State a belief"
             className={cx(
-              "flex w-full items-center justify-center gap-2 rounded-full bg-[#f2ede3] text-[13px] font-semibold text-[#111112] transition hover:bg-white active:scale-[0.98]",
+              "flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] text-[13px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]",
               collapsed ? "h-10 px-0" : "h-10 px-4",
             )}
           >
@@ -423,20 +423,20 @@ export function AppShell({
                 title={collapsed ? item.label : undefined}
                 className={cx(
                   "group relative flex items-center gap-3 rounded-[15px] px-2.5 py-2.5 transition",
-                  isActive ? "bg-[#1b1915] text-fg" : "text-mute hover:bg-panel hover:text-fg",
+                  isActive ? "bg-[#1c1a2e] text-fg" : "text-mute hover:bg-panel hover:text-fg",
                   collapsed && "justify-center px-0",
                 )}
               >
                 {isActive && (
                   <span
                     aria-hidden
-                    className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#f2c97d]"
+                    className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#5b48f5]"
                   />
                 )}
                 <span
                   className={cx(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition",
-                    isActive ? "text-[#f2c97d]" : "text-mute group-hover:text-fg",
+                    isActive ? "text-[#9d8fff]" : "text-mute group-hover:text-fg",
                   )}
                 >
                   <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -452,14 +452,14 @@ export function AppShell({
                       {item.label}
                     </span>
                     {item.key === "portfolio" && portfolioBadge != null && (
-                      <span className="inline-flex h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded-full bg-[#f2c97d] px-1.5 font-mono text-[9.5px] font-bold leading-none text-[#17130d]">
+                      <span className="inline-flex h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded-full bg-[#5b48f5] px-1.5 font-mono text-[9.5px] font-bold leading-none text-white">
                         {portfolioBadge}
                       </span>
                     )}
                   </>
                 )}
                 {collapsed && item.key === "portfolio" && portfolioBadge != null && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f2c97d] px-1 font-mono text-[8.5px] font-bold text-[#17130d]">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5b48f5] px-1 font-mono text-[8.5px] font-bold text-white">
                     {portfolioBadge}
                   </span>
                 )}
@@ -479,14 +479,14 @@ export function AppShell({
                   <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-mute">
                     Saved rules
                   </span>
-                  <span className="rounded-full border border-[#4a3c25] bg-[#1b160f] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#f2c97d]">
+                  <span className="rounded-full border border-[#37317a] bg-[#151331] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
                     {presetLabel}
                   </span>
                 </div>
                 <p className="mt-2 text-[11.5px] leading-relaxed text-dim">
                   {rulesSummary(rules.policy)}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#f2c97d]">
+                <span className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#9d8fff]">
                   Tune rules <ChevronDown className="h-3 w-3 -rotate-90" />
                 </span>
               </Link>
@@ -498,7 +498,7 @@ export function AppShell({
             <Link
               href="/portfolio?tab=rules"
               title={`Saved rules · ${presetLabel}`}
-              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#f2c97d] transition hover:border-line2"
+              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#9d8fff] transition hover:border-line2"
             >
               <Settings2 className="h-4 w-4" />
             </Link>
@@ -534,10 +534,10 @@ export function AppShell({
       {/* -------------------------------- Main column -------------------------------- */}
       <div className="min-w-0 flex-1">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-[#0a0a0b]/88 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-[#08080f]/88 backdrop-blur-xl lg:hidden">
           <div className="flex h-[56px] items-center justify-between gap-3 px-4">
             <Link href="/app" className="flex min-w-0 items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[#4a3c25] bg-[#1b160f] text-[#f2c97d]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
                 <LogoMark className="h-3.5 w-3.5" />
               </span>
               <span className="truncate font-display text-[16px] font-semibold tracking-tight text-fg">
@@ -550,7 +550,7 @@ export function AppShell({
                 onClick={() => openNewThesis()}
                 aria-label="State a belief"
                 title="State a belief"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f2ede3] text-[#111112] transition active:scale-95"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5b48f5] text-white transition active:scale-95"
               >
                 <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
               </button>
@@ -580,7 +580,7 @@ export function AppShell({
         aria-label="Primary"
       >
         <div className="mx-auto max-w-[520px] px-3">
-          <div className="relative flex items-end justify-between rounded-[24px] border border-line bg-[#101012]/95 px-1.5 pb-2 pt-2 shadow-[0_-20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+          <div className="relative flex items-end justify-between rounded-[24px] border border-line bg-[#101019]/95 px-1.5 pb-2 pt-2 shadow-[0_-20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
             {NAV.map((item) => {
               const Icon = item.icon;
               const isActive = item.key === active;
@@ -594,8 +594,8 @@ export function AppShell({
                   >
                     <span
                       className={cx(
-                        "flex h-[50px] w-[50px] -translate-y-5 items-center justify-center rounded-full bg-[#f2ede3] text-[#111112] shadow-[0_10px_24px_rgba(0,0,0,0.5)] transition active:scale-95",
-                        isActive && "ring-2 ring-[#f2c97d] ring-offset-2 ring-offset-[#101012]",
+                        "flex h-[50px] w-[50px] -translate-y-5 items-center justify-center rounded-full bg-[#5b48f5] text-white shadow-[0_10px_24px_rgba(0,0,0,0.5)] transition active:scale-95",
+                        isActive && "ring-2 ring-[#6d5cff] ring-offset-2 ring-offset-[#101019]",
                       )}
                     >
                       <Search className="h-[21px] w-[21px]" strokeWidth={2.2} />
@@ -621,12 +621,12 @@ export function AppShell({
                   <span
                     className={cx(
                       "relative flex h-7 w-9 items-center justify-center rounded-full transition",
-                      isActive ? "text-[#f2ede3]" : "text-mute",
+                      isActive ? "text-[#c2b9ff]" : "text-mute",
                     )}
                   >
                     <Icon className="h-[20px] w-[20px]" strokeWidth={isActive ? 2.2 : 1.8} />
                     {item.key === "portfolio" && portfolioBadge != null && (
-                      <span className="absolute right-0 top-0 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[#f2c97d] px-1 font-mono text-[8px] font-bold leading-none text-[#17130d]">
+                      <span className="absolute right-0 top-0 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[#5b48f5] px-1 font-mono text-[8px] font-bold leading-none text-white">
                         {portfolioBadge}
                       </span>
                     )}

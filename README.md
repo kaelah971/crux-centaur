@@ -19,7 +19,7 @@ CRUX was rebuilt from the ground up as a belief-first trading workflow — not a
 
 | Before | Now |
 | --- | --- |
-| Light iOS-style screens; Home, Radar, Watchbook and Ledger as separate destinations | Near-black warm **Hence-inspired** UI with cream/amber controls, hairline panels and a five-tab information architecture |
+| Light iOS-style screens; Home, Radar, Watchbook and Ledger as separate destinations | Near-black cool **Hence-inspired** UI with CRUX's original **#5b48f5 violet** brand accents, hairline panels and a five-tab information architecture |
 | No onboarding; empty states with nowhere to start | **Two-path onboarding**: *Tune it to me* (markets → narratives → belief → X import) or *I know my way* (neutral feed) |
 | Tickers were the only entry point | **Belief → live thesis** via a deterministic matching engine and `/api/belief` |
 | Fake social profiles would need scraping | **Real X account import** powered by Centaur's tracked trader directory (`/traders`, `/traders/stats`, `/theses?traderId=`) |

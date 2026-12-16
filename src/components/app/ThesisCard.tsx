@@ -145,7 +145,7 @@ export function ThesisCard({
     <article
       className={cx(
         "group relative flex flex-col overflow-hidden rounded-[24px] border border-line bg-panel p-4 transition hover:border-line2 sm:p-5",
-        variant === "my" && "bg-[#111112]",
+        variant === "my" && "bg-[#111119]",
       )}
     >
       {/* Header */}
@@ -155,7 +155,7 @@ export function ThesisCard({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
               href={href}
-              className="font-display text-[14.5px] font-semibold leading-none tracking-tight text-fg hover:text-[#f2c97d]"
+              className="font-display text-[14.5px] font-semibold leading-none tracking-tight text-fg hover:text-[#9d8fff]"
             >
               {asset.symbol}
             </Link>
@@ -163,7 +163,7 @@ export function ThesisCard({
             <SideChip side={thesis.side} />
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10.5px] text-mute">
-            <span className="font-mono uppercase tracking-[0.08em] text-[#c7a468]">{topicLabel}</span>
+            <span className="font-mono uppercase tracking-[0.08em] text-[#9d8fff]">{topicLabel}</span>
             <span className="text-mute/50">·</span>
             <span>{age}</span>
             {thesis.horizon && (
@@ -185,9 +185,9 @@ export function ThesisCard({
             onClick={onBookmark}
             aria-label={saved ? "Save thesis" : "Save or remove thesis"}
             title="Save to My theses"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-[#0e0e10] text-mute transition hover:border-line2 hover:text-fg active:scale-95"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-[#0d0d15] text-mute transition hover:border-line2 hover:text-fg active:scale-95"
           >
-            <Bookmark className={cx("h-3.5 w-3.5", saved && "fill-[#f2c97d] text-[#f2c97d]")} />
+            <Bookmark className={cx("h-3.5 w-3.5", saved && "fill-[#9d8fff] text-[#9d8fff]")} />
           </button>
         )}
       </div>
@@ -202,7 +202,7 @@ export function ThesisCard({
 
       {/* Evidence */}
       {(item || signalLine) && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-line/70 bg-[#0e0e10] px-3 py-2.5">
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-line/70 bg-[#0d0d15] px-3 py-2.5">
           {item && <RegimeTag regime={item.regime.regime} short />}
           {isNum(openReturn) && (
             <span
@@ -256,7 +256,7 @@ export function ThesisCard({
               <button
                 type="button"
                 onClick={onMyAction}
-                className="inline-flex items-center gap-1 rounded-full border border-line px-3.5 py-2 text-[12px] font-medium text-dim transition hover:border-[#4a3c25] hover:text-[#f2c97d]"
+                className="inline-flex items-center gap-1 rounded-full border border-line px-3.5 py-2 text-[12px] font-medium text-dim transition hover:border-[#37317a] hover:text-[#9d8fff]"
               >
                 {myAction === "remove-saved" && "Remove"}
                 {myAction === "unfollow" && "Unfollow"}
@@ -277,7 +277,7 @@ export function ThesisCard({
             <button
               type="button"
               onClick={onStart}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#0e0e10] px-3.5 py-2 text-[12px] font-semibold text-fg transition hover:border-[#f2ede3] hover:bg-[#f2ede3] hover:text-[#111112] active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#0d0d15] px-3.5 py-2 text-[12px] font-semibold text-fg transition hover:border-[#5b48f5] hover:bg-[#5b48f5] hover:text-white active:scale-[0.98]"
             >
               Start with this idea <ArrowRight className="h-3 w-3" />
             </button>

@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0b;
-  --panel: #131315;
-  --panel-2: #19191c;
-  --line: #242428;
-  --line-2: #34343a;
-  --fg: #f2ede3;
-  --fg-dim: #a9a49b;
-  --mute: #77736c;
-  --brand: #f2c97d;
-  --trap: #ff9c96;
-  --alpha: #7fe0b4;
-  --warn: #efbf75;
+  --bg: #08080f;
+  --panel: #12121b;
+  --panel-2: #191925;
+  --line: #252536;
+  --line-2: #36364d;
+  --fg: #f2f0ff;
+  --fg-dim: #a9a5c4;
+  --mute: #787491;
+  --brand: #5b48f5;
+  --brand-bright: #9d8fff;
+  --trap: #ff8f9a;
+  --alpha: #6fe0b0;
+  --warn: #f0bf70;
   --info: #8fb6ff;
 }
 
@@ -41,22 +42,22 @@ html {
 }
 
 body {
-  background-color: #0a0a0b;
+  background-color: #08080f;
   color: var(--fg);
   font-family: var(--font-sans);
   font-feature-settings: "ss01" on, "cv01" on;
 }
 
 ::selection {
-  background: rgba(242, 201, 125, 0.28);
-  color: #fff8ec;
+  background: rgba(108, 92, 255, 0.38);
+  color: #ffffff;
 }
 
 /* -------------------------------- scrollbars ------------------------------- */
 
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #34343a transparent;
+  scrollbar-color: #36364d transparent;
 }
 .scroll-thin::-webkit-scrollbar {
   width: 8px;
@@ -66,13 +67,13 @@ body {
   background: transparent;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #34343a;
+  background: #36364d;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 .scroll-thin::-webkit-scrollbar-thumb:hover {
-  background: #4a4a52;
+  background: #5146a8;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -99,7 +100,7 @@ input[type="range"].crux-range {
   width: 100%;
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #f2c97d var(--fill, 50%), #2b2b30 var(--fill, 50%));
+  background: linear-gradient(90deg, #6d5cff var(--fill, 50%), #2a2a3d var(--fill, 50%));
   outline: none;
 }
 input[type="range"].crux-range::-webkit-slider-thumb {
@@ -108,18 +109,18 @@ input[type="range"].crux-range::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #f2ede3;
-  border: 2px solid #111112;
-  box-shadow: 0 0 0 1px rgba(242, 201, 125, 0.55);
+  background: #9d8fff;
+  border: 2px solid #0b0b12;
+  box-shadow: 0 0 0 1px rgba(157, 143, 255, 0.65);
   cursor: pointer;
 }
 input[type="range"].crux-range::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #f2ede3;
-  border: 2px solid #111112;
-  box-shadow: 0 0 0 1px rgba(242, 201, 125, 0.55);
+  background: #9d8fff;
+  border: 2px solid #0b0b12;
+  box-shadow: 0 0 0 1px rgba(157, 143, 255, 0.65);
   cursor: pointer;
 }
 input[type="range"].crux-range:disabled {
@@ -193,31 +194,33 @@ input[type="range"].crux-range:disabled {
 }
 
 /* ==========================================================================
-   CRUX app — Hence-inspired dark warm theme (near-black, cream, amber).
+   CRUX app — CRUX violet brand on a cool near-black surface.
+   Structure: Hence-inspired dark shell; colour: CRUX #5b48f5 / #9d8fff.
    ========================================================================== */
 
 .crux-app {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --panel: #131315;
-  --panel-2: #19191c;
-  --line: #242428;
-  --line-2: #34343a;
-  --fg: #f2ede3;
-  --fg-dim: #a9a49b;
-  --mute: #77736c;
-  --brand: #f2c97d;
-  --trap: #ff9c96;
-  --alpha: #7fe0b4;
-  --warn: #efbf75;
+  --bg: #08080f;
+  --panel: #12121b;
+  --panel-2: #191925;
+  --line: #252536;
+  --line-2: #36364d;
+  --fg: #f2f0ff;
+  --fg-dim: #a9a5c4;
+  --mute: #787491;
+  --brand: #5b48f5;
+  --brand-bright: #9d8fff;
+  --trap: #ff8f9a;
+  --alpha: #6fe0b0;
+  --warn: #f0bf70;
   --info: #8fb6ff;
 
   min-height: 100vh;
   color: var(--fg);
   background-color: var(--bg);
   background-image:
-    radial-gradient(900px 460px at 88% -8%, rgba(242, 201, 125, 0.055), transparent 62%),
-    radial-gradient(720px 420px at 0% 0%, rgba(127, 224, 180, 0.035), transparent 62%);
+    radial-gradient(900px 460px at 88% -8%, rgba(91, 72, 245, 0.16), transparent 62%),
+    radial-gradient(720px 420px at 0% 0%, rgba(157, 143, 255, 0.06), transparent 62%);
   background-attachment: fixed;
 }
 
@@ -228,14 +231,14 @@ input[type="range"].crux-range:disabled {
   box-shadow: 0 24px 60px -22px rgba(0, 0, 0, 0.8);
 }
 .crux-app .shadow-hero {
-  box-shadow: 0 16px 36px -16px rgba(242, 201, 125, 0.35);
+  box-shadow: 0 16px 36px -16px rgba(91, 72, 245, 0.6);
 }
 
 /* ==========================================================================
    Legacy component compatibility layer
    The Gatekeeper sheet, Guardrail controls and embedded Watchbook/Ledger
    components were authored for the earlier light theme. These mappings move
-   every hardcoded light utility onto the dark token palette so their logic
+   every hardcoded light utility onto the violet dark palette so their logic
    keeps working untouched while matching the new shell.
    ========================================================================== */
 
@@ -244,13 +247,13 @@ input[type="range"].crux-range:disabled {
 .crux-app .bg-white\/70 { background-color: rgba(255, 255, 255, 0.035) !important; }
 .crux-app .bg-white\/60 { background-color: rgba(255, 255, 255, 0.03) !important; }
 .crux-app .bg-white\/20 { background-color: rgba(255, 255, 255, 0.04) !important; }
-.crux-app .bg-\[\#f2f1f7\] { background-color: #0d0d0f !important; }
-.crux-app .bg-\[\#f2f1f7\]\/92 { background-color: rgba(13, 13, 15, 0.92) !important; }
-.crux-app .bg-\[\#f2f1f7\]\/85 { background-color: rgba(10, 10, 11, 0.88) !important; }
-.crux-app .bg-\[\#f7f6fb\] { background-color: #0f0f11 !important; }
+.crux-app .bg-\[\#f2f1f7\] { background-color: #0c0c14 !important; }
+.crux-app .bg-\[\#f2f1f7\]\/92 { background-color: rgba(12, 12, 20, 0.92) !important; }
+.crux-app .bg-\[\#f2f1f7\]\/85 { background-color: rgba(8, 8, 15, 0.88) !important; }
+.crux-app .bg-\[\#f7f6fb\] { background-color: #0d0d15 !important; }
 .crux-app .bg-\[\#faf9fd\],
 .crux-app .bg-\[\#fdfdff\],
-.crux-app .bg-\[\#fbfaff\] { background-color: #1b1a18 !important; }
+.crux-app .bg-\[\#fbfaff\] { background-color: #1c1a30 !important; }
 .crux-app .bg-\[\#f3f1fa\],
 .crux-app .bg-\[\#f4f2fb\],
 .crux-app .bg-\[\#f5f3fb\],
@@ -262,47 +265,58 @@ input[type="range"].crux-range:disabled {
 .crux-app .bg-\[\#f1eff8\],
 .crux-app .bg-\[\#e6e3f0\],
 .crux-app .bg-\[\#eceae5\],
-.crux-app .bg-\[\#ece9f6\] { background-color: #0b0b0d !important; }
+.crux-app .bg-\[\#ece9f6\] { background-color: #0b0b12 !important; }
 
-/* Primary brand surfaces become cream pills with ink text */
+/* Legacy hover surfaces */
+.crux-app .hover\:bg-\[\#faf9fd\]:hover,
+.crux-app .hover\:bg-\[\#fbfaff\]:hover,
+.crux-app .hover\:bg-\[\#fdfdff\]:hover { background-color: #1c1a30 !important; }
+.crux-app .hover\:bg-\[\#efedf6\]:hover,
+.crux-app .hover\:bg-\[\#ece9f6\]:hover,
+.crux-app .hover\:bg-\[\#f3f1fa\]:hover { background-color: #252244 !important; }
+.crux-app .hover\:bg-\[\#262331\]:hover { background-color: #2f2b5c !important; color: #ffffff !important; }
+
+/* Primary brand surfaces — restore CRUX violet pills with white text */
 .crux-app .bg-\[\#5b48f5\] {
-  background-color: #f2ede3 !important;
-  color: #111112 !important;
+  background-color: var(--brand) !important;
+  color: #ffffff !important;
 }
 .crux-app .bg-\[\#5b48f5\] .text-white,
-.crux-app .bg-\[\#5b48f5\].text-white { color: #111112 !important; }
-.crux-app .hover\:bg-\[\#4d3ce6\]:hover { background-color: #ffffff !important; }
+.crux-app .bg-\[\#5b48f5\].text-white { color: #ffffff !important; }
+.crux-app .hover\:bg-\[\#4d3ce6\]:hover { background-color: #6d5cff !important; }
 
 /* Success / trap / warn solid fills (used behind white icons + text) */
-.crux-app .bg-\[\#0fa875\] { background-color: #1f7a60 !important; }
-.crux-app .bg-\[\#ef4468\] { background-color: #9b3a3a !important; }
+.crux-app .bg-\[\#0fa875\] { background-color: #1f8a6b !important; }
+.crux-app .bg-\[\#ef4468\] { background-color: #b3454f !important; }
 .crux-app .bg-\[\#dd8b05\] { background-color: #8a6428 !important; }
-.crux-app .bg-\[\#17151f\] { background-color: #2c2923 !important; }
-.crux-app .hover\:bg-\[\#17151f\]:hover { background-color: #f2ede3 !important; color: #111112 !important; }
+.crux-app .bg-\[\#17151f\] { background-color: #2a2752 !important; }
+.crux-app .hover\:bg-\[\#17151f\]:hover { background-color: #3a3570 !important; color: #ffffff !important; }
 
 /* Soft tinted fills */
-.crux-app .bg-\[\#5b48f5\]\/\[0\.08\] { background-color: rgba(242, 201, 125, 0.1) !important; }
-.crux-app .bg-\[\#5b48f5\]\/\[0\.09\] { background-color: rgba(242, 201, 125, 0.1) !important; }
-.crux-app .bg-\[\#5b48f5\]\/\[0\.1\] { background-color: rgba(242, 201, 125, 0.11) !important; }
-.crux-app .bg-\[\#5b48f5\]\/\[0\.11\] { background-color: rgba(242, 201, 125, 0.12) !important; }
+.crux-app .bg-\[\#5b48f5\]\/\[0\.08\] { background-color: rgba(91, 72, 245, 0.16) !important; }
+.crux-app .bg-\[\#5b48f5\]\/\[0\.09\] { background-color: rgba(91, 72, 245, 0.16) !important; }
+.crux-app .bg-\[\#5b48f5\]\/\[0\.1\] { background-color: rgba(91, 72, 245, 0.18) !important; }
+.crux-app .bg-\[\#5b48f5\]\/\[0\.11\] { background-color: rgba(91, 72, 245, 0.18) !important; }
 .crux-app .bg-\[\#0fa875\]\/\[0\.09\] { background-color: rgba(111, 214, 167, 0.09) !important; }
 .crux-app .bg-\[\#0fa875\]\/\[0\.11\] { background-color: rgba(111, 214, 167, 0.11) !important; }
 .crux-app .bg-\[\#0fa875\]\/\[0\.12\] { background-color: rgba(111, 214, 167, 0.12) !important; }
 .crux-app .bg-\[\#0fa875\]\/85 { background-color: rgba(111, 214, 167, 0.85) !important; }
-.crux-app .bg-\[\#ef4468\]\/\[0\.07\] { background-color: rgba(255, 127, 127, 0.07) !important; }
-.crux-app .bg-\[\#ef4468\]\/\[0\.08\] { background-color: rgba(255, 127, 127, 0.08) !important; }
-.crux-app .bg-\[\#ef4468\]\/\[0\.09\] { background-color: rgba(255, 127, 127, 0.09) !important; }
-.crux-app .bg-\[\#ef4468\]\/\[0\.1\] { background-color: rgba(255, 127, 127, 0.1) !important; }
-.crux-app .bg-\[\#ef4468\]\/\[0\.11\] { background-color: rgba(255, 127, 127, 0.11) !important; }
-.crux-app .bg-\[\#ef4468\]\/85 { background-color: rgba(255, 127, 127, 0.85) !important; }
-.crux-app .bg-\[\#dd8b05\]\/\[0\.09\] { background-color: rgba(240, 180, 94, 0.09) !important; }
-.crux-app .bg-\[\#dd8b05\]\/\[0\.1\] { background-color: rgba(240, 180, 94, 0.1) !important; }
-.crux-app .bg-\[\#dd8b05\]\/\[0\.13\] { background-color: rgba(240, 180, 94, 0.12) !important; }
+.crux-app .bg-\[\#ef4468\]\/\[0\.07\] { background-color: rgba(255, 143, 154, 0.07) !important; }
+.crux-app .bg-\[\#ef4468\]\/\[0\.08\] { background-color: rgba(255, 143, 154, 0.08) !important; }
+.crux-app .bg-\[\#ef4468\]\/\[0\.09\] { background-color: rgba(255, 143, 154, 0.09) !important; }
+.crux-app .bg-\[\#ef4468\]\/\[0\.1\] { background-color: rgba(255, 143, 154, 0.1) !important; }
+.crux-app .bg-\[\#ef4468\]\/\[0\.11\] { background-color: rgba(255, 143, 154, 0.11) !important; }
+.crux-app .bg-\[\#ef4468\]\/85 { background-color: rgba(255, 143, 154, 0.85) !important; }
+.crux-app .bg-\[\#dd8b05\]\/\[0\.09\] { background-color: rgba(240, 191, 112, 0.09) !important; }
+.crux-app .bg-\[\#dd8b05\]\/\[0\.1\] { background-color: rgba(240, 191, 112, 0.1) !important; }
+.crux-app .bg-\[\#dd8b05\]\/\[0\.13\] { background-color: rgba(240, 191, 112, 0.12) !important; }
 .crux-app .bg-\[\#17151f\]\/\[0\.06\] { background-color: rgba(255, 255, 255, 0.06) !important; }
-.crux-app .bg-\[\#17151f\]\/35 { background-color: rgba(0, 0, 0, 0.7) !important; }
+.crux-app .bg-\[\#17151f\]\/\[0\.05\] { background-color: rgba(255, 255, 255, 0.05) !important; }
+.crux-app .bg-\[\#17151f\]\/35 { background-color: rgba(4, 4, 10, 0.72) !important; }
 .crux-app .bg-\[\#3b82f6\]\/\[0\.11\] { background-color: rgba(143, 182, 255, 0.12) !important; }
 .crux-app .bg-\[\#8b5cf6\]\/\[0\.11\] { background-color: rgba(185, 169, 255, 0.12) !important; }
-.crux-app .bg-\[\#06a4c4\]\/\[0\.11\] { background-color: rgba(127, 224, 180, 0.12) !important; }
+.crux-app .bg-\[\#8b5cf6\]\/\[0\.14\] { background-color: rgba(185, 169, 255, 0.15) !important; }
+.crux-app .bg-\[\#06a4c4\]\/\[0\.11\] { background-color: rgba(111, 224, 176, 0.12) !important; }
 .crux-app .bg-\[\#e0559a\]\/\[0\.11\] { background-color: rgba(242, 167, 209, 0.12) !important; }
 
 /* Text tones */
@@ -311,9 +325,9 @@ input[type="range"].crux-range:disabled {
 .crux-app .text-\[\#6f6c84\] { color: var(--mute) !important; }
 .crux-app .text-\[\#8a879c\] { color: var(--mute) !important; }
 .crux-app .text-\[\#9b98ad\] { color: var(--mute) !important; }
-.crux-app .text-\[\#c9c6d8\] { color: #5e5a54 !important; }
+.crux-app .text-\[\#c9c6d8\] { color: #625e7d !important; }
 .crux-app .text-\[\#4f3ef0\],
-.crux-app .text-\[\#5b48f5\] { color: #f2c97d !important; }
+.crux-app .text-\[\#5b48f5\] { color: #9d8fff !important; }
 .crux-app .text-\[\#0a9468\],
 .crux-app .text-\[\#0a7a57\],
 .crux-app .text-\[\#0fa875\] { color: #7fe0b4 !important; }
@@ -332,8 +346,14 @@ input[type="range"].crux-range:disabled {
 .crux-app .hover\:text-\[\#5e5b71\]:hover { color: var(--fg) !important; }
 .crux-app .placeholder\:text-\[\#9b98ad\]::placeholder { color: var(--mute) !important; }
 
-/* Legacy selected white pills / rings */
-.crux-app .ring-\[\#5b48f5\] { --tw-ring-color: rgba(242, 201, 125, 0.7) !important; }
+/* Legacy selected segment controls (white pill + ink text) → brand pill */
+.crux-app .bg-white.text-\[\#17151f\] {
+  background-color: var(--brand) !important;
+  color: #ffffff !important;
+}
+
+/* Legacy selected rings / dividers */
+.crux-app .ring-\[\#5b48f5\] { --tw-ring-color: rgba(109, 92, 255, 0.75) !important; }
 .crux-app .divide-line > :not(:last-child) { border-color: var(--line); }
 
 /* Legacy sheet backdrop + elevation */

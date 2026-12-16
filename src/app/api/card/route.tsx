@@ -23,7 +23,7 @@ const REGIME_COLOR: Record<string, string> = {
   EXIT_LIQUIDITY_TRAP: "#ff9c96",
   STEALTH_ALPHA: "#7fe0b4",
   CROWDED_MOMENTUM: "#efbf75",
-  NEUTRAL_DISCOVERY: "#a9a49b",
+  NEUTRAL_DISCOVERY: "#a9a5c4",
 };
 
 function CardLogo() {
@@ -37,9 +37,9 @@ function CardLogo() {
           width: 46,
           height: 46,
           borderRadius: 12,
-          border: "1px solid rgba(242,201,125,0.4)",
-          background: "rgba(242,201,125,0.10)",
-          color: "#f2c97d",
+          border: "1px solid rgba(157,143,255,0.45)",
+          background: "rgba(91,72,245,0.20)",
+          color: "#9d8fff",
           fontSize: 28,
           fontWeight: 700,
         }}
@@ -47,8 +47,8 @@ function CardLogo() {
         X
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#f2ede3" }}>CRUX</div>
-        <div style={{ fontSize: 12, letterSpacing: 3, color: "#77736c" }}>SIGNAL PERMISSION LAYER</div>
+        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#f2f0ff" }}>CRUX</div>
+        <div style={{ fontSize: 12, letterSpacing: 3, color: "#787491" }}>SIGNAL PERMISSION LAYER</div>
       </div>
     </div>
   );
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
   const gate = evidence ? evaluatePolicyGate({ evidence, policy }) : null;
   const approved = gate?.verdict === "APPROVED";
   const verdictColor = approved ? "#7fe0b4" : "#ff9c96";
-  const regimeColor = REGIME_COLOR[regime.regime] ?? "#a9a49b";
+  const regimeColor = REGIME_COLOR[regime.regime] ?? "#a9a5c4";
   const presetLabel = custom
     ? "custom"
     : (GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label ?? "Discipline");
@@ -131,8 +131,8 @@ export async function GET(req: NextRequest) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "50px 60px 44px 60px",
-          background: "linear-gradient(135deg, #0a0a0b 0%, #101011 55%, #131315 100%)",
-          color: "#f2ede3",
+          background: "linear-gradient(135deg, #08080f 0%, #101018 55%, #12121b 100%)",
+          color: "#f2f0ff",
           fontFamily: "sans-serif",
         }}
       >
@@ -141,7 +141,7 @@ export async function GET(req: NextRequest) {
           <CardLogo />
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 10, height: 10, borderRadius: 99, background: "#7fe0b4" }} />
-            <div style={{ fontSize: 14, letterSpacing: 2, color: "#a9a49b" }}>LIVE CENTAUR API v2</div>
+            <div style={{ fontSize: 14, letterSpacing: 2, color: "#a9a5c4" }}>LIVE CENTAUR API v2</div>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ export async function GET(req: NextRequest) {
               {REGIME_LABEL[regime.regime] ?? regime.regime}
             </div>
             {regime.trapSide ? (
-              <div style={{ display: "flex", fontSize: 16, letterSpacing: 1.5, color: "#a9a49b" }}>
+              <div style={{ display: "flex", fontSize: 16, letterSpacing: 1.5, color: "#a9a5c4" }}>
                 {`TRAP SIDE: ${regime.trapSide.toUpperCase()} Â· THESIS: ${(thesis?.side ?? "none").toUpperCase()}`}
               </div>
             ) : null}
@@ -175,16 +175,16 @@ export async function GET(req: NextRequest) {
             <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: -1, color: "#ffffff", lineHeight: 1 }}>
               {asset.symbol}
             </div>
-            <div style={{ fontSize: 28, color: "#a9a49b" }}>{truncate(asset.name, 42)}</div>
+            <div style={{ fontSize: 28, color: "#a9a5c4" }}>{truncate(asset.name, 42)}</div>
           </div>
 
-          <div style={{ fontSize: 21, color: "#d6d0c6", marginTop: 12, lineHeight: 1.35 }}>
+          <div style={{ fontSize: 21, color: "#c9c5de", marginTop: 12, lineHeight: 1.35 }}>
             {truncate(metricLine, 150)}
           </div>
 
           {thesis ? (
             <div style={{ display: "flex", flexDirection: "column", marginTop: 14 }}>
-              <div style={{ fontSize: 22, fontWeight: 600, color: "#f2ede3", lineHeight: 1.3 }}>
+              <div style={{ fontSize: 22, fontWeight: 600, color: "#f2f0ff", lineHeight: 1.3 }}>
                 {truncate(thesis.title, 112)}
               </div>
               {wrongIf ? (
@@ -194,7 +194,7 @@ export async function GET(req: NextRequest) {
               ) : null}
             </div>
           ) : (
-            <div style={{ fontSize: 20, color: "#a9a49b", marginTop: 14 }}>
+            <div style={{ fontSize: 20, color: "#a9a5c4", marginTop: 14 }}>
               No live structured thesis on this asset right now.
             </div>
           )}
@@ -217,15 +217,15 @@ export async function GET(req: NextRequest) {
               <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 1, color: verdictColor }}>
                 {gate ? (approved ? "GATE: APPROVED" : "GATE: BLOCKED") : "GATE: UNAVAILABLE"}
               </div>
-              <div style={{ display: "flex", fontSize: 17, color: "#d6d0c6" }}>
+              <div style={{ display: "flex", fontSize: 17, color: "#c9c5de" }}>
                 {`under ${presetLabel} policy`}
               </div>
             </div>
-            <div style={{ fontSize: 15, color: "#77736c", letterSpacing: 1 }}>
+            <div style={{ fontSize: 15, color: "#787491", letterSpacing: 1 }}>
               crux-centaur.vercel.app
             </div>
           </div>
-          <div style={{ display: "flex", fontSize: 18, color: "#d6d0c6", marginTop: 8, lineHeight: 1.35 }}>
+          <div style={{ display: "flex", fontSize: 18, color: "#c9c5de", marginTop: 8, lineHeight: 1.35 }}>
             {truncate(blockersLine, 128)}
           </div>
         </div>

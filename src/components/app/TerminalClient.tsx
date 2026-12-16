@@ -188,7 +188,7 @@ function UniversePanel({
         <span className="font-mono text-[10px] text-mute">{counts.all} loaded</span>
       </div>
 
-      <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-line bg-[#0e0e10] px-3">
+      <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-line bg-[#0d0d15] px-3">
         <Search className="h-3.5 w-3.5 shrink-0 text-mute" />
         <input
           value={query}
@@ -209,8 +209,8 @@ function UniversePanel({
             className={cx(
               "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium leading-none transition",
               filter === f.key
-                ? "border-[#f2ede3] bg-[#f2ede3] text-[#111112]"
-                : "border-line bg-[#0e0e10] text-dim hover:border-line2 hover:text-fg",
+                ? "border-[#5b48f5] bg-[#5b48f5] text-white"
+                : "border-line bg-[#0d0d15] text-dim hover:border-line2 hover:text-fg",
             )}
           >
             {f.label}
@@ -237,8 +237,8 @@ function UniversePanel({
                 className={cx(
                   "flex w-full items-center gap-2.5 rounded-[15px] border px-2.5 py-2.5 text-left transition",
                   active
-                    ? "border-[#4a3c25] bg-[#1b1711]"
-                    : "border-transparent hover:border-line hover:bg-[#101012]",
+                    ? "border-[#37317a] bg-[#161431]"
+                    : "border-transparent hover:border-line hover:bg-[#101019]",
                 )}
               >
                 <TickerAvatar symbol={a.asset.symbol} size="xs" />
@@ -477,9 +477,9 @@ export function TerminalClient({
           <button
             type="button"
             onClick={() => openNewThesis()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#b47b20]" /> State a belief
+            <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
           </button>
         </div>
       </div>
@@ -507,7 +507,7 @@ export function TerminalClient({
               className={cx(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition",
                 active
-                  ? "bg-[#f2ede3] text-[#111112]"
+                  ? "bg-[#5b48f5] text-white"
                   : "text-dim hover:bg-panel2 hover:text-fg",
               )}
             >
@@ -549,10 +549,10 @@ export function TerminalClient({
         {/* Main terminal */}
         <div className="min-w-0 space-y-4">
           {/* Asset header */}
-          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#171614_0%,#121213_55%,#101011_100%)] p-4 sm:p-5">
+          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#12121e_0%,#13131c_55%,#101018_100%)] p-4 sm:p-5">
             <span
               aria-hidden
-              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#f2c97d]/[0.06] blur-3xl"
+              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.15] blur-3xl"
             />
             <div className="relative flex items-start gap-3.5">
               <span
@@ -592,11 +592,11 @@ export function TerminalClient({
                 className={cx(
                   "flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-medium transition active:scale-[0.97]",
                   watched
-                    ? "border-[#4a3c25] bg-[#1b160f] text-[#f2c97d]"
+                    ? "border-[#37317a] bg-[#151331] text-[#9d8fff]"
                     : "border-line bg-black/20 text-dim hover:border-line2 hover:text-fg",
                 )}
               >
-                <Bookmark className={cx("h-3.5 w-3.5", watched && "fill-[#f2c97d]")} />
+                <Bookmark className={cx("h-3.5 w-3.5", watched && "fill-[#9d8fff]")} />
                 <span className="hidden sm:inline">{watched ? "Watching" : "Watch"}</span>
               </button>
             </div>
@@ -686,7 +686,7 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "gate")}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2.5 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" /> Open gate
                     </button>
@@ -695,9 +695,9 @@ export function TerminalClient({
                   <button
                     type="button"
                     onClick={() => openNewThesis()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2.5 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#b47b20]" /> State a belief on {selected.asset.symbol}
+                    <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief on {selected.asset.symbol}
                   </button>
                 )}
               </div>
@@ -715,7 +715,7 @@ export function TerminalClient({
                     What Centaur sees
                   </h3>
                 </div>
-                <span className="rounded-full border border-line bg-[#0e0e10] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                   live inputs
                 </span>
               </div>
@@ -758,7 +758,7 @@ export function TerminalClient({
                       <div className="mt-2 flex items-center gap-2">
                         <div className="h-1 flex-1 overflow-hidden rounded-full bg-line/70">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#f2c97d]/70 to-[#f2ede3]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#5b48f5]/70 to-[#9d8fff]"
                             style={{ width: `${Math.max(6, d.strength * 100)}%` }}
                           />
                         </div>
@@ -786,11 +786,11 @@ export function TerminalClient({
                       <MonoTag>Top live thesis · #{top.id}</MonoTag>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <SideChip side={top.side} />
-                        <span className="rounded-full border border-line bg-[#0e0e10] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                        <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                           {top.category ?? "Thesis"}
                         </span>
                         {top.horizon && (
-                          <span className="rounded-full border border-line bg-[#0e0e10] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                          <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                             {top.horizon}
                           </span>
                         )}
@@ -818,7 +818,7 @@ export function TerminalClient({
 
                   <div className="mt-4 space-y-2.5">
                     {top.mustBeTrue && (
-                      <div className="rounded-[16px] border border-line bg-[#0e0e10] p-3.5">
+                      <div className="rounded-[16px] border border-line bg-[#0d0d15] p-3.5">
                         <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#83deb7]">
                           Must be true
                         </div>
@@ -848,14 +848,14 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
-                      className="rounded-full border border-line bg-[#0e0e10] px-4 py-3 text-[12.5px] font-semibold text-fg transition hover:border-line2"
+                      className="rounded-full border border-line bg-[#0d0d15] px-4 py-3 text-[12.5px] font-semibold text-fg transition hover:border-line2"
                     >
                       Explore thesis
                     </button>
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "overview")}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-3 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white active:scale-[0.98]"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-3 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
                     >
                       Open Gatekeeper <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -876,9 +876,9 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => openNewThesis()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2.5 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-[#b47b20]" /> State a belief
+                      <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
                     </button>
                     <Link
                       href="/theses"
@@ -895,7 +895,7 @@ export function TerminalClient({
           {/* Rules strip */}
           <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-line bg-panel px-4 py-3.5">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4a3c25] bg-[#1b160f] text-[#f2c97d]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#37317a] bg-[#151331] text-[#9d8fff]">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -912,7 +912,7 @@ export function TerminalClient({
             </div>
             <Link
               href="/portfolio?tab=rules"
-              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#f2c97d] hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#9d8fff] hover:underline"
             >
               Tune rules <ChevronRight className="h-3.5 w-3.5" />
             </Link>

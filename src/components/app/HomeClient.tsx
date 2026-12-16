@@ -155,7 +155,7 @@ function ChecklistCard({
       </div>
       <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-line">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#f2c97d] to-[#f2ede3] transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-[#5b48f5] to-[#9d8fff] transition-all"
           style={{ width: `${total > 0 ? (doneCount / total) * 100 : 0}%` }}
         />
       </div>
@@ -172,7 +172,7 @@ function ChecklistCard({
                   <button
                     type="button"
                     onClick={() => openXConnect("checklist")}
-                    className="shrink-0 rounded-full border border-line bg-[#0e0e10] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
+                    className="shrink-0 rounded-full border border-line bg-[#0d0d15] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
                   >
                     {step.cta}
                   </button>
@@ -180,14 +180,14 @@ function ChecklistCard({
                   <button
                     type="button"
                     onClick={() => openNewThesis()}
-                    className="shrink-0 rounded-full border border-line bg-[#0e0e10] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
+                    className="shrink-0 rounded-full border border-line bg-[#0d0d15] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
                   >
                     {step.cta}
                   </button>
                 ) : (
                   <Link
                     href={step.href ?? "/terminal"}
-                    className="shrink-0 rounded-full border border-line bg-[#0e0e10] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
+                    className="shrink-0 rounded-full border border-line bg-[#0d0d15] px-3 py-1.5 text-[11px] font-semibold text-fg transition hover:border-line2"
                   >
                     {step.cta}
                   </Link>
@@ -275,7 +275,7 @@ export function HomeClient({
       ? "text-[#ff9c96]"
       : pulse.stealthCount + pulse.momentumCount >= pulse.trapCount
         ? "text-[#83deb7]"
-        : "text-[#f2c97d]";
+        : "text-[#9d8fff]";
   const headlineParts = pulse.headline.split(pulse.headlineAccent);
   const totalThesisBackers = filtered.reduce((sum, t) => sum + t.thesis.backerCount, 0);
   const avgOpen = pulse.avgCrowdOpenReturn;
@@ -298,14 +298,14 @@ export function HomeClient({
             href="/portfolio?tab=rules"
             className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-2 text-[12px] font-medium text-dim transition hover:border-line2 hover:text-fg"
           >
-            <Target className="h-3.5 w-3.5 text-[#f2c97d]" />
+            <Target className="h-3.5 w-3.5 text-[#9d8fff]" />
             Rules · {rulesLabel(rules.presetId)}
             <ChevronRight className="h-3 w-3 text-mute" />
           </Link>
           <button
             type="button"
             onClick={() => openNewThesis()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
           >
             <Plus className="h-3.5 w-3.5" /> State a belief
           </button>
@@ -324,7 +324,7 @@ export function HomeClient({
             className={cx(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12.5px] font-medium leading-none transition",
               activeMarket === "foryou"
-                ? "border-[#e7bd78] bg-[#f2c97d] text-[#17130d]"
+                ? "border-[#8d7dff] bg-[#5b48f5] text-white"
                 : "border-line bg-panel text-dim hover:border-line2 hover:text-fg",
             )}
           >
@@ -337,7 +337,7 @@ export function HomeClient({
           className={cx(
             "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12.5px] font-medium leading-none transition",
             activeMarket === "all"
-              ? "border-[#f2ede3] bg-[#f2ede3] text-[#111112]"
+              ? "border-[#5b48f5] bg-[#5b48f5] text-white"
               : "border-line bg-panel text-dim hover:border-line2 hover:text-fg",
           )}
         >
@@ -352,7 +352,7 @@ export function HomeClient({
             className={cx(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12.5px] font-medium leading-none transition",
               activeMarket === m.id
-                ? "border-[#f2ede3] bg-[#f2ede3] text-[#111112]"
+                ? "border-[#5b48f5] bg-[#5b48f5] text-white"
                 : "border-line bg-panel text-dim hover:border-line2 hover:text-fg",
             )}
           >
@@ -378,14 +378,14 @@ export function HomeClient({
           {/* -------------------------------- main column -------------------------------- */}
           <div className="min-w-0 space-y-4">
             {/* Pulse card */}
-            <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#171614_0%,#121213_48%,#101011_100%)] p-4 sm:p-6">
+            <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#12121e_0%,#13131c_48%,#101018_100%)] p-4 sm:p-6">
               <span
                 aria-hidden
-                className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[#f2c97d]/[0.07] blur-3xl"
+                className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.16] blur-3xl"
               />
               <div className="relative flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#f2c97d]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#5b48f5]" />
                   Live · Centaur API v2
                 </span>
                 <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
@@ -407,7 +407,7 @@ export function HomeClient({
               <div className="relative mt-4 flex flex-wrap items-center gap-2">
                 <Link
                   href="/terminal"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ede3] px-4 py-2.5 text-[12.5px] font-semibold text-[#111112] transition hover:bg-white active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
                 >
                   Open the Terminal <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -496,7 +496,7 @@ export function HomeClient({
                 </div>
                 <Link
                   href="/portfolio?tab=paper"
-                  className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#f2c97d] hover:underline"
+                  className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#9d8fff] hover:underline"
                 >
                   Open paper book <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -505,9 +505,9 @@ export function HomeClient({
                 {[
                   { label: "Armed", value: stats.activeTickets, tone: "text-[#83deb7]" },
                   { label: "Traps blocked", value: stats.trapsBlocked, tone: "text-[#ff9c96]" },
-                  { label: "Fired", value: stats.killSwitchesFired, tone: "text-[#f2c97d]" },
+                  { label: "Fired", value: stats.killSwitchesFired, tone: "text-[#9d8fff]" },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-[16px] border border-line bg-[#0e0e10] px-3 py-3">
+                  <div key={s.label} className="rounded-[16px] border border-line bg-[#0d0d15] px-3 py-3">
                     <div className={cx("font-display text-[24px] font-semibold leading-none", s.tone)}>
                       {s.value}
                     </div>
@@ -523,7 +523,7 @@ export function HomeClient({
                     <Link
                       key={t.id}
                       href="/portfolio?tab=paper"
-                      className="flex items-center gap-3 rounded-[16px] border border-line bg-[#0e0e10] px-3 py-2.5 transition hover:border-line2"
+                      className="flex items-center gap-3 rounded-[16px] border border-line bg-[#0d0d15] px-3 py-2.5 transition hover:border-line2"
                     >
                       <TickerAvatar symbol={t.assetSymbol} size="xs" />
                       <span className="min-w-0 flex-1">
@@ -581,7 +581,7 @@ export function HomeClient({
                     className="group block"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-medium text-fg transition group-hover:text-[#f2c97d]">
+                      <span className="truncate text-[12.5px] font-medium text-fg transition group-hover:text-[#9d8fff]">
                         {t.category}
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
@@ -615,10 +615,10 @@ export function HomeClient({
             </section>
 
             {/* Rules */}
-            <section className="rounded-[24px] border border-[#3c3222] bg-[linear-gradient(140deg,#1a160f_0%,#121213_75%)] p-4">
+            <section className="rounded-[24px] border border-[#332d6b] bg-[linear-gradient(140deg,#171433_0%,#13131c_75%)] p-4">
               <div className="flex items-center justify-between gap-2">
-                <MonoTag className="text-[#c7a468]">Your permission layer</MonoTag>
-                <span className="rounded-full border border-[#4a3c25] bg-[#211b12] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#f2c97d]">
+                <MonoTag className="text-[#9d8fff]">Your permission layer</MonoTag>
+                <span className="rounded-full border border-[#37317a] bg-[#1a1738] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
                   {rulesLabel(rules.presetId)}
                 </span>
               </div>
@@ -660,9 +660,9 @@ export function HomeClient({
       ) : (
         /* -------------------------------- DAILY RECAP -------------------------------- */
         <div className="mt-4 space-y-4">
-          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#171614_0%,#121213_55%,#101011_100%)] p-5 sm:p-7">
+          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#12121e_0%,#13131c_55%,#101018_100%)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <MonoTag className="text-[#c7a468]">Daily recap · generated from live Centaur reads</MonoTag>
+              <MonoTag className="text-[#9d8fff]">Daily recap · generated from live Centaur reads</MonoTag>
               <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
                 {fmtRecapDate(pulse.generatedAt)} · {fmtRecapTime(pulse.generatedAt)}
               </span>
@@ -704,7 +704,7 @@ export function HomeClient({
                     filtered.length
                   } theses are in your current universe.`,
                   icon: Target,
-                  tone: "text-[#f2c97d]",
+                  tone: "text-[#9d8fff]",
                 },
               ].map((card) => {
                 const Icon = card.icon;
