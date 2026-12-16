@@ -1,67 +1,31 @@
 # X Post, Reply, DM Copy & Checklist
 
-## Main post — single long-form post (attach the 2:18 video)
+## Main post (attach the 2:18 video)
 
-Attach **`docs/crux-walkthrough.mp4`** to this post. No thread needed: everything is in one post (2,856 characters, 496 words — needs X long posts; limit is 25,000 characters).
+Attach **`docs/crux-walkthrough.mp4`** to this single post. No thread: it's ~1,420 characters / 235 words, matched to the length and flow of other Builder Challenge posts (one hook, one "I built" line, an arrow list of what it does, one punchline, links).
 
 ```text
-Most people copy a trade call without asking one question: what would prove this wrong?
+Trade feeds are loud. By the time a call is trending, the crowd is already full — and late copiers become exit liquidity.
 
-I built CRUX for the @centaur_io Builder Challenge. It's a permission layer for social trades: real live charts, live Centaur data, your own rules, and a paper kill-switch on every thesis.
+For the @centaur_io Builder Challenge, I built CRUX: a permission layer that checks a trade before you copy it.
 
-Here's the whole app, in plain English.
+What it does:
+→ Starts with a belief, not a ticker. Type "AI capex keeps running hot into 2027" and CRUX maps it to live Centaur theses, each with a claim and a wrong-if.
+→ Shows real live charts: Hyperliquid candles for crypto, Yahoo Finance for stocks, ETFs and commodities, with Centaur's crowd positioning, open return and top thesis underneath.
+→ Runs your own rules before you act. Discipline, Explorer or Contrarian: trap side, lead backer's 30D win rate, chase, and a written wrong-if. Every pass or fail shows its real number.
+→ Turns approved ideas into paper tickets with a kill-switch locked to the wrong-if. Sync live re-reads Centaur; Stress-test simulates backers leaving and shows if the switch fires.
+→ Leaves a receipt for every decision in the Proof Ledger: evidence snapshot, rule breakdown, Centaur request IDs — plus a Graveyard of real ended theses and a live, signed webhook.
 
-1. The problem
-X and Telegram are full of trade calls. By the time a ticker is loud, the crowd is already crowded, and you may be the exit liquidity. CRUX checks the trade before you copy it.
+CRUX doesn't tell you what to buy. It tells you whether you're allowed to copy the call, and what would prove you wrong.
 
-2. Start with a belief, not a ticker
-You type a sentence: "AI capex keeps running hot into 2027." CRUX maps it to live Centaur theses, each with a claim, a wrong-if, and the terms that overlap. You can save an idea, follow it, or start a trade from it. You can also import a Centaur-tracked X trader (no X login, only tracked handles) and follow the theses they back.
+Paper tickets only · Built on Centaur API v2
 
-3. Home is your live tape
-• Real S&P 500 chart from Yahoo Finance (1D to 1Y)
-• Breadth: how many assets are up or down
-• Top movers and 24h themes
-• Centaur's live count of crowded traps
-No fake data. If a source is missing, it says so.
-
-4. Terminal is the trading desk
-• Real candles: Hyperliquid for crypto; Yahoo Finance for stocks, ETFs, indices and commodities
-• Volume, live price, 1D to 1Y ranges
-• Centaur's live read: crowd positioning, leaders, open return, average crowd entry
-• The top thesis and its wrong-if
-
-5. Permission comes from your rules
-Your saved rules check every idea before you can act:
-• Is the crowd crowded on the other side?
-• Lead backer's 30-day win rate and scored sample
-• How far the price already ran (chase)
-• Is there a live thesis with a written wrong-if?
-Every pass or fail shows its real number.
-
-6. Same live data, different rules
-Under Discipline, Bitcoin is Blocked: the crowd is crowded long, and the lead backer fails the win-rate floor.
-Switch to Contrarian → Approved. It still requires a live thesis and a written wrong-if.
-Back to Discipline → Blocked again.
-
-7. Paper tickets with a kill-switch
-Approved ideas can be armed as paper tickets. Paper only: CRUX never places orders and takes no custody.
-Arming one locks the wrong-if and snapshots real backers and holdings.
-Sync live re-reads Centaur. Stress-test simulates backers leaving and shows whether the kill-switch fires.
-
-8. Every decision leaves a receipt
-The Proof Ledger stores the evidence snapshot, the full rule breakdown, and Centaur request IDs. There's also a Thesis Graveyard of real theses Centaur ended (with citations) and a live, signed webhook channel.
-
-CRUX doesn't tell you what to buy. It tells you whether you're allowed to copy the call at all, and what would prove you wrong.
-
-Built on Centaur API v2. Real live data. Paper tickets only.
-
-Try it: crux-centaur.vercel.app
-Code: github.com/kaelah971/crux-centaur
-
-2-minute walkthrough video below.
+Try it live: crux-centaur.vercel.app
+Open-source repo: github.com/kaelah971/crux-centaur
+2-minute walkthrough attached.
 ```
 
-### If long posts aren't available on the account (274-char fallback)
+### Ultra-short fallback (274 chars, only if long posts aren't available)
 
 ```text
 Traders copy the call. Few ask what would kill it.
@@ -94,7 +58,7 @@ Thanks!
 - [ ] Centaur account registered on the campaign page with the same email + X handle.
 - [ ] Video recorded and posted natively on X from your account, tagging **@centaur_io**.
 - [ ] Post mentions the live app link `https://crux-centaur.vercel.app`.
-- [ ] Reply with the GitHub link `https://github.com/kaelah971/crux-centaur` (also already in the long post).
+- [ ] Reply with the GitHub link `https://github.com/kaelah971/crux-centaur` (also already in the post).
 - [ ] DM sent to **@centaur_io** with the demo post link + live link/GitHub.
 - [ ] Open the live app in an incognito window once: landing → **Open app** → onboarding → Home.
 - [ ] Done before **Dec 16, 2026, 23:59 UTC** (00:59 Dec 17 UTC+1).
