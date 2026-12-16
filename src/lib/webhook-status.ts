@@ -44,7 +44,7 @@ export async function getWebhookStatus(): Promise<WebhookStatus> {
   const receiverConfigured = Boolean((process.env.CENTAUR_WEBHOOK_SECRET ?? "").trim());
 
   try {
-    const res = await centaurGet<unknown>("/webhooks", {}, { noCache: true });
+    const res = await centaurGet<unknown>("/webhooks", {}, { ttlMs: 15_000 });
     const endpoints = normalizeEndpoints(res.data);
     return {
       available: true,
