@@ -11,7 +11,15 @@ CRUX is a **pre-trade permission gate** and **thesis invalidation monitor** for 
 
 ![CRUX landing page](docs/screenshots/00-landing.png)
 
-![CRUX Radar & Gatekeeper](docs/screenshots/01-radar-gate.png)
+Inside the app: a light, iOS-style trading-app UI — a Home dashboard, a Radar with a tabbed Gatekeeper sheet, a Watchbook and a Proof Ledger. Same fonts (Geist / Space Grotesk), same live Centaur data and deterministic engines.
+
+| Home dashboard `/app` | Radar list `/radar` | Gatekeeper sheet · Overview |
+| --- | --- | --- |
+| ![Home dashboard](docs/screenshots/01-home.png) | ![Radar list](docs/screenshots/02-radar.png) | ![Overview tab](docs/screenshots/03-sheet-overview.png) |
+| **Gatekeeper · Thesis tab** | **Gatekeeper · Gate tab** | **Watchbook `/watchbook`** |
+| ![Thesis tab](docs/screenshots/04-sheet-thesis.png) | ![Gate tab](docs/screenshots/05-sheet-gate.png) | ![Watchbook](docs/screenshots/06-watchbook.png) |
+
+![Proof Ledger](docs/screenshots/07-ledger-full.png)
 
 ---
 
@@ -28,18 +36,19 @@ Centaur turns public trader activity into structured data: crowd and leader posi
 
 | Page | What a visitor does | Centaur reads behind it |
 | --- | --- | --- |
-| **`/` Landing** | Clean marketing page (no sidebar/tab bar, no live previews): hero, how-it-works, feature grid and a Thesis Graveyard teaser. All calls, gates and kill-switches live inside the app — the landing page only routes you in. | — (static) |
-| **`/app` Radar & Gate** | Scans live crowded/divergent assets, inspects the thesis, its bull-vs-bear debate, backer holdings and lead-backer track record, then runs the deterministic guardrail gate: **APPROVED** or **BLOCKED**, with every rule's actual value, threshold and reason. | `GET /v2/signals/crowd-fade`, `/v2/signals/smart-money`, `/v2/signals/early-opportunities`, `/v2/signals/specialist-ideas`, `/v2/signals/trending`, `GET /v2/theses`, `GET /v2/assets/{id}/theses`, `GET /v2/theses/{id}`, `GET /v2/traders/stats`, `GET /v2/assets` |
-| **`/watchbook` Kill-Switch Watchbook** | Each armed ticket is a **paper watch** on one thesis. It snapshots the backer count, the backers who actually hold a position, leadership direction and the wrong-if condition. **Sync live** re-reads Centaur and moves the ticket `ARMED → WARNING → KILL_SWITCH_TRIGGERED`; **Stress-test** runs a clearly labelled deterministic what-if exodus. | `GET /v2/theses/{id}` (no-cache), `GET /v2/signals/smart-money` |
-| **`/ledger` Proof Ledger** | Every refusal, approval, override, fired kill-switch and closed ticket is recorded with its evidence snapshot, full rule breakdown, source links and Centaur `requestId`. Also shows the **Thesis Graveyard** (real recently ended theses with citations) and the **Centaur webhook channel** (registered endpoint + verified deliveries). | `GET /v2/theses?state=ended`, `GET /v2/webhooks`, inbound signed `thesis.ended` / `positioning.*` deliveries |
+| **`/` Landing** | Clean marketing page with its own slim header (no sidebar, no tab bar, no live previews): hero, how-it-works, feature grid and a Thesis Graveyard teaser. All calls, gates and kill-switches live inside the app — the landing page only routes you in. | — (static) |
+| **`/app` Home** | App home dashboard: hero **Top signal right now** gradient card, four regime tiles (Traps / Stealth Alpha / Momentum / Neutral — each deep-links to the filtered radar), a **Top signals** carousel, a Watchbook preview and a Graveyard shortcut. | `GET /v2/signals/*`, `GET /v2/theses`, `GET /v2/assets` |
+| **`/radar` Radar & Gate** | Search pill, Signals / Live theses segmented tabs, regime filter pills and clean signal cards. Tapping any card opens the **Gatekeeper sheet** (bottom sheet on mobile, centered modal on desktop) with three tabs: **Overview** (live signals + quick verdict), **Thesis** (thesis switcher, must-be-true, *Thesis breaks if*, debate vs counter-thesis, web check, holdings-backed backers list), **Gate** (verdict, Discipline / Explorer / Contrarian presets, collapsible fine-tune sliders & toggles, rule checks, arm / refuse / override actions). The share button opens the verdict card. | `GET /v2/signals/crowd-fade`, `/v2/signals/smart-money`, `/v2/signals/early-opportunities`, `/v2/signals/specialist-ideas`, `/v2/signals/trending`, `GET /v2/theses`, `GET /v2/assets/{id}/theses`, `GET /v2/theses/{id}`, `GET /v2/traders/stats`, `GET /v2/assets` |
+| **`/watchbook` Watchbook** | Each armed ticket is a **paper watch** on one thesis, shown as a clean card: wrong-if, backer & holding progress bars, live thesis state, and pill actions — **Sync live** (re-reads Centaur, moves `ARMED → WARNING → KILL_SWITCH_TRIGGERED`), **Stress-test** (clearly labelled deterministic what-if exodus), **Wrong-if hit** (two-tap confirm) and **Close**. Details collapse into "More details". | `GET /v2/theses/{id}` (no-cache), `GET /v2/signals/smart-money` |
+| **`/ledger` Proof Ledger** | Summary tiles, filter pills, expandable receipts (evidence snapshot, rule breakdown, sources, Centaur `requestId`), the **Thesis Graveyard** (real recently ended theses with citations) and the **Webhook channel** (registered endpoint + verified deliveries). | `GET /v2/theses?state=ended`, `GET /v2/webhooks`, inbound signed `thesis.ended` / `positioning.*` deliveries |
 
-Every setup also has a **shareable Verdict Card** (1200×630 PNG rendered on demand by `/api/card`):
+Every setup also has a **shareable Verdict Card** (1200×630 PNG rendered on demand by `/api/card`, opened from the share button in the sheet header):
 
 | Blocked under Discipline | Approved after policy flip | Approved under Discipline |
 | --- | --- | --- |
-| ![Blocked verdict card](docs/screenshots/05-verdict-card-blocked.png) | ![Contrarian verdict card](docs/screenshots/06-verdict-card-contrarian.png) | ![Approved verdict card](docs/screenshots/07-verdict-card-approved.png) |
+| ![Blocked verdict card](docs/screenshots/08-verdict-card-blocked.png) | ![Contrarian verdict card](docs/screenshots/09-verdict-card-contrarian.png) | ![Approved verdict card](docs/screenshots/10-verdict-card-approved.png) |
 
-> Screenshots and counts in this README were captured on **Dec 15, 2026** against the live API. Centaur data changes continuously, so the live app will show different assets and numbers over time.
+> Screenshots and counts in this README were captured on **Dec 16, 2026** against the live API. Centaur data changes continuously, so the live app will show different assets and numbers over time.
 
 ---
 
@@ -47,18 +56,18 @@ Every setup also has a **shareable Verdict Card** (1200×630 PNG rendered on dem
 
 ### Option A — on the live deployment (2 minutes)
 
-Open **https://crux-centaur.vercel.app** (clean landing — no live data shown there) and click **Open Radar & Gate** — or go straight to **https://crux-centaur.vercel.app/app**. Inside the app, desktop has a collapsible sidebar; mobile uses a bottom tab bar (Home · Radar · Watchbook · Ledger). Tapping a radar card on mobile scrolls you straight to the Gatekeeper sheet.
+Open **https://crux-centaur.vercel.app** (clean landing — no live data shown there) and click **Open Radar & Gate** to enter the app at `/radar`. Inside the app, desktop has a collapsible sidebar and mobile has a floating pill tab bar (Home · Radar · Watchbook · Ledger); the marketing landing page has neither. **Home** (`/app`) is the dashboard; **Radar** (`/radar`) is where signals and the gate live.
 
 | # | Do this | See this |
 | --- | --- | --- |
-| 1 | Look at the top of the **Gatekeeper Inspector** on the right (BTC is selected by default). | Live regime **EXIT-LIQUIDITY TRAP**, the header chip **GATE · BLOCKED**, and the real numbers behind it: *Crowd crowded long: 91 traders, net +68*. The rule detail shows 5/7 passed — blocked by **Exit-liquidity & crowd alignment** and **Lead backer 30D win rate** (34.1% across 82 scored positions vs the 45% floor). |
-| 2 | Scroll the right-hand rail to **Structured thesis**. | Live BTC thesis #1344 with `mustBeTrue`, the `wrong-if` kill-switch trigger, **The Debate · crux**, the opposing counter-thesis, and a Centaur web-context note with citations. |
-| 3 | Click the **NVDA** card on the left. | Same live machinery on NVIDIA: 38 backers, 18 actually holding; debate vs the bear thesis *"Nvidia's future earnings come in well below Street estimates"*. Blocked under Discipline by the trap rule. |
-| 4 | Click the **Contrarian** preset (or click **Neutral** in the filter row and pick **COHR** / **CRWV** / **NCLD**). | The verdict recomputes instantly and deterministically: NVDA flips to **APPROVED** under Contrarian (still requires a live thesis + wrong-if); COHR/CRWV/NCLD are **APPROVED 7/7** under the default Discipline policy. |
-| 5 | On a BLOCKED setup, click **Log refusal to Proof Ledger**; then on an APPROVED setup click **Arm Kill-Switch Ticket**, then **Open Watchbook**. | The refusal appends a `TRAP_BLOCKED` receipt; arming creates a real paper ticket in the Watchbook backed by the live snapshot. |
-| 6 | In the Watchbook, click **Sync live** on an armed ticket, then **Stress-test**. | Sync re-reads Centaur and reports `ARMED · 14/14 backers · 2/2 holding` (or whatever is current). Stress-test simulates holding-backed backers exiting and returns **KILL_SWITCH_TRIGGERED** with the exact trigger wording — clearly labelled *simulated, live data unchanged*. |
-| 7 | Open **Proof Ledger**. Expand a row; scroll to the bottom. | Evidence snapshot + per-rule breakdown + Centaur `requestId`. **Thesis Graveyard** lists real ended theses (`invalidated`, `played_out`, `expired`) with citation links. **Centaur webhook channel** shows the `ACTIVE` endpoint, the signing secret as configured, and the verified deliveries (`trade_event.created · TEST` plus a real `positioning.crowd_fade.updated`). |
-| 8 | Click **Verdict card ↗** in the inspector header. | A 1200×630 shareable PNG rendered from the same live data and the exact policy you have selected. |
+| 1 | On **Radar**, tap the **NVDA** card. | The Gatekeeper sheet slides up (bottom sheet on mobile, centered modal on desktop) with the **Overview** tab: big `NVDA`, pill **GATE · BLOCKED**, a "Blocked under discipline" card, and the live **Crowd Fade** signal — *Crowd crowded long: 58 traders, net +51. Fade leans short* — on a clean card with the real numbers. |
+| 2 | Tap the **Thesis** tab. | The live NVIDIA thesis #7237 with *Must be true*, *Thesis breaks if* (the wrong-if), **The debate** vs the bear counter-thesis, a collapsible **Web check** with citations, and **Backers** — top backers with 30D win rates, scored counts and *Holds / No position* pills. Switch theses with the horizontal chips above the card. |
+| 3 | Tap the **Gate** tab. | Big **Blocked** verdict card (e.g. *6 of 7 rules passed*), the Discipline / Explorer / Contrarian segmented preset control, **Fine-tune thresholds & toggles** (collapsed sliders + iOS switches), and **Rule checks** — failed rules show their reason and threshold inline; passed rules collapse under *Details*. |
+| 4 | Tap **Contrarian**, then **Discipline**. | The verdict recomputes instantly and deterministically: the same live data flips to **Approved** under Contrarian (still requires a live thesis + wrong-if) and back to **Blocked** under Discipline. |
+| 5 | Close the sheet (back circle), tap the **Neutral** filter pill, open **COHR** (or CRWV / NCLD), go to the **Gate** tab and tap **Arm Kill-Switch Ticket**. | COHR/CRWV/NCLD are **Approved 7/7** under the default Discipline policy. Arming creates a real paper ticket with a live snapshot and offers **Open Watchbook**. On a Blocked setup you instead see **Log refusal** (appends a `TRAP_BLOCKED` receipt) and **Contrarian override** (requires a ≥ 12-character written reason, logged as `CONTRARIAN_OVERRIDE`). |
+| 6 | In **Watchbook**, tap **Sync live** on CRWV, then **Stress-test**. | Sync re-reads Centaur and reports e.g. *Synced live: ARMED · 14/14 backers · 2/2 holding*. Stress-test simulates holding-backed backers exiting and shows a clearly labelled amber card (*live data unchanged*) where the kill-switch fires with the exact trigger wording. **More details** reveals must-be-true, crux, lead backer, price references and request IDs. |
+| 7 | Open **Proof Ledger**. Tap a receipt to expand it; scroll to the bottom. | Evidence snapshot + per-rule breakdown + Centaur `requestId`. **Thesis Graveyard** lists real ended theses (`invalidated`, `played_out`, `expired`) with citation links. **Webhook channel** shows the active endpoint, the signing secret as configured, and the verified deliveries (`trade_event.created · Test` plus a real `positioning.crowd_fade.updated`). |
+| 8 | Back in the sheet, tap the **share circle** (top right). | A 1200×630 shareable Verdict Card PNG rendered from the same live data and the exact policy you have selected. |
 
 ### Option B — from a clean clone (5 minutes)
 
@@ -70,7 +79,7 @@ cd crux-centaur
 npm ci
 cp .env.example .env.local     # then set CENTAUR_API_KEY=your-key
 npm test                       # 25 tests, no network needed
-npm run dev                    # http://localhost:3000
+npm run dev                    # http://localhost:3000 → landing; /app, /radar, /watchbook, /ledger inside
 ```
 
 Without any Vercel setup, CRUX stores tickets and ledger entries in `.data/crux-store.json` (gitignored). With a real key the app loads live Centaur data immediately; it **never** falls back to mock data — API errors are shown explicitly.
@@ -155,8 +164,6 @@ Outcomes: **APPROVED** → *Arm Kill-Switch Ticket*; **BLOCKED** → *Log refusa
 | **Webhook `thesis.ended`** | Signed Centaur delivery for the ticket's thesis | Auto-fires the ticket + ledger entry |
 
 A fired kill-switch stays fired on that ticket until you close it, so history is never silently rewritten. Closing or confirming manually is appended to the Proof Ledger.
-
-![Watchbook](docs/screenshots/03-watchbook.png)
 
 ---
 
