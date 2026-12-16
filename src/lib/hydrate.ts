@@ -89,11 +89,11 @@ export function fetchAssetTheses(assetId: number) {
   );
 }
 
-export function fetchThesisDetail(thesisId: number) {
+export function fetchThesisDetail(thesisId: number, options: { ttlMs?: number } = {}) {
   return centaurGet<ThesisDetailData>(
     `/theses/${thesisId}`,
     { backerLimit: 50, limit: 1 },
-    { noCache: true },
+    options.ttlMs ? { ttlMs: options.ttlMs } : { noCache: true },
   );
 }
 
@@ -305,6 +305,7 @@ function toLeadPerformance(row: TraderStatsRow | undefined): LeadPerformance | n
 export async function buildInspectBundle(
   assetId: number,
   thesisId?: number | null,
+  options: { detailTtlMs?: number } = {},
 ): Promise<InspectBundle> {
   if (!Number.isInteger(assetId) || assetId <= 0) {
     throw new CentaurApiError({ message: "assetId must be a positive integer.", status: 400, code: "INVALID_ASSET_ID" });
@@ -359,7 +360,7 @@ export async function buildInspectBundle(
     selected = theses.find((t) => t.id === wantedThesisId) ?? null;
     if (!selected) {
       try {
-        prefetchedDetail = await fetchThesisDetail(wantedThesisId);
+        prefetchedDetail = await fetchThesisDetail(wantedThesisId, { ttlMs: options.detailTtlMs });
         requestIds.thesisDetail = prefetchedDetail.requestId;
         if (prefetchedDetail.data.thesis) {
           selected = { ...prefetchedDetail.data.thesis, assetId: prefetchedDetail.data.thesis.assetId ?? assetId };
@@ -393,7 +394,7 @@ export async function buildInspectBundle(
       if (prefetchedDetail) {
         detailRes = prefetchedDetail;
       } else {
-        detailRes = await fetchThesisDetail(selected.id);
+        detailRes = await fetchThesisDetail(selected.id, { ttlMs: options.detailTtlMs });
         requestIds.thesisDetail = detailRes.requestId;
       }
       detail = detailRes.data;

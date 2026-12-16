@@ -143,21 +143,12 @@ export default function LandingPage() {
               CRUX
             </span>
           </Link>
-          <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0a9468] shadow-soft sm:inline-flex">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0fa875] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0fa875]" />
-              </span>
-              Live · Centaur v2
-            </span>
-            <Link
-              href="/app"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.98]"
-            >
-              Open app <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.98]"
+          >
+            Open app <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </header>
 
@@ -173,11 +164,10 @@ export default function LandingPage() {
             className="pointer-events-none absolute right-[-120px] top-[380px] -z-10 h-[420px] w-[420px] rounded-full bg-[#3b82f6]/[0.1] blur-[110px]"
           />
           <div className="mx-auto max-w-6xl px-4 pt-12 text-center sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#4f3ef0] shadow-soft">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#5b48f5]" />
-              Built live on Centaur API v2
-            </div>
-            <h1 className="mx-auto mt-5 max-w-4xl font-display text-[40px] font-bold leading-[1.04] tracking-tight text-fg sm:text-[56px] lg:text-[68px]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4f3ef0]">
+              Built on Centaur API v2
+            </p>
+            <h1 className="mx-auto mt-4 max-w-4xl font-display text-[40px] font-bold leading-[1.04] tracking-tight text-fg sm:text-[56px] lg:text-[68px]">
               Don’t just copy the call.
               <span className="block text-[#5b48f5]">Know what kills it.</span>
             </h1>
@@ -188,21 +178,21 @@ export default function LandingPage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/radar"
+                href="/app"
                 className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3.5 text-[15px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.98]"
               >
-                <Radar className="h-[18px] w-[18px]" /> Open Radar &amp; Gate
+                <Radar className="h-[18px] w-[18px]" /> Open the app
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link
-                href="/app"
+              <a
+                href="#how-it-works"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-fg shadow-soft transition hover:bg-[#faf9fd] active:scale-[0.98]"
               >
-                <BookLock className="h-[18px] w-[18px] text-[#5b48f5]" /> Explore the app
-              </Link>
+                See how it works
+              </a>
             </div>
             <p className="mt-4 text-[12.5px] text-mute">
-              Live calls, gates and kill-switches live inside the app.
+              Opens on your Home dashboard — Radar, gates and kill-switches are inside.
             </p>
 
             {/* Phone mockup + floating cards */}
@@ -268,10 +258,10 @@ export default function LandingPage() {
         {/* ---------- Inside the app ---------- */}
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#4f3ef0] shadow-soft">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4f3ef0]">
               Inside the app
-            </div>
-            <h2 className="mt-3 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
+            </p>
+            <h2 className="mt-2 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
               A trading app built for signals, not noise
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[#5e5b71]">
@@ -306,10 +296,10 @@ export default function LandingPage() {
         {/* ---------- How it works ---------- */}
         <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-14 sm:px-6 lg:px-8">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#4f3ef0] shadow-soft">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4f3ef0]">
               How it works
-            </div>
-            <h2 className="mt-3 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
+            </p>
+            <h2 className="mt-2 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
               Scan. Gate. Arm.
             </h2>
           </div>
@@ -347,10 +337,10 @@ export default function LandingPage() {
         {/* ---------- Features ---------- */}
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#4f3ef0] shadow-soft">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4f3ef0]">
               Driven by Centaur data
-            </div>
-            <h2 className="mt-3 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
+            </p>
+            <h2 className="mt-2 font-display text-[30px] font-bold tracking-tight text-fg sm:text-[38px]">
               Signals propose. Permissions govern.
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[#5e5b71]">
@@ -399,10 +389,10 @@ export default function LandingPage() {
             />
             <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[11.5px] font-semibold">
+                <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/80">
                   <Target className="h-3.5 w-3.5" /> Thesis Graveyard
                 </div>
-                <h2 className="mt-3 max-w-2xl font-display text-[27px] font-bold leading-tight tracking-tight sm:text-[34px]">
+                <h2 className="mt-2 max-w-2xl font-display text-[27px] font-bold leading-tight tracking-tight sm:text-[34px]">
                   Real theses die every day. CRUX exists to catch the moment.
                 </h2>
                 <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-white/85">

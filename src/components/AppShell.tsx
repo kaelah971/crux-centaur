@@ -201,14 +201,10 @@ export function AppShell({
           <>
             <div className="mx-5 mt-6 border-t border-line" />
             <div className="px-5 py-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#0fa875]/[0.1] px-2.5 py-1 text-[11px] font-semibold text-[#0a9468]">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0fa875] opacity-60" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0fa875]" />
-                </span>
-                Live · Centaur v2
+              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mute">
+                Activity
               </div>
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-3 space-y-2.5">
                 <StatRow label="Traps blocked" value={stats.trapsBlocked} tone="text-[#dc2f55]" />
                 <StatRow label="Kill-switches fired" value={stats.killSwitchesFired} tone="text-[#dc2f55]" />
                 <StatRow label="Tickets armed" value={stats.activeTickets} tone="text-[#0a9468]" />
@@ -266,7 +262,7 @@ export function AppShell({
       <div className="min-w-0 flex-1">
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 bg-[#f2f1f7]/85 backdrop-blur-xl lg:hidden">
-          <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
+          <div className="flex items-center px-4 pb-2 pt-4">
             <Link href="/app" className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-[13px] bg-[#5b48f5] text-white shadow-hero">
                 <LogoMark className="h-[17px] w-[17px]" />
@@ -275,13 +271,6 @@ export function AppShell({
                 CRUX
               </span>
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0a9468] shadow-soft">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0fa875] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#0fa875]" />
-              </span>
-              Live
-            </span>
           </div>
         </header>
 

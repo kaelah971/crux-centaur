@@ -620,6 +620,59 @@ export function applyKillSwitchEvaluation(
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Rule-aware suggestion candidates                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Cheap, deterministic pre-filter for "Matched to your rules": picks the top live
+ * theses worth fully evaluating against the trader's saved guardrail policy.
+ * It applies the rule parts that are visible at radar level (directional + live
+ * thesis, written wrong-if, not on the crowded side of a trap when the trap filter
+ * is on) so the full gate only has to hydrate a small candidate set.
+ */
+export function pickSuggestionCandidates(params: {
+  theses: ThesisSummary[];
+  items: { assetId: number; regime: RegimeClassification }[];
+  policy: GuardrailPolicy;
+  maxCandidates?: number;
+}): { assetId: number; thesisId: number }[] {
+  const { theses, items, policy } = params;
+  const limit = params.maxCandidates ?? 16;
+  const regimeByAsset = new Map<number, RegimeClassification>();
+  for (const item of items) regimeByAsset.set(item.assetId, item.regime);
+
+  const seenAssets = new Set<number>();
+  const out: { assetId: number; thesisId: number }[] = [];
+
+  for (const thesis of theses) {
+    if (out.length >= limit) break;
+    if (typeof thesis.assetId !== "number") continue;
+    if (thesis.kind !== "standard" || (thesis.side !== "long" && thesis.side !== "short")) continue;
+    if (seenAssets.has(thesis.assetId)) continue;
+    if (
+      policy.requireLiveThesis &&
+      (thesis.end != null || (thesis.status !== "active" && thesis.status !== "emerging"))
+    ) {
+      continue;
+    }
+    if (policy.requireWrongIfTrigger && !(thesis.wrongIf ?? "").trim()) continue;
+
+    const regime = regimeByAsset.get(thesis.assetId);
+    if (
+      policy.blockExitLiquidityTraps &&
+      regime?.regime === "EXIT_LIQUIDITY_TRAP" &&
+      regime.trapSide === thesis.side
+    ) {
+      continue;
+    }
+
+    seenAssets.add(thesis.assetId);
+    out.push({ assetId: thesis.assetId, thesisId: thesis.id });
+  }
+  return out;
+}
+
 export function emptyEvidenceSnapshot(): GateEvidenceSnapshot {
   return {
     winRatePct: null,

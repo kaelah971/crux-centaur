@@ -640,6 +640,30 @@ export interface GraveyardItem {
   asset: AssetInfo;
 }
 
+export interface SuggestionCandidate {
+  assetId: number;
+  thesisId: number;
+}
+
+export interface RuleSuggestion {
+  assetId: number;
+  symbol: string;
+  name: string;
+  thesisId: number;
+  side: string;
+  title: string;
+  regime: MarketRegime;
+  leadBackerName: string | null;
+  leadWinRatePct: number | null;
+  leadSampleSize: number | null;
+}
+
+export interface SuggestResponse {
+  suggestions: RuleSuggestion[];
+  evaluated: number;
+  generatedAt: string;
+}
+
 export interface LedgerPageData {
   entries: ProofLedgerEntry[];
   tickets: WatchbookTicket[];

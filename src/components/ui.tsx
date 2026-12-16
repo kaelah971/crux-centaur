@@ -121,7 +121,6 @@ export function RegimePill({
         className,
       )}
     >
-      <span className={cx("h-1.5 w-1.5 rounded-full", r.dot)} />
       {short ? r.short : r.label}
     </span>
   );
@@ -171,15 +170,14 @@ export function SideBadge({
   );
 }
 
-const STATUS_STYLE: Record<KillSwitchStatus, { label: string; pill: string; dot: string }> = {
-  ARMED: { label: "Armed", pill: "bg-[#0fa875]/[0.11] text-[#0a9468]", dot: "bg-[#0fa875]" },
-  WARNING: { label: "Warning", pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]", dot: "bg-[#dd8b05]" },
+const STATUS_STYLE: Record<KillSwitchStatus, { label: string; pill: string }> = {
+  ARMED: { label: "Armed", pill: "bg-[#0fa875]/[0.11] text-[#0a9468]" },
+  WARNING: { label: "Warning", pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]" },
   KILL_SWITCH_TRIGGERED: {
     label: "Kill-switch fired",
     pill: "bg-[#ef4468]/[0.11] text-[#dc2f55]",
-    dot: "bg-[#ef4468]",
   },
-  CLOSED: { label: "Closed", pill: "bg-[#17151f]/[0.06] text-[#5e5b71]", dot: "bg-[#918ea4]" },
+  CLOSED: { label: "Closed", pill: "bg-[#17151f]/[0.06] text-[#5e5b71]" },
 };
 
 export function StatusPill({ status }: { status: KillSwitchStatus }) {
@@ -187,18 +185,10 @@ export function StatusPill({ status }: { status: KillSwitchStatus }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
+        "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none",
         s.pill,
       )}
     >
-      {status === "KILL_SWITCH_TRIGGERED" ? (
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef4468] opacity-70" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#ef4468]" />
-        </span>
-      ) : (
-        <span className={cx("h-1.5 w-1.5 rounded-full", s.dot)} />
-      )}
       {s.label}
     </span>
   );

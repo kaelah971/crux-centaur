@@ -138,7 +138,7 @@ export function GuardrailControls({
       <p className="mt-2.5 px-1 text-[12px] leading-relaxed text-mute">
         {activePreset
           ? activePreset.tagline
-          : "Custom thresholds — edits apply instantly. The server re-evaluates before any ticket is armed."}
+          : "Custom thresholds — saved automatically on this device and applied instantly. The server re-evaluates before any ticket is armed."}
       </p>
 
       <details className="group mt-4 rounded-[18px] bg-[#f7f6fb] px-3.5">

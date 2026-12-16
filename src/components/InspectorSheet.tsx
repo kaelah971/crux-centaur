@@ -28,18 +28,9 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import type {
-  GuardrailPolicy,
-  InspectBundle,
-  RuleEvaluation,
-  SmartMoneyCohort,
-} from "@/lib/types";
-import {
-  evaluatePolicyGate,
-  GUARDRAIL_PRESETS,
-  policyForPreset,
-  type PolicyPresetId,
-} from "@/lib/policy-engine";
+import type { InspectBundle, RuleEvaluation, SmartMoneyCohort } from "@/lib/types";
+import { evaluatePolicyGate } from "@/lib/policy-engine";
+import { rulesLabel, saveRules, useRules } from "@/lib/rules-store";
 import { fmtMoney, fmtPct, fmtUtcDate, fmtUtcDateTime, safeUrl, signed } from "@/lib/format";
 import { GuardrailControls } from "./GuardrailControls";
 import {
@@ -267,8 +258,8 @@ export function InspectorSheet({
   onActionComplete,
 }: InspectorSheetProps) {
   const [tab, setTab] = useState<SheetTab>("overview");
-  const [presetId, setPresetId] = useState<PolicyPresetId | "custom">("discipline");
-  const [policy, setPolicy] = useState<GuardrailPolicy>(() => policyForPreset("discipline"));
+  // The trader's saved rules (persisted in memory on this device) drive every verdict.
+  const { policy, presetId } = useRules();
   const [busy, setBusy] = useState<"refuse" | "arm" | "override" | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [overrideOpen, setOverrideOpen] = useState(false);
@@ -305,10 +296,7 @@ export function InspectorSheet({
   const contextNote = detail?.contextNote ?? null;
   const requestIds = bundle?.requestIds ?? {};
 
-  const presetLabel =
-    presetId === "custom"
-      ? "custom policy"
-      : (GUARDRAIL_PRESETS.find((p) => p.id === presetId)?.label.toLowerCase() ?? "discipline");
+  const presetLabel = presetId === "custom" ? "custom policy" : rulesLabel(presetId).toLowerCase();
 
   const cardQuery =
     asset && thesis
@@ -386,14 +374,10 @@ export function InspectorSheet({
   }
 
   const approved = gate?.verdict === "APPROVED";
-  const tabItems: { key: SheetTab; label: string; dot?: string }[] = [
+  const tabItems: { key: SheetTab; label: string }[] = [
     { key: "overview", label: "Overview" },
     { key: "thesis", label: "Thesis" },
-    {
-      key: "gate",
-      label: "Gate",
-      dot: gate ? (approved ? "bg-[#0fa875]" : "bg-[#ef4468]") : undefined,
-    },
+    { key: "gate", label: "Gate" },
   ];
 
   return (
@@ -427,7 +411,7 @@ export function InspectorSheet({
               {asset ? `${asset.symbol} · ${asset.name}` : "Gatekeeper"}
             </div>
             <div className="mt-0.5 text-[11.5px] text-mute">
-              {asset ? "Live Centaur data" : "Loading live data…"}
+              {asset ? "Gatekeeper · Centaur API v2" : "Loading…"}
             </div>
           </div>
           {asset && thesis && cardQuery ? (
@@ -544,7 +528,6 @@ export function InspectorSheet({
                       aria-pressed={tab === item.key}
                       className={cx("flex-1", segButton(tab === item.key))}
                     >
-                      {item.dot && <span className={cx("h-1.5 w-1.5 rounded-full", item.dot)} />}
                       {item.label}
                     </button>
                   ))}
@@ -1058,19 +1041,22 @@ export function InspectorSheet({
                       {/* Guardrails */}
                       <Card>
                         <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="text-[15px] font-semibold text-fg">Guardrails</h3>
-                          <span className="text-[11.5px] text-mute">
-                            deterministic · server re-checked
+                          <h3 className="text-[15px] font-semibold text-fg">Your rules</h3>
+                          <span className="text-[11.5px] font-medium text-[#0a9468]">
+                            Saved on this device
                           </span>
                         </div>
+                        <p className="mt-1 text-[12px] leading-snug text-mute">
+                          Changes save automatically and apply to every verdict and suggestion in
+                          the app.
+                        </p>
                         <div className="mt-3">
                           <GuardrailControls
                             policy={policy}
                             presetId={presetId}
                             disabled={armedTicketId !== null || busy !== null}
                             onChange={(next, preset) => {
-                              setPolicy(next);
-                              setPresetId(preset);
+                              saveRules(next, preset);
                               setFeedback(null);
                             }}
                           />

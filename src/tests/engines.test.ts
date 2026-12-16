@@ -6,6 +6,7 @@ import {
   classifyMarketRegime,
   evaluateKillSwitch,
   pickEntryReference,
+  pickSuggestionCandidates,
   REGIME_META,
   simulateExodus,
 } from "@/lib/crux-engine";
@@ -522,6 +523,64 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
       activeTickets: 1,
       triggeredTickets: 0,
     });
+  });
+});
+
+/* ------------------------- rule-aware suggestions ------------------------ */
+
+describe("pickSuggestionCandidates (Matched to your rules pre-filter)", () => {
+  const trapSignals: AssetSignals = { crowdFade: signalsWithFixture("trap").crowdFade };
+  const trapRegime = classifyMarketRegime({ assetId: 319, symbol: "HYPE", signals: trapSignals });
+  const neutralRegime = classifyMarketRegime({ assetId: 921, symbol: "COHR", signals: {} });
+  const items = [
+    { assetId: 319, regime: trapRegime }, // crowd crowded long -> trap side long
+    { assetId: 921, regime: neutralRegime },
+    { assetId: 930, regime: neutralRegime },
+    { assetId: 931, regime: neutralRegime },
+    { assetId: 932, regime: neutralRegime },
+  ];
+  const mk = (id: number, assetId: number, overrides: Partial<ThesisSummary> = {}): ThesisSummary => ({
+    ...THESIS,
+    id,
+    assetId,
+    ...overrides,
+  });
+  const theses: ThesisSummary[] = [
+    mk(1, 319, { side: "long", title: "Crowded long on the trap side" }),
+    mk(2, 319, { side: "short", title: "Fade thesis on the same asset" }),
+    mk(3, 921, { side: "long", title: "Neutral asset live thesis" }),
+    mk(4, 930, { side: "long", wrongIf: "  " }), // missing wrong-if
+    mk(5, 931, { side: "long", status: "invalidated", end: { reason: "invalidated" } }), // ended
+    mk(6, 932, { kind: "technical", side: "both" }), // not a directional standard thesis
+    mk(7, 932, { side: "stale" as never }), // unknown side
+  ];
+
+  it("skips the crowded side of a trap and invalid theses under Discipline", () => {
+    const out = pickSuggestionCandidates({ theses, items, policy: policyForPreset("discipline") });
+    expect(out.map((c) => c.thesisId)).toEqual([2, 3]);
+    expect(out[0].assetId).toBe(319); // fade side is allowed
+  });
+
+  it("includes trap-side theses under Contrarian (trap filter off) and keeps one per asset", () => {
+    const out = pickSuggestionCandidates({ theses, items, policy: policyForPreset("contrarian") });
+    expect(out.map((c) => c.thesisId)).toEqual([1, 3]);
+  });
+
+  it("honours the candidate cap and skips ended theses only when the live rule is on", () => {
+    const capped = pickSuggestionCandidates({
+      theses: [mk(10, 921), mk(11, 930), mk(12, 931), mk(13, 932)],
+      items,
+      policy: policyForPreset("discipline"),
+      maxCandidates: 2,
+    });
+    expect(capped.map((c) => c.thesisId)).toEqual([10, 11]);
+
+    const ended = pickSuggestionCandidates({
+      theses: [mk(20, 931, { status: "invalidated", end: { reason: "invalidated" } })],
+      items,
+      policy: { ...policyForPreset("discipline"), requireLiveThesis: false },
+    });
+    expect(ended.map((c) => c.thesisId)).toEqual([20]);
   });
 });
 

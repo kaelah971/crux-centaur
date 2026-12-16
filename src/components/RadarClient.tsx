@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronRight,
   RefreshCw,
   Search,
   SearchX,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import type {
@@ -16,14 +18,18 @@ import type {
   MarketRegime,
   RadarData,
   RadarItem,
+  RuleSuggestion,
+  SuggestResponse,
   ThesisSummary,
 } from "@/lib/types";
 import { fmtPct, fmtUtcTime, signed } from "@/lib/format";
+import { rulesLabel, rulesSummary, useRules } from "@/lib/rules-store";
 import { InspectorSheet } from "./InspectorSheet";
 import {
   REGIMES,
   RegimePill,
   SideBadge,
+  TickerTile,
   cx,
   filterPill,
   segButton,
@@ -95,6 +101,15 @@ export function RadarClient({
   );
   const [query, setQuery] = useState("");
 
+  // The trader's saved rules (localStorage memory) drive verdicts + "Matched to your rules".
+  const { policy, presetId } = useRules();
+  const rulesKey = JSON.stringify(policy);
+  const [suggestState, setSuggestState] = useState<{
+    key: string;
+    data?: SuggestResponse;
+    error?: boolean;
+  } | null>(null);
+
   const [selected, setSelected] = useState<Selection | null>(() =>
     initialAssetId ? { assetId: initialAssetId, thesisId: initialThesisId ?? null } : null,
   );
@@ -145,6 +160,41 @@ export function RadarClient({
       });
     return () => controller.abort();
   }, [selected, requestKey]);
+
+  /* -------- suggestions matched to the trader's saved rules -------- */
+  const suggestKey = `${rulesKey}|${data.generatedAt}`;
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    fetch("/api/suggest", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ policy: JSON.parse(rulesKey) }),
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(json?.error?.message ?? `Suggest failed (HTTP ${res.status})`);
+        return json as SuggestResponse;
+      })
+      .then((result) => {
+        if (!cancelled) setSuggestState({ key: suggestKey, data: result });
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (!cancelled) setSuggestState({ key: suggestKey, error: true });
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [suggestKey, rulesKey]);
+
+  const suggestRes = suggestState !== null && suggestState.key === suggestKey ? suggestState : null;
+  const suggestions = suggestRes?.data ?? null;
+  const suggestLoading = suggestRes === null;
+  const suggestError = suggestRes?.error === true;
 
   /* -------- keep the URL shareable while the sheet is open -------- */
   useEffect(() => {
@@ -205,6 +255,11 @@ export function RadarClient({
     setSelected({ assetId: thesis.assetId, thesisId: thesis.id });
   }, []);
 
+  const openSuggestion = useCallback((suggestion: RuleSuggestion) => {
+    setSession((s) => s + 1);
+    setSelected({ assetId: suggestion.assetId, thesisId: suggestion.thesisId });
+  }, []);
+
   const closeSheet = useCallback(() => {
     setSelected(null);
     const url = new URL(window.location.href);
@@ -250,6 +305,14 @@ export function RadarClient({
         >
           <RefreshCw className={cx("h-[18px] w-[18px]", refreshing && "animate-spin")} />
         </button>
+      </div>
+
+      {/* Saved rules */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#4f3ef0] shadow-soft">
+          <SlidersHorizontal className="h-3.5 w-3.5" /> Your rules: {rulesLabel(presetId)}
+        </span>
+        <span className="hidden text-[11.5px] text-mute sm:inline">{rulesSummary(policy)}</span>
       </div>
 
       {/* Search pill */}
@@ -319,7 +382,6 @@ export function RadarClient({
               aria-pressed={filter === r}
               className={filterPill(filter === r)}
             >
-              <span className={cx("h-1.5 w-1.5 rounded-full", REGIMES[r].dot)} />
               {FILTER_LABEL[r]}
               <span className="font-mono text-[10.5px] opacity-60">{counts[r]}</span>
             </button>
@@ -344,6 +406,84 @@ export function RadarClient({
             Retry
           </button>
         </div>
+      )}
+
+      {/* Matched to your saved rules */}
+      {tab === "signals" && filter === "ALL" && !query.trim() && (
+        <section className="mt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
+            <h2 className="font-display text-[21px] font-semibold tracking-tight text-fg">
+              Matched to your rules
+            </h2>
+            <span className="text-[12px] text-mute">
+              {rulesLabel(presetId)} ·{" "}
+              {suggestLoading
+                ? "checking live theses…"
+                : `${suggestions?.suggestions.length ?? 0} passing now`}
+            </span>
+          </div>
+
+          {suggestLoading ? (
+            <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-[148px] w-[264px] shrink-0 animate-pulse rounded-[24px] bg-white shadow-soft lg:w-auto"
+                />
+              ))}
+            </div>
+          ) : suggestions && suggestions.suggestions.length > 0 ? (
+            <div className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
+              {suggestions.suggestions.map((s) => (
+                <button
+                  key={`${s.assetId}:${s.thesisId}`}
+                  type="button"
+                  onClick={() => openSuggestion(s)}
+                  className="flex w-[264px] shrink-0 snap-start flex-col rounded-[24px] bg-white p-4 text-left shadow-soft transition hover:bg-[#fdfdff] active:scale-[0.98] lg:w-auto"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <TickerTile symbol={s.symbol} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-[14.5px] font-bold tracking-tight text-fg">
+                        {s.symbol}
+                      </span>
+                      <span className="block truncate text-[11.5px] text-mute">{s.name}</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0fa875]/[0.11] px-2.5 py-1 text-[11px] font-semibold leading-none text-[#0a9468]">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Passes
+                    </span>
+                  </span>
+                  <span className="mt-2.5 line-clamp-2 min-h-[36px] text-[13px] font-medium leading-snug text-fg">
+                    {s.title}
+                  </span>
+                  <span className="mt-3 flex items-center justify-between gap-2">
+                    <span className="truncate text-[11.5px] text-mute">
+                      {s.leadBackerName ? `Lead ${s.leadBackerName}` : "Live thesis"}
+                      {s.leadWinRatePct != null && s.leadSampleSize != null
+                        ? ` · ${s.leadWinRatePct.toFixed(1)}% / ${s.leadSampleSize}`
+                        : ""}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[12.5px] font-semibold text-[#4f3ef0]">
+                      Inspect <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-3 rounded-[22px] bg-white p-4 text-[13px] leading-relaxed text-[#5e5b71] shadow-soft">
+              {suggestError ? (
+                "Could not check your rules right now — the full radar below still works."
+              ) : (
+                <>
+                  No live thesis passes your saved rules right now. Open any{" "}
+                  <span className="font-semibold text-fg">Gate</span> tab to loosen a threshold, or
+                  try the Explorer preset.
+                </>
+              )}
+            </div>
+          )}
+        </section>
       )}
 
       {/* Signals list */}
