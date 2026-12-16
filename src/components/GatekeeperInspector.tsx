@@ -844,7 +844,7 @@ export function GatekeeperInspector({
                       type="button"
                       onClick={() => submit("arm", "arm")}
                       disabled={busy !== null}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-3.5 py-2.5 text-[13px] font-semibold text-[#0a0d12] transition hover:bg-[#e2ff90] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-[13.5px] font-semibold text-[#0a0d12] shadow-[0_8px_24px_-8px_rgba(212,255,95,0.5)] transition hover:bg-[#e2ff90] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {busy === "arm" ? (
                         <Loader2 className="h-4 w-4 animate-spin" />

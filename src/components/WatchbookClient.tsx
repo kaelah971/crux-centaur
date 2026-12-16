@@ -167,7 +167,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
           </p>
         </div>
         <Link
-          href="/"
+          href="/app"
           className="inline-flex items-center gap-1.5 rounded-lg border border-line2 bg-white/[0.04] px-3 py-2 text-[12.5px] font-medium text-fg transition hover:bg-white/[0.08]"
         >
           <Radar className="h-3.5 w-3.5 text-brand" /> Scan the Radar
@@ -213,7 +213,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
             log a documented override), arm it here and CRUX will watch its invalidation conditions.
           </p>
           <Link
-            href="/"
+            href="/app"
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2.5 text-[13px] font-semibold text-[#0a0d12] transition hover:bg-[#e2ff90]"
           >
             <Radar className="h-4 w-4" /> Open Radar &amp; Gate
@@ -234,7 +234,7 @@ export function WatchbookClient({ initialTickets }: { initialTickets: WatchbookT
               <article
                 key={ticket.id}
                 className={cx(
-                  "flex flex-col rounded-2xl border bg-panel/80 p-4 sm:p-5",
+                  "flex flex-col rounded-[28px] border bg-panel/80 p-4 shadow-[0_16px_50px_-28px_rgba(0,0,0,0.8)] sm:p-5",
                   ticket.status === "KILL_SWITCH_TRIGGERED"
                     ? "border-trap/45 shadow-[0_0_0_1px_rgba(255,93,115,0.08)]"
                     : ticket.status === "WARNING"

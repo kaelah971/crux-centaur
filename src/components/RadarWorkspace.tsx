@@ -211,7 +211,7 @@ export function RadarWorkspace({
         <section
           ref={radarRef}
           id="radar"
-          className="min-w-0 scroll-mt-[84px] rounded-2xl border border-line bg-panel/75 backdrop-blur-sm"
+          className="min-w-0 scroll-mt-[84px] rounded-[28px] border border-line bg-panel/75 shadow-[0_16px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm"
         >
           <div className="flex flex-wrap items-center gap-3 border-b border-line/80 px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
@@ -231,7 +231,7 @@ export function RadarWorkspace({
                 type="button"
                 onClick={refreshRadar}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-dim transition hover:border-line2 hover:text-fg disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-dim transition hover:border-line2 hover:text-fg active:scale-[0.97] disabled:opacity-60"
               >
                 <RefreshCw className={cx("h-3 w-3", refreshing && "animate-spin")} />
                 Refresh
@@ -255,13 +255,15 @@ export function RadarWorkspace({
           )}
 
           <div className="flex flex-wrap items-center gap-2 px-3 pt-3 sm:px-4">
-            <div className="inline-flex rounded-lg border border-line bg-ink/60 p-0.5">
+            <div className="inline-flex rounded-full border border-line bg-ink/60 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <button
                 type="button"
                 onClick={() => setTab("signals")}
                 className={cx(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition",
-                  tab === "signals" ? "bg-fg text-[#090c11]" : "text-dim hover:text-fg",
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition active:scale-[0.97]",
+                  tab === "signals"
+                    ? "bg-fg text-[#090c11] shadow-sm"
+                    : "text-dim hover:text-fg",
                 )}
               >
                 Signals
@@ -271,8 +273,10 @@ export function RadarWorkspace({
                 type="button"
                 onClick={() => setTab("theses")}
                 className={cx(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition",
-                  tab === "theses" ? "bg-fg text-[#090c11]" : "text-dim hover:text-fg",
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition active:scale-[0.97]",
+                  tab === "theses"
+                    ? "bg-fg text-[#090c11] shadow-sm"
+                    : "text-dim hover:text-fg",
                 )}
               >
                 Live theses
@@ -335,7 +339,7 @@ export function RadarWorkspace({
                     onClick={() => selectAsset(item)}
                     aria-pressed={active}
                     className={cx(
-                      "group relative flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                      "group relative flex w-full items-start gap-3 rounded-[22px] border p-3.5 text-left transition active:scale-[0.99]",
                       active
                         ? "border-brand/45 bg-brand/[0.055] shadow-[0_0_0_1px_rgba(212,255,95,0.08)]"
                         : "border-line bg-panel2/40 hover:border-line2 hover:bg-panel2/75",
@@ -406,7 +410,7 @@ export function RadarWorkspace({
                     onClick={() => selectThesisRow(t)}
                     aria-pressed={isSel}
                     className={cx(
-                      "block w-full rounded-xl border p-3 text-left transition",
+                      "block w-full rounded-[22px] border p-3.5 text-left transition active:scale-[0.99]",
                       isSel
                         ? "border-brand/45 bg-brand/[0.055]"
                         : "border-line bg-panel2/40 hover:border-line2 hover:bg-panel2/75",
@@ -472,8 +476,9 @@ export function RadarWorkspace({
         <aside
           ref={inspectorRef}
           id="gatekeeper"
-          className="scroll-thin min-w-0 scroll-mt-[84px] rounded-2xl border border-line bg-panel/80 backdrop-blur-sm xl:sticky xl:top-[82px] xl:max-h-[calc(100vh-98px)] xl:overflow-y-auto"
+          className="scroll-thin min-w-0 scroll-mt-[84px] rounded-[28px] border border-line bg-panel/80 shadow-[0_16px_50px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm xl:sticky xl:top-[16px] xl:max-h-[calc(100vh-32px)] xl:overflow-y-auto"
         >
+          <div aria-hidden className="mx-auto mt-2.5 h-[5px] w-12 rounded-full bg-white/20 xl:hidden" />
           <div className="flex items-center justify-between gap-2 border-b border-line/70 px-4 py-2.5 xl:hidden">
             <button
               type="button"

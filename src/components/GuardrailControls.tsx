@@ -133,7 +133,7 @@ export function GuardrailControls({
               disabled={disabled}
               onClick={() => onChange({ ...preset.policy }, preset.id)}
               className={cx(
-                "rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition",
+                "rounded-full border px-3 py-2 text-[12.5px] font-medium transition active:scale-[0.97]",
                 active
                   ? "border-brand/50 bg-brand/[0.09] text-brand"
                   : "border-line bg-transparent text-dim hover:border-line2 hover:text-fg",

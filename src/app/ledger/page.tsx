@@ -1,4 +1,4 @@
-import { CommandBar } from "@/components/CommandBar";
+import { AppShell } from "@/components/AppShell";
 import { LedgerClient } from "@/components/LedgerClient";
 import { buildGraveyard } from "@/lib/hydrate";
 import { computeLedgerStats, sortLedgerNewestFirst } from "@/lib/ledger";
@@ -46,9 +46,8 @@ export default async function LedgerPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <CommandBar active="ledger" stats={stats} />
+    <AppShell active="ledger" stats={stats}>
       <LedgerClient data={data} />
-    </div>
+    </AppShell>
   );
 }

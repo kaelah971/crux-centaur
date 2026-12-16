@@ -1,4 +1,4 @@
-import { CommandBar } from "@/components/CommandBar";
+import { AppShell } from "@/components/AppShell";
 import { WatchbookClient } from "@/components/WatchbookClient";
 import { computeLedgerStats, sortTicketsNewestFirst } from "@/lib/ledger";
 import { readState } from "@/lib/store";
@@ -18,11 +18,10 @@ export default async function WatchbookPage() {
   const tickets = sortTicketsNewestFirst(state.tickets);
 
   return (
-    <div className="min-h-screen">
-      <CommandBar active="watchbook" stats={stats} />
+    <AppShell active="watchbook" stats={stats}>
       {storeError ? (
         <main className="mx-auto max-w-2xl px-4 py-16">
-          <div className="rounded-2xl border border-trap/35 bg-trap/[0.06] p-6">
+          <div className="rounded-[24px] border border-trap/35 bg-trap/[0.06] p-6">
             <h1 className="font-display text-lg font-semibold text-[#ff93a2]">
               The ticket store could not be read
             </h1>
@@ -32,6 +31,6 @@ export default async function WatchbookPage() {
       ) : (
         <WatchbookClient initialTickets={tickets} />
       )}
-    </div>
+    </AppShell>
   );
 }
