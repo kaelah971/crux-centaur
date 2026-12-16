@@ -101,6 +101,18 @@ Importing adds the tracked account to your on-device profile and follows its liv
 
 ---
 
+## Demo video — full app walkthrough (2:18)
+
+[![Watch the CRUX walkthrough](docs/crux-walkthrough-poster.jpg)](docs/crux-walkthrough.mp4)
+
+- **File:** [`docs/crux-walkthrough.mp4`](docs/crux-walkthrough.mp4) — 1920×1080, 30 fps, H.264 / AAC, **2 min 18 sec**, 19.1 MB (under X's 140-second standard-account upload limit)
+- **Preview strip:** [`docs/crux-walkthrough-sheet.jpg`](docs/crux-walkthrough-sheet.jpg)
+- **What it is:** one continuous screen recording of the live production app, voiced end to end in a calm, teachable narration. Real Centaur data and live Yahoo Finance / Hyperliquid charts (recorded Dec 16, 2026). The cursor and violet click rings are real — driven in Chromium during the live take. Twelve silent loading pauses were jump-cut and the finished cut was sped up 4.5% in post so the voiceover stays unhurried while the total lands near two minutes (X-safe). Uncut raw takes are kept locally (not committed).
+- **Order:** Landing → Home live tape (S&P 500 chart, top movers, 24h themes, Centaur trap count) → Theses (type a belief → live thesis matches with wrong-if) → Terminal (BTC 1W candles, Centaur read, thesis card) → Gatekeeper (Discipline **Blocked** → Contrarian **Approved** → Discipline **Blocked**) → Portfolio Paper book (two armed tickets + Stress-test simulation) → Watchlist → Proof Ledger (receipt expanded with rule breakdown and Centaur request IDs) → Thesis Graveyard + Webhook channel (**Active**) → closing card.
+- **Voiceover beats:** 19 sentences generated with MiniMax Speech 2.8 HD (`Calm_Woman`, 1.04×, calm/neutral) and timed to the live recording timeline.
+
+---
+
 ## 3-minute judge walkthrough (live deployment)
 
 Open **https://crux-centaur.vercel.app**. The landing page is static marketing only (no sidebar, no tab bar, no live API calls); **Open app** leads to `/app`.
@@ -286,6 +298,7 @@ Profile/onboarding memory lives in `localStorage` under `crux.app.v1`; rules liv
 
 ## Demo & submission
 
+- **Demo video (2:18 screen walkthrough):** [`docs/crux-walkthrough.mp4`](docs/crux-walkthrough.mp4) · poster `docs/crux-walkthrough-poster.jpg` · preview strip `docs/crux-walkthrough-sheet.jpg`
 - **Demo script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
 - **X post copy:** [`docs/X_POST.md`](docs/X_POST.md)
 - **Live app:** https://crux-centaur.vercel.app

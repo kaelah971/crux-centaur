@@ -1,6 +1,6 @@
 # X Post, Reply, DM Copy & Checklist
 
-## Main post (attach the 2-minute video)
+## Main post (attach the 2:18 video)
 
 ```text
 Built CRUX for the @centaur_io Builder Challenge:
