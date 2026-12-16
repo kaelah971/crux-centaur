@@ -19,7 +19,7 @@
 **Do:** Type/show `https://crux-centaur.vercel.app` in the address bar and load it (the landing page with the headline *"Don't just copy the call. Know what kills it."* and the live counts). Click **Open Radar & Gate**. Let the Radar and the BTC Inspector appear.
 
 **Say:**
-> "This is CRUX — a permission layer for social trades, built on Centaur API v2. This landing page is already live data: 69 flagged assets, 46 traps, 50 live theses. Centaur gives you crowd and leader positioning, structured theses and verified track records. CRUX asks two questions before you copy a call: are you about to be exit liquidity, and what would kill this thesis after you enter?"
+> "This is CRUX — a permission layer for social trades, built on Centaur API v2. The landing page stays clean — all the live calls live inside the app. Centaur gives you crowd and leader positioning, structured theses and verified track records. CRUX asks two questions before you copy a call: are you about to be exit liquidity, and what would kill this thesis after you enter?"
 
 ### 0:15 – 0:38 · The trap: BTC is BLOCKED
 

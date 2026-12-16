@@ -10,14 +10,9 @@ import {
   Target,
   Webhook,
 } from "lucide-react";
-import { AppShell } from "@/components/AppShell";
-import { RegimeBadge, SidePill, MonoLabel, cx } from "@/components/ui";
-import { buildRadarData } from "@/lib/hydrate";
-import { computeLedgerStats } from "@/lib/ledger";
-import { readState } from "@/lib/store";
-import type { RadarData } from "@/lib/types";
+import { LogoMark, MonoLabel, cx } from "@/components/ui";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const FEATURES = [
   {
@@ -76,34 +71,39 @@ const STEPS = [
   },
 ];
 
-export default async function LandingPage() {
-  const [radarResult, stateResult] = await Promise.allSettled([buildRadarData(), readState()]);
-  const stats = computeLedgerStats(
-    stateResult.status === "fulfilled" ? stateResult.value : { tickets: [], ledger: [] },
-  );
-  const radar: RadarData | null = radarResult.status === "fulfilled" ? radarResult.value : null;
-
-  const counts = { trap: 0, stealth: 0, momentum: 0, neutral: 0 };
-  if (radar) {
-    for (const item of radar.items) {
-      if (item.regime.regime === "EXIT_LIQUIDITY_TRAP") counts.trap += 1;
-      else if (item.regime.regime === "STEALTH_ALPHA") counts.stealth += 1;
-      else if (item.regime.regime === "CROWDED_MOMENTUM") counts.momentum += 1;
-      else counts.neutral += 1;
-    }
-  }
-
-  const previewTraps = radar?.items.filter((i) => i.regime.regime === "EXIT_LIQUIDITY_TRAP").slice(0, 3) ?? [];
-  const previewStealth = radar?.items.filter((i) => i.regime.regime === "STEALTH_ALPHA").slice(0, 2) ?? [];
-  const previewApproved = radar?.items.find(
-    (i) => i.regime.regime === "NEUTRAL_DISCOVERY" && i.topThesis,
-  );
-
+export default function LandingPage() {
   return (
-    <AppShell active="home" stats={stats}>
+    <div className="min-h-screen">
+      {/* Minimal landing header — no sidebar, no tab bar on the marketing page */}
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3.5 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl border border-brand/30 bg-brand/[0.08] text-brand">
+              <LogoMark className="h-[19px] w-[19px]" />
+            </span>
+            <span className="font-display text-[17px] font-bold tracking-[0.09em] text-fg">
+              CRUX
+            </span>
+          </Link>
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-alpha/25 bg-alpha/[0.08] px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-alpha">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-alpha opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-alpha" />
+            </span>
+            Live · Centaur v2
+          </span>
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-[13px] font-semibold text-[#0a0d12] transition hover:bg-[#e2ff90]"
+          >
+            Open app <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </header>
+
       <main className="mx-auto max-w-6xl px-4 pb-16 lg:px-8">
         {/* ---------------- Hero ---------------- */}
-        <section className="relative overflow-hidden pt-10 text-center sm:pt-16">
+        <section className="relative overflow-hidden pt-12 text-center sm:pt-20">
           <div
             aria-hidden
             className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-brand/[0.09] blur-[120px]"
@@ -136,48 +136,10 @@ export default async function LandingPage() {
               <BookLock className="h-4.5 w-4.5 text-brand" /> See the Proof Ledger
             </Link>
           </div>
-
-          {/* Live strip */}
-          {radar ? (
-            <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <LiveStat label="Flagged assets" value={String(radar.items.length)} tone="text-fg" />
-              <LiveStat label="Exit-liquidity traps" value={String(counts.trap)} tone="text-[#ff8296]" />
-              <LiveStat label="Stealth alpha" value={String(counts.stealth)} tone="text-alpha" />
-              <LiveStat label="Live theses" value={String(radar.theses.length)} tone="text-brand" />
-            </div>
-          ) : (
-            <p className="mx-auto mt-8 max-w-xl rounded-2xl border border-warn/30 bg-warn/[0.06] px-4 py-3 text-[12.5px] text-warn">
-              Live preview is briefly unavailable — the app shows the exact Centaur error instead of
-              fake data. Try opening the Radar.
-            </p>
-          )}
+          <p className="mt-4 text-[12px] text-mute">
+            Live calls, gates and kill-switches live inside the app.
+          </p>
         </section>
-
-        {/* ---------------- Live preview cards ---------------- */}
-        {radar && (
-          <section className="mt-12">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <MonoLabel>Live right now</MonoLabel>
-                <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fg">
-                  Traps &amp; quiet setups, this minute
-                </h2>
-              </div>
-              <Link href="/app" className="text-[13px] font-medium text-brand hover:underline">
-                Open the full radar →
-              </Link>
-            </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {previewTraps.map((item) => (
-                <PreviewCard key={item.asset.id} item={item} kind="trap" />
-              ))}
-              {previewStealth.map((item) => (
-                <PreviewCard key={item.asset.id} item={item} kind="stealth" />
-              ))}
-              {previewApproved && <PreviewCard item={previewApproved} kind="approved" />}
-            </div>
-          </section>
-        )}
 
         {/* ---------------- How it works ---------------- */}
         <section className="mt-16">
@@ -257,96 +219,21 @@ export default async function LandingPage() {
               </p>
             </div>
             <Link
-              href="/ledger"
+              href="/app"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-semibold text-[#0a0d12] transition hover:bg-[#e2ff90]"
             >
-              <ShieldCheck className="h-4.5 w-4.5" /> View the graveyard
+              <ShieldCheck className="h-4.5 w-4.5" /> Enter the app
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line/70 px-6 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-mute sm:px-8">
-            <span>
-              Traps blocked <b className="text-[#ff93a2]">{stats.trapsBlocked}</b>
-            </span>
-            <span>
-              Tickets armed <b className="text-alpha">{stats.activeTickets}</b>
-            </span>
-            <span>
-              Kill-switches fired <b className="text-trap">{stats.killSwitchesFired}</b>
-            </span>
+            <span>Centaur API v2</span>
+            <span>Live positioning · theses · track records</span>
             <span className="ml-auto normal-case tracking-normal">
               Paper tickets only — no orders, no custody.
             </span>
           </div>
         </section>
       </main>
-    </AppShell>
-  );
-}
-
-function LiveStat({ label, value, tone }: { label: string; value: string; tone: string }) {
-  return (
-    <div className="rounded-[20px] border border-line bg-panel/70 px-4 py-3.5 backdrop-blur-sm">
-      <div className={cx("font-display text-[24px] font-bold leading-none", tone)}>{value}</div>
-      <div className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-mute">
-        {label}
-      </div>
     </div>
-  );
-}
-
-function PreviewCard({
-  item,
-  kind,
-}: {
-  item: RadarData["items"][number];
-  kind: "trap" | "stealth" | "approved";
-}) {
-  const href = `/app?asset=${item.asset.id}${item.topThesis ? `&thesis=${item.topThesis.id}` : ""}`;
-  const accent =
-    kind === "trap"
-      ? "bg-trap"
-      : kind === "stealth"
-        ? "bg-alpha"
-        : "bg-brand";
-  const tag =
-    kind === "trap" ? "Trap today" : kind === "stealth" ? "Stealth alpha" : "Gate-ready";
-  return (
-    <Link
-      href={href}
-      className="group rounded-[24px] border border-line bg-panel/70 p-4 backdrop-blur-sm transition hover:border-line2 hover:bg-panel2/70"
-    >
-      <div className="flex items-start gap-3">
-        <span className={cx("mt-0.5 h-11 w-1.5 shrink-0 rounded-full", accent)} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-[15px] font-bold tracking-wide text-fg">
-              {item.asset.symbol}
-            </span>
-            <span className="max-w-[180px] truncate text-[12px] text-mute">{item.asset.name}</span>
-            <RegimeBadge regime={item.regime.regime} short className="ml-auto" />
-          </div>
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-dim">
-            {item.regime.headline}
-          </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-line bg-ink/50 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-mute">
-              {tag}
-            </span>
-            {item.topThesis && (
-              <>
-                <SidePill side={item.topThesis.side} />
-                <span className="rounded-full border border-brand/25 bg-brand/[0.07] px-2 py-0.5 font-mono text-[9.5px] text-brand">
-                  {item.thesisCount} thesis{item.thesisCount === 1 ? "" : "es"}
-                  {item.topThesis.hasDebate ? " · debate" : ""}
-                </span>
-              </>
-            )}
-            <span className="ml-auto inline-flex items-center gap-1 text-[12px] font-medium text-brand">
-              Inspect <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
   );
 }
