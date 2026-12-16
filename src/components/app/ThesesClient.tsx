@@ -52,9 +52,9 @@ const MY_TABS: { key: MyTab; label: string }[] = [
 ];
 
 const TICKET_TONE: Record<string, string> = {
-  ARMED: "border-[#254237] bg-[#12241e] text-[#83deb7]",
-  WARNING: "border-[#493a22] bg-[#261d12] text-[#f0c074]",
-  KILL_SWITCH_TRIGGERED: "border-[#4a2a2a] bg-[#2a1718] text-[#ff9c96]",
+  ARMED: "border-[#bfe7d6] bg-[#eefbf5] text-[#0a7a57]",
+  WARNING: "border-[#f0d9ae] bg-[#fff7e8] text-[#9a6200]",
+  KILL_SWITCH_TRIGGERED: "border-[#f1c9cd] bg-[#fff1f2] text-[#d23c50]",
   CLOSED: "border-line bg-panel2 text-mute",
 };
 
@@ -101,9 +101,9 @@ function PremiseCard({
       ? thesisHref(item.matchedAssetId, item.matchedThesisId)
       : null;
   return (
-    <article className="rounded-[24px] border border-[#332d6b] bg-[linear-gradient(140deg,#14122b_0%,#111119_75%)] p-4 sm:p-5">
+    <article className="rounded-[24px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f3f0ff_0%,#ffffff_75%)] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#9d8fff]">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#5b48f5]">
           <Sparkles className="h-3.5 w-3.5" /> Your premise
         </span>
         <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
@@ -115,7 +115,7 @@ function PremiseCard({
       </blockquote>
 
       {item.matchedThesisId != null && item.matchedSymbol && item.matchedTitle ? (
-        <div className="mt-4 rounded-[18px] border border-line bg-[#0d0d15] p-3.5">
+        <div className="mt-4 rounded-[18px] border border-line bg-[#f4f2fc] p-3.5">
           <div className="flex items-start gap-3">
             <TickerAvatar symbol={item.matchedSymbol} size="sm" />
             <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ function PremiseCard({
                 <span className="font-display text-[13px] font-semibold text-fg">
                   {item.matchedSymbol}
                 </span>
-                <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#83deb7]">
+                <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#0a7a57]">
                   Closest live thesis
                 </span>
                 {item.matchedCount > 1 && (
@@ -139,7 +139,7 @@ function PremiseCard({
           </div>
         </div>
       ) : (
-        <div className="mt-4 rounded-[18px] border border-dashed border-line2 bg-[#0d0d15] px-3.5 py-3 text-[12px] leading-relaxed text-mute">
+        <div className="mt-4 rounded-[18px] border border-dashed border-line2 bg-[#f4f2fc] px-3.5 py-3 text-[12px] leading-relaxed text-mute">
           No live Centaur thesis matches this sentence yet. CRUX keeps it here and only pairs it
           with real live theses when they appear.
         </div>
@@ -165,7 +165,7 @@ function PremiseCard({
               toggleArchivedCreated(item.id);
               showToast(archived ? "Premise restored" : "Premise archived");
             }}
-            className="inline-flex items-center gap-1 rounded-full border border-line px-3.5 py-2 text-[12px] font-medium text-dim transition hover:border-[#37317a] hover:text-[#9d8fff]"
+            className="inline-flex items-center gap-1 rounded-full border border-line px-3.5 py-2 text-[12px] font-medium text-dim transition hover:border-[#d9d3f5] hover:text-[#5b48f5]"
           >
             <Archive className="h-3 w-3" /> {archived ? "Restore" : "Archive"}
           </button>
@@ -206,10 +206,10 @@ function TicketCard({ ticket, nowIso }: { ticket: PaperTicketLite; nowIso: strin
       <h3 className="mt-3.5 font-display text-[17px] font-semibold leading-snug tracking-tight text-fg">
         {ticket.thesisTitle}
       </h3>
-      <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#362326] bg-[#1a1213] px-3 py-2.5">
-        <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff9c96]" />
-        <p className="text-[11.5px] leading-snug text-[#e2b9b5]">
-          <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ff9c96]">
+      <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#f2ccd1] bg-[#fff5f5] px-3 py-2.5">
+        <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
+        <p className="text-[11.5px] leading-snug text-[#8a3340]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#d23c50]">
             Breaks if{" "}
           </span>
           {ticket.wrongIf}
@@ -226,7 +226,7 @@ function TicketCard({ ticket, nowIso }: { ticket: PaperTicketLite; nowIso: strin
           </Link>
           <Link
             href="/portfolio?tab=paper"
-            className="inline-flex items-center gap-1 rounded-full bg-[#5b48f5] px-3.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#6d5cff]"
+            className="inline-flex items-center gap-1 rounded-full bg-[#5b48f5] px-3.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
             Paper book
           </Link>
@@ -291,7 +291,7 @@ function EmptyMy({
           <button
             type="button"
             onClick={onNew}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6d5cff]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
             Create a thesis <Plus className="h-3.5 w-3.5" />
           </button>
@@ -300,7 +300,7 @@ function EmptyMy({
           <button
             type="button"
             onClick={onNew}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6d5cff]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
             State a belief <Sparkles className="h-3.5 w-3.5" />
           </button>
@@ -483,7 +483,7 @@ export function ThesesClient({
         <button
           type="button"
           onClick={() => openNewThesis()}
-          className="hidden items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98] lg:inline-flex"
+          className="hidden items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98] lg:inline-flex"
         >
           <Plus className="h-3.5 w-3.5" /> New thesis
         </button>
@@ -537,7 +537,7 @@ export function ThesesClient({
               Describe an investment or a trade idea in plain words. CRUX maps it to live Centaur
               theses, shows who backs them and what would make them wrong.
             </p>
-            <div className="mt-3.5 flex items-center gap-2 rounded-[22px] border border-line bg-panel py-2 pl-4 pr-2 transition focus-within:border-[#6d5cff]/45">
+            <div className="mt-3.5 flex items-center gap-2 rounded-[22px] border border-line bg-panel py-2 pl-4 pr-2 transition focus-within:border-[#4a38e0]/45">
               <input
                 value={composerText}
                 onChange={(e) => setComposerText(e.target.value)}
@@ -557,7 +557,7 @@ export function ThesesClient({
                 disabled={composerText.trim().length < 3}
                 aria-label="Show the trade"
                 title="Show the trade"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white transition hover:bg-[#6d5cff] active:scale-95 disabled:opacity-35"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white transition hover:bg-[#4a38e0] active:scale-95 disabled:opacity-35"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -573,7 +573,7 @@ export function ThesesClient({
                   {ageLabel(featured.thesis.lastSupportAt ?? featured.thesis.firstVoicedAt, nowIso)}
                 </span>
               </div>
-              <article className="relative mt-2.5 overflow-hidden rounded-[28px] border border-[#332d6b] bg-[linear-gradient(140deg,#161431_0%,#101018_52%,#101018_100%)] p-4 sm:p-6">
+              <article className="relative mt-2.5 overflow-hidden rounded-[28px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f0edff_0%,#f8f7ff_52%,#f8f7ff_100%)] p-4 sm:p-6">
                 <span
                   aria-hidden
                   className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.18] blur-3xl"
@@ -589,7 +589,7 @@ export function ThesesClient({
                         {featured.asset.name}
                       </span>
                       <SideChip side={featured.thesis.side} />
-                      <span className="rounded-full border border-line bg-black/20 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
+                      <span className="rounded-full border border-line bg-[#f1efff] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#5b48f5]">
                         {TOPIC_LABEL[topicForThesis(featured.thesis, featured.asset)]}
                       </span>
                     </div>
@@ -609,8 +609,8 @@ export function ThesesClient({
 
                 <div className="relative mt-5 grid gap-2.5 md:grid-cols-2">
                   {featured.thesis.mustBeTrue && (
-                    <div className="rounded-[18px] border border-line bg-black/20 p-3.5">
-                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#83deb7]">
+                    <div className="rounded-[18px] border border-line bg-[#f1efff] p-3.5">
+                      <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#0a7a57]">
                         Must be true
                       </div>
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/90">
@@ -619,11 +619,11 @@ export function ThesesClient({
                     </div>
                   )}
                   {featured.thesis.wrongIf && (
-                    <div className="rounded-[18px] border border-[#3e2626] bg-[#201415]/80 p-3.5">
-                      <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#ff9c96]">
+                    <div className="rounded-[18px] border border-[#f0c9ce] bg-[#fff5f5]/80 p-3.5">
+                      <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#d23c50]">
                         <Target className="h-3 w-3" /> Wrong if · kill-switch trigger
                       </div>
-                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#f0c7c3]">
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8a3340]">
                         {featured.thesis.wrongIf}
                       </p>
                     </div>
@@ -639,7 +639,7 @@ export function ThesesClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={thesisHref(featured.asset.id, featured.thesis.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-black/20 px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#f1efff] px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
                     >
                       Explore thesis <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
@@ -655,7 +655,7 @@ export function ThesesClient({
                         }
                         router.push(thesisHref(featured.asset.id, featured.thesis.id));
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
                     >
                       Start with this idea <ArrowRight className="h-3.5 w-3.5" />
                     </button>

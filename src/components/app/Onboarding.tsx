@@ -63,7 +63,7 @@ function BrandBar({ canClose, onClose }: { canClose: boolean; onClose: () => voi
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
           <LogoMark className="h-[15px] w-[15px]" />
         </span>
         <span className="font-display text-[16px] font-bold tracking-[0.1em] text-fg">CRUX</span>
@@ -236,7 +236,7 @@ export function Onboarding() {
   /* ------------------------------- shell -------------------------------- */
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#08080f] text-fg">
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#f6f5fb] text-fg">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(91,72,245,0.22),transparent_65%)]"
@@ -266,17 +266,17 @@ export function Onboarding() {
                   setMode("tuned");
                   setStep("markets");
                 }}
-                className="group relative overflow-hidden rounded-[26px] border border-[#37317a] bg-[linear-gradient(135deg,#181530_0%,#12111f_60%,#13131c_100%)] p-5 text-left transition hover:border-[#4b42a0] active:scale-[0.995] sm:p-6"
+                className="group relative overflow-hidden rounded-[26px] border border-[#d9d3f5] bg-[linear-gradient(135deg,#f3f0ff_0%,#f6f4ff_60%,#ffffff_100%)] p-5 text-left transition hover:border-[#b9aff0] active:scale-[0.995] sm:p-6"
               >
                 <span
                   aria-hidden
                   className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-[#5b48f5]/[0.2] blur-2xl"
                 />
                 <div className="relative flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b48f5]/20 text-[#9d8fff]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5b48f5]/20 text-[#5b48f5]">
                     <Sparkles className="h-4 w-4" />
                   </span>
-                  <MonoTag className="text-[#9d8fff]">~60 seconds</MonoTag>
+                  <MonoTag className="text-[#5b48f5]">~60 seconds</MonoTag>
                 </div>
                 <h2 className="relative mt-4 font-display text-[24px] font-semibold tracking-tight text-fg">
                   Tune it to me
@@ -285,7 +285,7 @@ export function Onboarding() {
                   A few adaptive questions, one belief, your permission layer — then an optional X
                   import.
                 </p>
-                <span className="relative mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#9d8fff]">
+                <span className="relative mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5b48f5]">
                   Start tuning <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </span>
               </button>
@@ -386,7 +386,7 @@ export function Onboarding() {
                     <button
                       type="button"
                       onClick={() => setStep("narratives")}
-                      className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99]"
+                      className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
                     >
                       Continue · {markets.length} selected
                     </button>
@@ -434,7 +434,7 @@ export function Onboarding() {
                         className={cx(
                           "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-medium transition active:scale-[0.97]",
                           active
-                            ? "border-[#8d7dff] bg-[#5b48f5] text-white"
+                            ? "border-[#6a58ff] bg-[#5b48f5] text-white"
                             : "border-line bg-panel text-dim hover:border-line2 hover:text-fg",
                         )}
                       >
@@ -450,7 +450,7 @@ export function Onboarding() {
                     <button
                       type="button"
                       onClick={() => setStep("belief")}
-                      className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99]"
+                      className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
                     >
                       Continue · {narratives.length} selected
                     </button>
@@ -482,7 +482,7 @@ export function Onboarding() {
                 </div>
 
                 <div className="mt-6 w-full max-w-[520px]">
-                  <div className="rounded-[24px] border border-line bg-panel p-3 transition focus-within:border-[#6d5cff]/45">
+                  <div className="rounded-[24px] border border-line bg-panel p-3 transition focus-within:border-[#4a38e0]/45">
                     <textarea
                       ref={areaRef}
                       value={belief}
@@ -505,7 +505,7 @@ export function Onboarding() {
                         type="button"
                         onClick={() => void mapBelief()}
                         disabled={phase === "loading" || belief.trim().length < 3}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98] disabled:opacity-45"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98] disabled:opacity-45"
                       >
                         {phase === "loading" ? (
                           <>
@@ -539,14 +539,14 @@ export function Onboarding() {
                   )}
 
                   {phase === "error" && error && (
-                    <div className="mt-3 rounded-[18px] border border-[#4a2a2a] bg-[#2a1718] px-4 py-3 text-[12.5px] leading-relaxed text-[#ff9c96]">
+                    <div className="mt-3 rounded-[18px] border border-[#f1c9cd] bg-[#fff1f2] px-4 py-3 text-[12.5px] leading-relaxed text-[#d23c50]">
                       {error}
                     </div>
                   )}
 
                   {phase === "loading" && (
                     <div className="mt-4 flex flex-col items-center rounded-[24px] border border-line bg-panel px-5 py-8 text-center">
-                      <LoaderCircle className="h-6 w-6 animate-spin text-[#9d8fff]" />
+                      <LoaderCircle className="h-6 w-6 animate-spin text-[#5b48f5]" />
                       <p className="mt-3 text-[13px] font-medium text-fg">
                         Reading live Centaur theses…
                       </p>
@@ -560,7 +560,7 @@ export function Onboarding() {
                     <div className="mt-4 space-y-3">
                       <div className="rounded-[24px] border border-line bg-panel p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#9d8fff]">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#5b48f5]">
                             <Sparkles className="h-3.5 w-3.5" /> Starter read
                           </span>
                           <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
@@ -589,8 +589,8 @@ export function Onboarding() {
                                 className={cx(
                                   "mt-4 rounded-[18px] border p-4",
                                   idx === 0
-                                    ? "border-[#332d6b] bg-[#14122b]"
-                                    : "border-line bg-[#101018]",
+                                    ? "border-[#d3ccf5] bg-[#f3f0ff]"
+                                    : "border-line bg-[#f8f7ff]",
                                 )}
                               >
                                 <div className="flex items-center gap-2.5">
@@ -604,7 +604,7 @@ export function Onboarding() {
                                         {m.name}
                                       </span>
                                       <SideChip side={m.side} />
-                                      <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
+                                      <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#5b48f5]">
                                         {STRENGTH_LABEL[m.strength] ?? m.strength}
                                       </span>
                                     </div>
@@ -617,10 +617,10 @@ export function Onboarding() {
                                   {m.statement}
                                 </p>
                                 {m.wrongIf && (
-                                  <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#3e2626] bg-[#201415] px-3 py-2.5 text-[11.5px] leading-snug text-[#ffb0aa]">
+                                  <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#f0c9ce] bg-[#fff5f5] px-3 py-2.5 text-[11.5px] leading-snug text-[#a8283c]">
                                     <Target className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                     <span>
-                                      <span className="font-semibold text-[#ff9c96]">Wrong if: </span>
+                                      <span className="font-semibold text-[#d23c50]">Wrong if: </span>
                                       {m.wrongIf}
                                     </span>
                                   </div>
@@ -668,7 +668,7 @@ export function Onboarding() {
                         <button
                           type="button"
                           onClick={() => setStep("x")}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3 text-[13.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3 text-[13.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
                         >
                           Continue <ArrowRight className="h-4 w-4" />
                         </button>
@@ -719,7 +719,7 @@ export function Onboarding() {
                   <button
                     type="button"
                     onClick={() => setStep("finish")}
-                    className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99]"
+                    className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
                   >
                     Continue
                   </button>
@@ -741,7 +741,7 @@ export function Onboarding() {
           <div className="flex flex-1 flex-col justify-center py-8">
             <div className="mx-auto w-full max-w-[500px]">
               <div className="text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
                   <LogoMark className="h-6 w-6" />
                 </span>
                 <MonoTag className="mt-5 block">You&apos;re set</MonoTag>
@@ -762,7 +762,7 @@ export function Onboarding() {
                       {mode === "tuned" ? "Tuned to your beliefs" : "Neutral feed"}
                     </p>
                   </div>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#6fd6a7]/12 text-[#83deb7]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#6fd6a7]/12 text-[#0a7a57]">
                     <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
                   </span>
                 </div>
@@ -822,12 +822,12 @@ export function Onboarding() {
                     </p>
                   </div>
                   {app.profile.handle ? (
-                    <span className="shrink-0 font-mono text-[11px] text-[#83deb7]">connected</span>
+                    <span className="shrink-0 font-mono text-[11px] text-[#0a7a57]">connected</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setStep("x")}
-                      className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#9d8fff] hover:underline"
+                      className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5b48f5] hover:underline"
                     >
                       Connect
                     </button>
@@ -839,7 +839,7 @@ export function Onboarding() {
                 type="button"
                 onClick={() => finalize()}
                 disabled={busyFinish}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99] disabled:opacity-60"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99] disabled:opacity-60"
               >
                 {busyFinish ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />

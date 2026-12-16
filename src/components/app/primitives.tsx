@@ -8,11 +8,11 @@ import { cx } from "@/components/ui";
 /* ------------------------------- ticker tile ------------------------------ */
 
 const TILE_TONES = [
-  "from-[#2a2468] to-[#151331] text-[#c2b9ff] border-[#4b42a0]",
-  "from-[#172522] to-[#0f1614] text-[#7fe0b4] border-[#233a32]",
-  "from-[#1e1c2b] to-[#12111a] text-[#b9a9ff] border-[#2d2a44]",
-  "from-[#2a1c1d] to-[#171011] text-[#ff9c96] border-[#402827]",
-  "from-[#1b222c] to-[#10141a] text-[#8fb6ff] border-[#2a3444]",
+  "from-[#eae5ff] to-[#f8f6ff] text-[#5b48f5] border-[#d3ccf5]",
+  "from-[#e3f8ef] to-[#f5fffb] text-[#0a7a57] border-[#bfe7d6]",
+  "from-[#ece9ff] to-[#f8f7ff] text-[#5b48f5] border-[#d8d2f4]",
+  "from-[#ffeaec] to-[#fff8f8] text-[#c02f45] border-[#f1c9cd]",
+  "from-[#e8f1ff] to-[#f7faff] text-[#2f5fb3] border-[#c9d8f6]",
 ];
 
 export function toneForSymbol(symbol: string): string {
@@ -59,23 +59,23 @@ export function TickerAvatar({
 const REGIME_TONE: Record<MarketRegime, { label: string; cls: string; dot: string }> = {
   EXIT_LIQUIDITY_TRAP: {
     label: "Exit-liquidity trap",
-    cls: "border-[#4a2a2a] bg-[#2a1718] text-[#ff9c96]",
-    dot: "bg-[#ff8b85]",
+    cls: "border-[#f1c9cd] bg-[#fff1f2] text-[#d23c50]",
+    dot: "bg-[#d23c50]",
   },
   STEALTH_ALPHA: {
     label: "Stealth alpha",
-    cls: "border-[#254237] bg-[#12241e] text-[#83deb7]",
+    cls: "border-[#bfe7d6] bg-[#eefbf5] text-[#0a7a57]",
     dot: "bg-[#6fd6a7]",
   },
   CROWDED_MOMENTUM: {
     label: "Crowded momentum",
-    cls: "border-[#493a22] bg-[#261d12] text-[#f0c074]",
-    dot: "bg-[#efb863]",
+    cls: "border-[#f0d9ae] bg-[#fff7e8] text-[#9a6200]",
+    dot: "bg-[#b87812]",
   },
   NEUTRAL_DISCOVERY: {
     label: "Neutral discovery",
-    cls: "border-[#2b3448] bg-[#161c28] text-[#9bbcff]",
-    dot: "bg-[#8bb0ff]",
+    cls: "border-[#c9d8f6] bg-[#eef4ff] text-[#2f5fb3]",
+    dot: "bg-[#3a66c2]",
   },
 };
 
@@ -117,8 +117,8 @@ export function SideChip({ side, className }: { side: string | null | undefined;
     <span
       className={cx(
         "inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase leading-none tracking-[0.1em]",
-        isLong && "border-[#254237] bg-[#12241e] text-[#83deb7]",
-        isShort && "border-[#4a2a2a] bg-[#2a1718] text-[#ff9c96]",
+        isLong && "border-[#bfe7d6] bg-[#eefbf5] text-[#0a7a57]",
+        isShort && "border-[#f1c9cd] bg-[#fff1f2] text-[#d23c50]",
         !isLong && !isShort && "border-line bg-panel2 text-mute",
         className,
       )}
@@ -179,7 +179,7 @@ export function Avatar({
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line2 bg-panel2 font-display text-[12px] font-semibold text-[#9d8fff]",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line2 bg-panel2 font-display text-[12px] font-semibold text-[#5b48f5]",
         className,
       )}
       style={{ width: size, height: size }}
@@ -348,11 +348,11 @@ export function Sheet({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="animate-fade absolute inset-0 cursor-default bg-black/70 backdrop-blur-[3px]"
+        className="animate-fade absolute inset-0 cursor-default bg-[#17142b]/40 backdrop-blur-[3px]"
       />
       <div
         className={cx(
-          "animate-sheet-in relative z-10 flex max-h-[91vh] w-full flex-col overflow-hidden rounded-t-[30px] border border-line bg-[#13131c] shadow-[0_-20px_80px_rgba(0,0,0,0.6)] sm:max-h-[86vh] sm:rounded-[28px]",
+          "animate-sheet-in relative z-10 flex max-h-[91vh] w-full flex-col overflow-hidden rounded-t-[30px] border border-line bg-[#ffffff] shadow-[0_-20px_60px_-20px_rgba(45,32,120,0.35)] sm:max-h-[86vh] sm:rounded-[28px] sm:shadow-[0_30px_80px_-24px_rgba(45,32,120,0.35)]",
           width,
         )}
       >
@@ -381,7 +381,7 @@ export function Sheet({
         )}
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-6">{children}</div>
         {footer && (
-          <div className="shrink-0 border-t border-line bg-[#101018] px-5 py-4 sm:px-6">{footer}</div>
+          <div className="shrink-0 border-t border-line bg-[#f8f7ff] px-5 py-4 sm:px-6">{footer}</div>
         )}
       </div>
     </div>
@@ -407,7 +407,7 @@ export function CheckRow({
         className={cx(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
           done
-            ? "border-[#6fd6a7]/40 bg-[#6fd6a7]/15 text-[#83deb7]"
+            ? "border-[#6fd6a7]/40 bg-[#6fd6a7]/15 text-[#0a7a57]"
             : "border-line2 bg-panel2 text-transparent",
         )}
       >
@@ -448,7 +448,7 @@ export function SkeletonBlock({ className }: { className?: string }) {
 
 export function InlineError({ message }: { message: string }) {
   return (
-    <div className="rounded-[16px] border border-[#4a2a2a] bg-[#2a1718] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#ff9c96]">
+    <div className="rounded-[16px] border border-[#f1c9cd] bg-[#fff1f2] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#d23c50]">
       {message}
     </div>
   );

@@ -77,9 +77,9 @@ function activeKeyFor(pathname: string): NavKey {
 
 function BootScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#08080f]">
+    <div className="flex min-h-screen items-center justify-center bg-[#f6f5fb]">
       <div className="flex flex-col items-center gap-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
           <LogoMark className="h-5 w-5" />
         </span>
         <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-mute">
@@ -103,12 +103,12 @@ function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="animate-fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-3 overflow-hidden rounded-[18px] border border-line2 bg-[#1c1c2a]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+          className="animate-fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-3 overflow-hidden rounded-[18px] border border-line2 bg-[#ffffff]/95 px-4 py-3 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
         >
           <span
             className={cx(
               "h-2 w-2 shrink-0 rounded-full",
-              t.tone === "ok" ? "bg-[#6fd6a7]" : t.tone === "warn" ? "bg-[#f0b45e]" : "bg-[#5b48f5]",
+              t.tone === "ok" ? "bg-[#6fd6a7]" : t.tone === "warn" ? "bg-[#d18a12]" : "bg-[#5b48f5]",
             )}
           />
           <div className="min-w-0 flex-1">
@@ -201,7 +201,7 @@ function ProfileMenuSheet({
               { label: "Created", value: app.created.length },
               { label: "Armed", value: stats.activeTickets },
             ].map((s) => (
-              <div key={s.label} className="rounded-[14px] border border-line bg-[#0d0d15] px-2 py-2 text-center">
+              <div key={s.label} className="rounded-[14px] border border-line bg-[#f4f2fc] px-2 py-2 text-center">
                 <div className="font-display text-[17px] font-semibold leading-none text-fg">
                   {s.value}
                 </div>
@@ -219,7 +219,7 @@ function ProfileMenuSheet({
             onClose();
             openXConnect("profile");
           }}
-          className="flex w-full items-center justify-between gap-3 rounded-[20px] border border-[#37317a] bg-[#151331] px-4 py-3.5 text-left transition hover:border-[#4b42a0]"
+          className="flex w-full items-center justify-between gap-3 rounded-[20px] border border-[#d9d3f5] bg-[#f0edff] px-4 py-3.5 text-left transition hover:border-[#b9aff0]"
         >
           <span className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5b48f5] text-white">
@@ -234,7 +234,7 @@ function ProfileMenuSheet({
               </span>
             </span>
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#9d8fff]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5b48f5]">
             {profile.handle ? "switch" : "connect"}
           </span>
         </button>
@@ -248,7 +248,7 @@ function ProfileMenuSheet({
             }}
             className={rowCls}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
               <Plus className="h-4 w-4" />
             </span>
             State a belief
@@ -262,7 +262,7 @@ function ProfileMenuSheet({
             }}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
               <Settings2 className="h-4 w-4" />
             </span>
             Retune interests &amp; belief
@@ -273,7 +273,7 @@ function ProfileMenuSheet({
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
               <Check className="h-4 w-4" />
             </span>
             Rules &amp; guardrails
@@ -286,18 +286,19 @@ function ProfileMenuSheet({
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#9d8fff]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
               <GitBranch className="h-4 w-4" />
             </span>
             Proof ledger &amp; graveyard
             <span className="ml-auto font-mono text-[10px] text-mute">
-              {stats.trapsBlocked + stats.ticketsArmed + stats.overrides} receipts
+              {stats.trapsBlocked + stats.ticketsArmed + stats.overrides}{" "}
+              {stats.trapsBlocked + stats.ticketsArmed + stats.overrides === 1 ? "receipt" : "receipts"}
             </span>
           </Link>
         </div>
 
         <div className="flex items-center justify-between gap-3 px-1 text-[11.5px] text-mute">
-          <span>Set-up {Math.min(4, checklistDone)} of 4 complete</span>
+          <span>Set-up {Math.min(checklist.total, checklistDone)} of {checklist.total} complete</span>
           <a
             href="https://github.com/kaelah971/crux-centaur"
             target="_blank"
@@ -345,13 +346,13 @@ export function AppShell({
       {/* ---------------------------- Desktop sidebar ---------------------------- */}
       <aside
         className={cx(
-          "sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-line bg-[#0b0b12] transition-[width] duration-300 lg:flex",
+          "sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-line bg-[#ffffff] transition-[width] duration-300 lg:flex",
           collapsed ? "w-[84px]" : "w-[256px]",
         )}
       >
         <div className={cx("flex items-center gap-2.5 px-4 pb-4 pt-5", collapsed && "flex-col px-3")}>
           <Link href="/app" className="flex min-w-0 items-center gap-2.5" aria-label="CRUX home">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
               <LogoMark className="h-[17px] w-[17px]" />
             </span>
             {!collapsed && (
@@ -396,7 +397,7 @@ export function AppShell({
             onClick={() => openNewThesis()}
             title="State a belief"
             className={cx(
-              "flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] text-[13px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]",
+              "flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] text-[13px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]",
               collapsed ? "h-10 px-0" : "h-10 px-4",
             )}
           >
@@ -423,7 +424,7 @@ export function AppShell({
                 title={collapsed ? item.label : undefined}
                 className={cx(
                   "group relative flex items-center gap-3 rounded-[15px] px-2.5 py-2.5 transition",
-                  isActive ? "bg-[#1c1a2e] text-fg" : "text-mute hover:bg-panel hover:text-fg",
+                  isActive ? "bg-[#f4f2ff] text-fg" : "text-mute hover:bg-panel hover:text-fg",
                   collapsed && "justify-center px-0",
                 )}
               >
@@ -436,7 +437,7 @@ export function AppShell({
                 <span
                   className={cx(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition",
-                    isActive ? "text-[#9d8fff]" : "text-mute group-hover:text-fg",
+                    isActive ? "text-[#5b48f5]" : "text-mute group-hover:text-fg",
                   )}
                 >
                   <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -446,7 +447,7 @@ export function AppShell({
                     <span
                       className={cx(
                         "min-w-0 flex-1 truncate text-[13.5px] leading-tight",
-                        isActive ? "font-semibold text-fg" : "font-medium",
+                        isActive ? "font-semibold text-[#5b48f5]" : "font-medium",
                       )}
                     >
                       {item.label}
@@ -479,14 +480,14 @@ export function AppShell({
                   <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-mute">
                     Saved rules
                   </span>
-                  <span className="rounded-full border border-[#37317a] bg-[#151331] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
+                  <span className="rounded-full border border-[#d9d3f5] bg-[#f0edff] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#5b48f5]">
                     {presetLabel}
                   </span>
                 </div>
                 <p className="mt-2 text-[11.5px] leading-relaxed text-dim">
                   {rulesSummary(rules.policy)}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#9d8fff]">
+                <span className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#5b48f5]">
                   Tune rules <ChevronDown className="h-3 w-3 -rotate-90" />
                 </span>
               </Link>
@@ -498,7 +499,7 @@ export function AppShell({
             <Link
               href="/portfolio?tab=rules"
               title={`Saved rules · ${presetLabel}`}
-              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#9d8fff] transition hover:border-line2"
+              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5] transition hover:border-line2"
             >
               <Settings2 className="h-4 w-4" />
             </Link>
@@ -534,10 +535,10 @@ export function AppShell({
       {/* -------------------------------- Main column -------------------------------- */}
       <div className="min-w-0 flex-1">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-[#08080f]/88 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-[#f6f5fb]/88 backdrop-blur-xl lg:hidden">
           <div className="flex h-[56px] items-center justify-between gap-3 px-4">
             <Link href="/app" className="flex min-w-0 items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
                 <LogoMark className="h-3.5 w-3.5" />
               </span>
               <span className="truncate font-display text-[16px] font-semibold tracking-tight text-fg">
@@ -580,7 +581,7 @@ export function AppShell({
         aria-label="Primary"
       >
         <div className="mx-auto max-w-[520px] px-3">
-          <div className="relative flex items-end justify-between rounded-[24px] border border-line bg-[#101019]/95 px-1.5 pb-2 pt-2 shadow-[0_-20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+          <div className="relative flex items-end justify-between rounded-[24px] border border-line bg-[#ffffff]/95 px-1.5 pb-2 pt-2 shadow-[0_-20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
             {NAV.map((item) => {
               const Icon = item.icon;
               const isActive = item.key === active;
@@ -595,7 +596,7 @@ export function AppShell({
                     <span
                       className={cx(
                         "flex h-[50px] w-[50px] -translate-y-5 items-center justify-center rounded-full bg-[#5b48f5] text-white shadow-[0_10px_24px_rgba(0,0,0,0.5)] transition active:scale-95",
-                        isActive && "ring-2 ring-[#6d5cff] ring-offset-2 ring-offset-[#101019]",
+                        isActive && "ring-2 ring-[#4a38e0] ring-offset-2 ring-offset-[#ffffff]",
                       )}
                     >
                       <Search className="h-[21px] w-[21px]" strokeWidth={2.2} />
@@ -603,7 +604,7 @@ export function AppShell({
                     <span
                       className={cx(
                         "-mt-3 text-[10px] leading-none",
-                        isActive ? "font-semibold text-fg" : "font-medium text-mute",
+                        isActive ? "font-semibold text-[#5b48f5]" : "font-medium text-mute",
                       )}
                     >
                       Search
@@ -621,7 +622,7 @@ export function AppShell({
                   <span
                     className={cx(
                       "relative flex h-7 w-9 items-center justify-center rounded-full transition",
-                      isActive ? "text-[#c2b9ff]" : "text-mute",
+                      isActive ? "text-[#5b48f5]" : "text-mute",
                     )}
                   >
                     <Icon className="h-[20px] w-[20px]" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -634,7 +635,7 @@ export function AppShell({
                   <span
                     className={cx(
                       "text-[10px] leading-none",
-                      isActive ? "font-semibold text-fg" : "font-medium text-mute",
+                      isActive ? "font-semibold text-[#5b48f5]" : "font-medium text-mute",
                     )}
                   >
                     {item.label}

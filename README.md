@@ -19,7 +19,7 @@ CRUX was rebuilt from the ground up as a belief-first trading workflow — not a
 
 | Before | Now |
 | --- | --- |
-| Light iOS-style screens; Home, Radar, Watchbook and Ledger as separate destinations | Near-black cool **Hence-inspired** UI with CRUX's original **#5b48f5 violet** brand accents, hairline panels and a five-tab information architecture |
+| Light iOS-style screens; Home, Radar, Watchbook and Ledger as separate destinations | White / pale-lavender **Hence-inspired** UI with CRUX's original **#5b48f5 violet** brand accents, hairline panels and a five-tab information architecture |
 | No onboarding; empty states with nowhere to start | **Two-path onboarding**: *Tune it to me* (markets → narratives → belief → X import) or *I know my way* (neutral feed) |
 | Tickers were the only entry point | **Belief → live thesis** via a deterministic matching engine and `/api/belief` |
 | Fake social profiles would need scraping | **Real X account import** powered by Centaur's tracked trader directory (`/traders`, `/traders/stats`, `/theses?traderId=`) |
@@ -278,7 +278,7 @@ Profile/onboarding memory lives in `localStorage` under `crux.app.v1`; rules liv
 | `src/components/app/TerminalClient.tsx` | Terminal, universe panel, signal profile, Gatekeeper launch & deep links |
 | `src/components/app/SearchClient.tsx` | Search across assets, theses, X traders |
 | `src/components/app/PortfolioClient.tsx`, `XConnect.tsx`, `NewThesisSheet.tsx` | Portfolio tabs, real X lookup/import panel, global belief sheet |
-| `src/components/InspectorSheet.tsx`, `WatchbookClient.tsx`, `LedgerClient.tsx`, `GuardrailControls.tsx` | Gatekeeper sheet, paper book, proof ledger/graveyard/webhooks, guardrail controls (re-homed + dark-compat themed) |
+| `src/components/InspectorSheet.tsx`, `WatchbookClient.tsx`, `LedgerClient.tsx`, `GuardrailControls.tsx` | Gatekeeper sheet, paper book, proof ledger/graveyard/webhooks, guardrail controls (re-homed into the white/violet theme) |
 | `src/lib/belief-engine.ts`, `thesis-view.ts`, `feed.ts` | Pure belief matcher, client-safe topic/market helpers, server-side pulse/recap view models |
 | `src/lib/app-store.ts`, `rules-store.ts`, `checklist.ts`, `ui-store.ts`, `toast-store.ts` | Local-first profile/saved memory, saved rules, checklist, overlays, toasts |
 | `src/lib/centaur.ts`, `hydrate.ts`, `crux-engine.ts`, `policy-engine.ts`, `store.ts`, `ledger.ts`, `webhook-signature.ts`, `webhook-status.ts` | Server Centaur client/hydration and deterministic domain engines |

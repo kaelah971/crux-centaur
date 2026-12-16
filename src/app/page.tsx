@@ -103,11 +103,11 @@ function PhoneFrame({
   return (
     <div
       className={cx(
-        "relative overflow-hidden rounded-[44px] border-[6px] border-[#26263a] bg-[#111119] shadow-[0_50px_100px_-38px_rgba(0,0,0,0.9)]",
+        "relative overflow-hidden rounded-[44px] border-[6px] border-[#26263a] bg-[#ffffff] shadow-[0_50px_100px_-38px_rgba(0,0,0,0.9)]",
         className,
       )}
     >
-      <div className="aspect-[390/844] overflow-hidden rounded-[37px] bg-[#08080f]">
+      <div className="aspect-[390/844] overflow-hidden rounded-[37px] bg-[#f6f5fb]">
         <Image
           src={src}
           alt={alt}
@@ -125,10 +125,10 @@ export default function LandingPage() {
   return (
     <div className="crux-app">
       {/* ---------------------------- Slim landing header ---------------------------- */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-[#08080f]/82 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-[#f6f5fb]/82 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5" aria-label="CRUX home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
               <LogoMark className="h-[17px] w-[17px]" />
             </span>
             <span className="min-w-0 leading-none">
@@ -153,7 +153,7 @@ export default function LandingPage() {
           </nav>
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
           >
             Open app <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -173,13 +173,13 @@ export default function LandingPage() {
           />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
             <div className="text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9d8fff]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5b48f5]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#5b48f5]" />
                 Built on Centaur API v2
               </div>
               <h1 className="mt-6 font-display text-[42px] font-semibold leading-[1.03] tracking-[-0.035em] text-fg sm:text-[58px] lg:text-[66px]">
                 Don&apos;t just copy the call.
-                <span className="mt-1 block text-[#9d8fff]">Know what kills it.</span>
+                <span className="mt-1 block text-[#5b48f5]">Know what kills it.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-[15.5px] leading-relaxed text-dim sm:text-[17px] lg:mx-0">
                 CRUX is the permission layer for social trades. Before you follow an X or Telegram
@@ -190,7 +190,7 @@ export default function LandingPage() {
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
                 <Link
                   href="/app"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
                 >
                   Open the app <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -203,13 +203,13 @@ export default function LandingPage() {
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-mute lg:justify-start">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#83deb7]" /> Opens on Home
+                  <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> Opens on Home
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#83deb7]" /> No signup, no wallet
+                  <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> No signup, no wallet
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#83deb7]" /> Paper tickets only
+                  <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> Paper tickets only
                 </span>
               </div>
             </div>
@@ -226,27 +226,27 @@ export default function LandingPage() {
 
               <div
                 aria-hidden
-                className="absolute left-1/2 top-16 z-20 hidden w-[224px] -translate-x-[356px] rounded-[22px] border border-line bg-[#181826]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:block"
+                className="absolute left-1/2 top-16 z-20 hidden w-[224px] -translate-x-[356px] rounded-[22px] border border-line bg-[#ffffff]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:block"
               >
                 <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-mute">
                   Gate verdict
                 </div>
-                <div className="mt-1.5 font-display text-[21px] font-semibold leading-tight text-[#ff9c96]">
+                <div className="mt-1.5 font-display text-[21px] font-semibold leading-tight text-[#d23c50]">
                   Blocked
                 </div>
                 <div className="mt-1 text-[11.5px] text-dim">Crowded side trap · 6/7 checks</div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
-                  <div className="h-full w-[86%] rounded-full bg-gradient-to-r from-[#5b48f5] to-[#ff9c96]" />
+                  <div className="h-full w-[86%] rounded-full bg-gradient-to-r from-[#5b48f5] to-[#d23c50]" />
                 </div>
               </div>
 
               <div
                 aria-hidden
-                className="absolute left-1/2 top-[196px] z-20 hidden w-[246px] translate-x-[138px] rounded-[22px] border border-line bg-[#181826]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:block"
+                className="absolute left-1/2 top-[196px] z-20 hidden w-[246px] translate-x-[138px] rounded-[22px] border border-line bg-[#ffffff]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:block"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] font-semibold text-fg">Backers at lock</span>
-                  <span className="font-mono text-[10.5px] text-[#83deb7]">27 / 45 holding</span>
+                  <span className="font-mono text-[10.5px] text-[#0a7a57]">27 / 45 holding</span>
                 </div>
                 <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-line">
                   <div className="h-full w-[60%] rounded-full bg-[#6fd6a7]" />
@@ -258,9 +258,9 @@ export default function LandingPage() {
 
               <div
                 aria-hidden
-                className="absolute bottom-16 left-1/2 z-20 hidden w-[230px] -translate-x-[334px] items-start gap-3 rounded-[22px] border border-line bg-[#181826]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl lg:flex xl:hidden"
+                className="absolute bottom-16 left-1/2 z-20 hidden w-[230px] -translate-x-[334px] items-start gap-3 rounded-[22px] border border-line bg-[#ffffff]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl lg:flex xl:hidden"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
                   <Sparkles className="h-4 w-4" />
                 </span>
                 <div>
@@ -274,12 +274,12 @@ export default function LandingPage() {
           </div>
 
           {/* Manifesto strip */}
-          <div className="border-y border-line bg-[#0c0c14]/70">
+          <div className="border-y border-line bg-[#f1efff]/70">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-mute sm:px-6 lg:justify-between lg:px-8">
               <span>Signals propose.</span>
               <span className="text-fg">Your rules govern.</span>
               <span>Fake data never fills the gap.</span>
-              <span className="text-[#9d8fff]">Paper tickets only.</span>
+              <span className="text-[#5b48f5]">Paper tickets only.</span>
             </div>
           </div>
         </section>
@@ -287,7 +287,7 @@ export default function LandingPage() {
         {/* ------------------------------ HOW IT WORKS ------------------------------ */}
         <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
           <div className="max-w-2xl">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9d8fff]">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5b48f5]">
               How it works
             </p>
             <h2 className="mt-3 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
@@ -308,7 +308,7 @@ export default function LandingPage() {
                   className="group relative overflow-hidden rounded-[24px] border border-line bg-panel p-5 transition hover:border-line2 sm:p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
                       <Icon className="h-[18px] w-[18px]" />
                     </span>
                     <span className="font-mono text-[11px] tracking-[0.1em] text-mute">{s.n}</span>
@@ -326,7 +326,7 @@ export default function LandingPage() {
         {/* ------------------------------ INSIDE THE APP ------------------------------ */}
         <section id="inside" className="scroll-mt-24 pt-16 sm:pt-24">
           <div className="mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9d8fff]">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5b48f5]">
               Inside the app
             </p>
             <h2 className="mx-auto mt-3 max-w-3xl font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
@@ -363,8 +363,8 @@ export default function LandingPage() {
               },
             ].map((p) => (
               <div key={p.src} className="w-[214px] shrink-0 snap-center sm:w-[228px]">
-                <div className="rounded-[38px] border-[6px] border-[#26263a] bg-[#111119] shadow-[0_34px_64px_-30px_rgba(0,0,0,0.9)]">
-                  <div className="aspect-[390/844] overflow-hidden rounded-[32px] bg-[#08080f]">
+                <div className="rounded-[38px] border-[6px] border-[#26263a] bg-[#ffffff] shadow-[0_34px_64px_-30px_rgba(0,0,0,0.9)]">
+                  <div className="aspect-[390/844] overflow-hidden rounded-[32px] bg-[#f6f5fb]">
                     <Image
                       src={p.src}
                       alt={`${p.title} screen in the CRUX app`}
@@ -397,7 +397,7 @@ export default function LandingPage() {
                   href={l.href}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-[12.5px] font-medium text-dim transition hover:border-line2 hover:text-fg"
                 >
-                  <Icon className="h-3.5 w-3.5 text-[#9d8fff]" /> {l.label}
+                  <Icon className="h-3.5 w-3.5 text-[#5b48f5]" /> {l.label}
                   <ArrowUpRight className="h-3 w-3" />
                 </Link>
               );
@@ -408,7 +408,7 @@ export default function LandingPage() {
         {/* --------------------------------- FEATURES --------------------------------- */}
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
           <div className="max-w-2xl">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9d8fff]">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5b48f5]">
               What makes it different
             </p>
             <h2 className="mt-3 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
@@ -423,7 +423,7 @@ export default function LandingPage() {
                   key={f.title}
                   className="rounded-[24px] border border-line bg-panel p-5 transition hover:border-line2"
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-[#0d0d15] text-[#9d8fff]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-[#f4f2fc] text-[#5b48f5]">
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <h3 className="mt-4 font-display text-[17px] font-semibold tracking-[-0.01em] text-fg">
@@ -438,9 +438,9 @@ export default function LandingPage() {
 
         {/* ------------------------------- CENTAUR DATA ------------------------------- */}
         <section id="data" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
-          <div className="grid gap-8 rounded-[32px] border border-line bg-[linear-gradient(150deg,#12121e_0%,#13131c_55%,#101018_100%)] p-6 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-10">
+          <div className="grid gap-8 rounded-[32px] border border-line bg-[linear-gradient(150deg,#ffffff_0%,#ffffff_55%,#f8f7ff_100%)] p-6 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-10">
             <div>
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9d8fff]">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#5b48f5]">
                 Driven by Centaur API v2
               </p>
               <h2 className="mt-3 font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] text-fg sm:text-[36px]">
@@ -456,7 +456,7 @@ export default function LandingPage() {
                   (chip) => (
                     <span
                       key={chip}
-                      className="rounded-full border border-line bg-black/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-dim"
+                      className="rounded-full border border-line bg-[#f1efff] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-dim"
                     >
                       {chip}
                     </span>
@@ -477,14 +477,14 @@ export default function LandingPage() {
 
         {/* --------------------------------- CTA BAND --------------------------------- */}
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[32px] border border-[#332d6b] bg-[linear-gradient(135deg,#151331_0%,#12111f_55%,#111119_100%)] p-7 sm:p-10">
+          <div className="relative overflow-hidden rounded-[32px] border border-[#d3ccf5] bg-[linear-gradient(135deg,#f0edff_0%,#f6f4ff_55%,#ffffff_100%)] p-7 sm:p-10">
             <span
               aria-hidden
               className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#5b48f5]/[0.24] blur-3xl"
             />
             <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9d8fff]">
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5b48f5]">
                   <Skull className="h-3.5 w-3.5" /> Thesis Graveyard
                 </div>
                 <h2 className="mt-3 max-w-2xl font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-fg sm:text-[36px]">
@@ -497,7 +497,7 @@ export default function LandingPage() {
               </div>
               <Link
                 href="/app"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
               >
                 Open the app <ArrowRight className="h-4 w-4" />
               </Link>
@@ -515,7 +515,7 @@ export default function LandingPage() {
       <footer className="mx-auto mt-14 max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 border-t border-line pt-7 sm:flex-row">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
               <LogoMark className="h-[15px] w-[15px]" />
             </span>
             <span className="text-[12.5px] text-mute">

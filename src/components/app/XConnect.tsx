@@ -132,7 +132,7 @@ export function XConnectPanel({
                 <span className="truncate font-display text-[18px] font-semibold tracking-tight text-fg">
                   {profile.name}
                 </span>
-                <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#6fd6a7]/15 text-[#83deb7]">
+                <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#6fd6a7]/15 text-[#0a7a57]">
                   <Check className="h-3 w-3" strokeWidth={3} />
                 </span>
               </div>
@@ -187,7 +187,7 @@ export function XConnectPanel({
     <div className="space-y-4">
       {phase === "loading" ? (
         <div className="flex flex-col items-center justify-center rounded-[24px] border border-line bg-panel px-5 py-12 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#5b48f5]/15 text-[#9d8fff]">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#5b48f5]/15 text-[#5b48f5]">
             <LoaderCircle className="h-6 w-6 animate-spin" />
           </span>
           <p className="mt-4 font-display text-[16px] font-semibold text-fg">
@@ -224,7 +224,7 @@ export function XConnectPanel({
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-[16px] border border-line bg-[#0d0d15] px-3 py-2.5">
+              <div className="rounded-[16px] border border-line bg-[#f4f2fc] px-3 py-2.5">
                 <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
                   30D win rate
                 </div>
@@ -234,7 +234,7 @@ export function XConnectPanel({
                     : "—"}
                 </div>
               </div>
-              <div className="rounded-[16px] border border-line bg-[#0d0d15] px-3 py-2.5">
+              <div className="rounded-[16px] border border-line bg-[#f4f2fc] px-3 py-2.5">
                 <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
                   Scored 30D
                 </div>
@@ -242,7 +242,7 @@ export function XConnectPanel({
                   {result.performance?.scoredCount ?? "—"}
                 </div>
               </div>
-              <div className="rounded-[16px] border border-line bg-[#0d0d15] px-3 py-2.5">
+              <div className="rounded-[16px] border border-line bg-[#f4f2fc] px-3 py-2.5">
                 <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
                   Live theses
                 </div>
@@ -284,7 +284,7 @@ export function XConnectPanel({
           <button
             type="button"
             onClick={() => importAccount(result)}
-            className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99]"
+            className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
           >
             Import @{result.profile.handle}
           </button>
@@ -304,7 +304,7 @@ export function XConnectPanel({
       ) : (
         <div className="space-y-3">
           <form onSubmit={onSubmit} className="space-y-3">
-            <label className="flex h-[52px] items-center gap-2 rounded-full border border-line bg-panel px-4 transition focus-within:border-[#6d5cff]/50">
+            <label className="flex h-[52px] items-center gap-2 rounded-full border border-line bg-panel px-4 transition focus-within:border-[#4a38e0]/50">
               <span className="font-mono text-[15px] text-mute">@</span>
               <input
                 ref={inputRef}
@@ -321,7 +321,7 @@ export function XConnectPanel({
               <button
                 type="submit"
                 aria-label="Look up X account"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white transition hover:bg-[#6d5cff] active:scale-95 disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white transition hover:bg-[#4a38e0] active:scale-95 disabled:opacity-50"
                 disabled={!handle.trim()}
               >
                 <ArrowRight className="h-4 w-4" />
@@ -333,7 +333,7 @@ export function XConnectPanel({
 
           <div className="rounded-[20px] border border-line bg-panel/60 px-4 py-3.5">
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#83deb7]" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0a7a57]" />
               <p className="text-[12px] leading-relaxed text-mute">
                 Uses Centaur&apos;s tracked X directory — public profile, audience and 30D track
                 record only. No X login, no posting, no DMs. If a handle isn&apos;t tracked yet,

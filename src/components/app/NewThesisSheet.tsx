@@ -110,7 +110,7 @@ function NewThesisInner() {
   return (
     <div className="space-y-4">
       <form onSubmit={submit}>
-        <div className="rounded-[22px] border border-line bg-[#0d0d15] p-3 transition focus-within:border-[#6d5cff]/45">
+        <div className="rounded-[22px] border border-line bg-[#f4f2fc] p-3 transition focus-within:border-[#4a38e0]/45">
           <textarea
             ref={areaRef}
             value={text}
@@ -125,7 +125,7 @@ function NewThesisInner() {
             <button
               type="submit"
               disabled={phase === "loading"}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98] disabled:opacity-60"
             >
               {phase === "loading" ? (
                 <>
@@ -165,7 +165,7 @@ function NewThesisInner() {
       {phase === "loading" && (
         <div className="space-y-2.5 rounded-[22px] border border-line bg-panel p-4">
           <div className="flex items-center gap-2 text-[12.5px] text-mute">
-            <LoaderCircle className="h-4 w-4 animate-spin text-[#9d8fff]" />
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#5b48f5]" />
             Ranking live Centaur theses against your sentence…
           </div>
           <div className="h-16 animate-pulse rounded-[16px] bg-panel2" />
@@ -177,7 +177,7 @@ function NewThesisInner() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[12.5px] text-dim">
-              <Sparkles className="h-4 w-4 text-[#9d8fff]" />
+              <Sparkles className="h-4 w-4 text-[#5b48f5]" />
               {result.matchedCount > 0
                 ? `${result.matchedCount} live ${result.matchedCount === 1 ? "thesis" : "theses"} line up with your belief`
                 : "No live thesis matches that sentence yet"}
@@ -204,7 +204,7 @@ function NewThesisInner() {
                   key={m.thesisId}
                   className={
                     idx === 0
-                      ? "rounded-[22px] border border-[#332d6b] bg-[#14122b] p-4"
+                      ? "rounded-[22px] border border-[#d3ccf5] bg-[#f3f0ff] p-4"
                       : "rounded-[22px] border border-line bg-panel p-4"
                   }
                 >
@@ -224,7 +224,7 @@ function NewThesisInner() {
                         </div>
                       )}
                     </div>
-                    <span className="shrink-0 rounded-full border border-line bg-panel2 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9d8fff]">
+                    <span className="shrink-0 rounded-full border border-line bg-panel2 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#5b48f5]">
                       {STRENGTH_LABEL[m.strength]}
                     </span>
                   </div>
@@ -235,10 +235,10 @@ function NewThesisInner() {
                     {m.statement}
                   </p>
                   {m.wrongIf && (
-                    <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#3e2626] bg-[#201415] px-3 py-2 text-[11.5px] leading-snug text-[#ffb0aa]">
+                    <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#f0c9ce] bg-[#fff5f5] px-3 py-2 text-[11.5px] leading-snug text-[#a8283c]">
                       <Target className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span>
-                        <span className="font-semibold text-[#ff9c96]">Wrong if: </span>
+                        <span className="font-semibold text-[#d23c50]">Wrong if: </span>
                         {m.wrongIf}
                       </span>
                     </div>
@@ -247,7 +247,7 @@ function NewThesisInner() {
                     <Link
                       href={`/terminal?asset=${m.assetId}&thesis=${m.thesisId}`}
                       onClick={closeNewThesis}
-                      className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#9d8fff] hover:underline"
+                      className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#5b48f5] hover:underline"
                     >
                       Explore this thesis in the terminal <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -262,7 +262,7 @@ function NewThesisInner() {
               type="button"
               onClick={save}
               disabled={saved}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3 text-[13.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.99]"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3 text-[13.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
             >
               {saved ? <Check className="h-4 w-4" /> : <BookmarkPlus className="h-4 w-4" />}
               {result.matches.length > 0 ? "Add to My theses & follow" : "Save as a premise"}

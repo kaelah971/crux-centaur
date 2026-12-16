@@ -188,7 +188,7 @@ function UniversePanel({
         <span className="font-mono text-[10px] text-mute">{counts.all} loaded</span>
       </div>
 
-      <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-line bg-[#0d0d15] px-3">
+      <div className="mt-3 flex h-9 items-center gap-2 rounded-full border border-line bg-[#f4f2fc] px-3">
         <Search className="h-3.5 w-3.5 shrink-0 text-mute" />
         <input
           value={query}
@@ -210,7 +210,7 @@ function UniversePanel({
               "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium leading-none transition",
               filter === f.key
                 ? "border-[#5b48f5] bg-[#5b48f5] text-white"
-                : "border-line bg-[#0d0d15] text-dim hover:border-line2 hover:text-fg",
+                : "border-line bg-[#f4f2fc] text-dim hover:border-line2 hover:text-fg",
             )}
           >
             {f.label}
@@ -237,8 +237,8 @@ function UniversePanel({
                 className={cx(
                   "flex w-full items-center gap-2.5 rounded-[15px] border px-2.5 py-2.5 text-left transition",
                   active
-                    ? "border-[#37317a] bg-[#161431]"
-                    : "border-transparent hover:border-line hover:bg-[#101019]",
+                    ? "border-[#d9d3f5] bg-[#f0edff]"
+                    : "border-transparent hover:border-line hover:bg-[#ffffff]",
                 )}
               >
                 <TickerAvatar symbol={a.asset.symbol} size="xs" />
@@ -258,7 +258,7 @@ function UniversePanel({
                   <span
                     className={cx(
                       "block font-mono text-[11px] font-semibold",
-                      !isNum(open) ? "text-mute" : open >= 0 ? "text-[#83deb7]" : "text-[#ff9c96]",
+                      !isNum(open) ? "text-mute" : open >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
                     )}
                   >
                     {isNum(open) ? fmtPct(open, 1) : "—"}
@@ -477,7 +477,7 @@ export function TerminalClient({
           <button
             type="button"
             onClick={() => openNewThesis()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
             <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
           </button>
@@ -517,8 +517,8 @@ export function TerminalClient({
                   active
                     ? "opacity-70"
                     : (v ?? 0) >= 0
-                      ? "text-[#83deb7]"
-                      : "text-[#ff9c96]",
+                      ? "text-[#0a7a57]"
+                      : "text-[#d23c50]",
                 )}
               >
                 {isNum(v) ? fmtPct(v, 1) : "—"}
@@ -549,7 +549,7 @@ export function TerminalClient({
         {/* Main terminal */}
         <div className="min-w-0 space-y-4">
           {/* Asset header */}
-          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#12121e_0%,#13131c_55%,#101018_100%)] p-4 sm:p-5">
+          <section className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(150deg,#ffffff_0%,#ffffff_55%,#f8f7ff_100%)] p-4 sm:p-5">
             <span
               aria-hidden
               className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#5b48f5]/[0.15] blur-3xl"
@@ -574,11 +574,11 @@ export function TerminalClient({
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <RegimeTag regime={selected.regime.regime} />
-                  <span className="rounded-full border border-line bg-black/20 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
+                  <span className="rounded-full border border-line bg-[#f1efff] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
                     {marketLabel}
                   </span>
                   {selected.regime.trapSide && (
-                    <span className="rounded-full border border-[#4a2a2a] bg-[#211314] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#ff9c96]">
+                    <span className="rounded-full border border-[#f1c9cd] bg-[#fff1f2] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#d23c50]">
                       trap side · {selected.regime.trapSide}
                     </span>
                   )}
@@ -592,11 +592,11 @@ export function TerminalClient({
                 className={cx(
                   "flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-medium transition active:scale-[0.97]",
                   watched
-                    ? "border-[#37317a] bg-[#151331] text-[#9d8fff]"
-                    : "border-line bg-black/20 text-dim hover:border-line2 hover:text-fg",
+                    ? "border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]"
+                    : "border-line bg-[#f1efff] text-dim hover:border-line2 hover:text-fg",
                 )}
               >
-                <Bookmark className={cx("h-3.5 w-3.5", watched && "fill-[#9d8fff]")} />
+                <Bookmark className={cx("h-3.5 w-3.5", watched && "fill-[#5b48f5]")} />
                 <span className="hidden sm:inline">{watched ? "Watching" : "Watch"}</span>
               </button>
             </div>
@@ -622,7 +622,7 @@ export function TerminalClient({
                 <div
                   className={cx(
                     "mt-1 font-display text-[23px] font-semibold leading-none tracking-tight",
-                    !isNum(openReturn) ? "text-mute" : openReturn >= 0 ? "text-[#83deb7]" : "text-[#ff9c96]",
+                    !isNum(openReturn) ? "text-mute" : openReturn >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
                   )}
                 >
                   {isNum(openReturn) ? fmtPct(openReturn, 1) : "—"}
@@ -679,14 +679,14 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-black/20 px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#f1efff] px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
                     >
                       Read thesis
                     </button>
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "gate")}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" /> Open gate
                     </button>
@@ -695,7 +695,7 @@ export function TerminalClient({
                   <button
                     type="button"
                     onClick={() => openNewThesis()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief on {selected.asset.symbol}
                   </button>
@@ -715,7 +715,7 @@ export function TerminalClient({
                     What Centaur sees
                   </h3>
                 </div>
-                <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                   live inputs
                 </span>
               </div>
@@ -737,7 +737,7 @@ export function TerminalClient({
                         {d.label}
                       </span>
                       {d.active ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#83deb7]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#0a7a57]">
                           <Check className="h-3 w-3" /> flagged
                         </span>
                       ) : (
@@ -758,7 +758,7 @@ export function TerminalClient({
                       <div className="mt-2 flex items-center gap-2">
                         <div className="h-1 flex-1 overflow-hidden rounded-full bg-line/70">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#5b48f5]/70 to-[#9d8fff]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#5b48f5]/70 to-[#6a58ff]"
                             style={{ width: `${Math.max(6, d.strength * 100)}%` }}
                           />
                         </div>
@@ -786,16 +786,16 @@ export function TerminalClient({
                       <MonoTag>Top live thesis · #{top.id}</MonoTag>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <SideChip side={top.side} />
-                        <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                        <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                           {top.category ?? "Thesis"}
                         </span>
                         {top.horizon && (
-                          <span className="rounded-full border border-line bg-[#0d0d15] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                          <span className="rounded-full border border-line bg-[#f4f2fc] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                             {top.horizon}
                           </span>
                         )}
                         {top.hasDebate && (
-                          <span className="rounded-full border border-[#2b3448] bg-[#161c28] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#9bbcff]">
+                          <span className="rounded-full border border-[#c9d8f6] bg-[#eef4ff] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#2f5fb3]">
                             debate
                           </span>
                         )}
@@ -818,19 +818,19 @@ export function TerminalClient({
 
                   <div className="mt-4 space-y-2.5">
                     {top.mustBeTrue && (
-                      <div className="rounded-[16px] border border-line bg-[#0d0d15] p-3.5">
-                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#83deb7]">
+                      <div className="rounded-[16px] border border-line bg-[#f4f2fc] p-3.5">
+                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#0a7a57]">
                           Must be true
                         </div>
                         <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/90">{top.mustBeTrue}</p>
                       </div>
                     )}
                     {top.wrongIf && (
-                      <div className="rounded-[16px] border border-[#3e2626] bg-[#201415] p-3.5">
-                        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#ff9c96]">
+                      <div className="rounded-[16px] border border-[#f0c9ce] bg-[#fff5f5] p-3.5">
+                        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#d23c50]">
                           <Target className="h-3 w-3" /> Wrong if · kill-switch trigger
                         </div>
-                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#f0c7c3]">{top.wrongIf}</p>
+                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8a3340]">{top.wrongIf}</p>
                       </div>
                     )}
                   </div>
@@ -838,7 +838,7 @@ export function TerminalClient({
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-mute">
                     <span>{fmtCompact(top.voices)} voices</span>
                     <span>importance {Math.round(top.importance)}</span>
-                    <span className="text-[#83deb7]">{top.status}</span>
+                    <span className="text-[#0a7a57]">{top.status}</span>
                     {selected.thesisCount > 1 && (
                       <span>+{selected.thesisCount - 1} more live theses on {selected.asset.symbol}</span>
                     )}
@@ -848,14 +848,14 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "thesis")}
-                      className="rounded-full border border-line bg-[#0d0d15] px-4 py-3 text-[12.5px] font-semibold text-fg transition hover:border-line2"
+                      className="rounded-full border border-line bg-[#f4f2fc] px-4 py-3 text-[12.5px] font-semibold text-fg transition hover:border-line2"
                     >
                       Explore thesis
                     </button>
                     <button
                       type="button"
                       onClick={() => void fetchBundle(selected.asset.id, top.id, "overview")}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-3 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff] active:scale-[0.98]"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-3 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.98]"
                     >
                       Open Gatekeeper <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -876,7 +876,7 @@ export function TerminalClient({
                     <button
                       type="button"
                       onClick={() => openNewThesis()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
                     </button>
@@ -895,7 +895,7 @@ export function TerminalClient({
           {/* Rules strip */}
           <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-line bg-panel px-4 py-3.5">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#37317a] bg-[#151331] text-[#9d8fff]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -912,7 +912,7 @@ export function TerminalClient({
             </div>
             <Link
               href="/portfolio?tab=rules"
-              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#9d8fff] hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
             >
               Tune rules <ChevronRight className="h-3.5 w-3.5" />
             </Link>

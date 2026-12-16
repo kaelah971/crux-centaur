@@ -153,7 +153,7 @@ export function SearchClient({
         <div
           className={cx(
             "font-mono text-[12px] font-semibold",
-            !isNum(a.openReturn) ? "text-mute" : a.openReturn >= 0 ? "text-[#83deb7]" : "text-[#ff9c96]",
+            !isNum(a.openReturn) ? "text-mute" : a.openReturn >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
           )}
         >
           {isNum(a.openReturn) ? fmtPct(a.openReturn, 1) : "—"}
@@ -209,7 +209,7 @@ export function SearchClient({
       </div>
 
       {/* Search bar */}
-      <div className="mt-5 flex h-[56px] items-center gap-3 rounded-full border border-line bg-panel px-5 transition focus-within:border-[#6d5cff]/45">
+      <div className="mt-5 flex h-[56px] items-center gap-3 rounded-full border border-line bg-panel px-5 transition focus-within:border-[#4a38e0]/45">
         <Search className="h-[19px] w-[19px] shrink-0 text-mute" />
         <input
           autoFocus
@@ -249,7 +249,7 @@ export function SearchClient({
           ))}
           <Link
             href="/theses?view=my&tab=saved"
-            className="ml-auto hidden items-center gap-1 text-[12px] font-medium text-[#9d8fff] hover:underline sm:inline-flex"
+            className="ml-auto hidden items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline sm:inline-flex"
           >
             Open My theses <ArrowUpRight className="h-3 w-3" />
           </Link>
@@ -368,7 +368,7 @@ export function SearchClient({
                 <div className="mt-2.5">
                   {tradersState === "loading" && (
                     <div className="flex items-center gap-2 rounded-[18px] border border-line bg-panel px-4 py-3.5 text-[12.5px] text-mute">
-                      <LoaderCircle className="h-4 w-4 animate-spin text-[#9d8fff]" />
+                      <LoaderCircle className="h-4 w-4 animate-spin text-[#5b48f5]" />
                       Searching Centaur&apos;s X directory for “{traderTerm}”…
                     </div>
                   )}
@@ -471,7 +471,7 @@ export function SearchClient({
             )}
             {showTraderResults && tradersState === "loading" && (
               <div className="flex items-center gap-2 rounded-[18px] border border-line bg-panel px-4 py-3.5 text-[12.5px] text-mute">
-                <LoaderCircle className="h-4 w-4 animate-spin text-[#9d8fff]" />
+                <LoaderCircle className="h-4 w-4 animate-spin text-[#5b48f5]" />
                 Searching Centaur&apos;s X directory for “{traderTerm}”…
               </div>
             )}

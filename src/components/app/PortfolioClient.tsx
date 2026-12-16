@@ -205,7 +205,7 @@ export function PortfolioClient({
           <button
             type="button"
             onClick={() => openNewThesis()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
             <Sparkles className="h-3.5 w-3.5 text-white" /> State a belief
           </button>
@@ -222,8 +222,8 @@ export function PortfolioClient({
       {/* ================================ PAPER BOOK ================================ */}
       {tab === "paper" && (
         <div className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-start gap-3 rounded-[22px] border border-[#332d6b] bg-[linear-gradient(140deg,#14122b_0%,#13131c_75%)] px-4 py-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#37317a] bg-[#1a1738] text-[#9d8fff]">
+          <div className="flex flex-wrap items-start gap-3 rounded-[22px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f3f0ff_0%,#ffffff_75%)] px-4 py-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ export function PortfolioClient({
           {/* Rules bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-panel px-4 py-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[#37317a] bg-[#151331] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#9d8fff]">
+              <span className="rounded-full border border-[#d9d3f5] bg-[#f0edff] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5b48f5]">
                 {rulesLabel(rules.presetId)} rules
               </span>
               <span className="truncate text-[12px] text-mute">{rulesSummary(rules.policy)}</span>
@@ -255,7 +255,7 @@ export function PortfolioClient({
             <button
               type="button"
               onClick={() => selectTab("rules")}
-              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#9d8fff] hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
             >
               Tune rules <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -305,8 +305,8 @@ export function PortfolioClient({
                 </div>
               )}
               {suggestState === "error" && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#4a2a2a] bg-[#201415] px-4 py-4">
-                  <p className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-[#ffb0aa]">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#f1c9cd] bg-[#fff5f5] px-4 py-4">
+                  <p className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-[#a8283c]">
                     Could not evaluate live theses right now: {suggestError ?? "request failed"}.
                   </p>
                   <button
@@ -330,7 +330,7 @@ export function PortfolioClient({
                   <button
                     type="button"
                     onClick={() => selectTab("rules")}
-                    className="mt-4 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+                    className="mt-4 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
                   >
                     Tune rules
                   </button>
@@ -355,7 +355,7 @@ export function PortfolioClient({
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             <RegimeTag regime={s.regime} short />
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#254237] bg-[#12241e] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#83deb7]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#bfe7d6] bg-[#eefbf5] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#0a7a57]">
                               <Check className="h-2.5 w-2.5" /> Passes
                             </span>
                           </div>
@@ -436,7 +436,7 @@ export function PortfolioClient({
                       <span
                         className={cx(
                           "hidden shrink-0 font-mono text-[11.5px] font-semibold sm:block",
-                          !isNum(a.openReturn) ? "text-mute" : a.openReturn >= 0 ? "text-[#83deb7]" : "text-[#ff9c96]",
+                          !isNum(a.openReturn) ? "text-mute" : a.openReturn >= 0 ? "text-[#0a7a57]" : "text-[#d23c50]",
                         )}
                       >
                         {isNum(a.openReturn) ? fmtPct(a.openReturn, 1) : "—"}
@@ -450,9 +450,9 @@ export function PortfolioClient({
                       }}
                       aria-label={`Remove ${a.symbol} from Watchlist`}
                       title="Remove from Watchlist"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-[#9d8fff] transition hover:border-line2"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-[#5b48f5] transition hover:border-line2"
                     >
-                      <Bookmark className="h-3.5 w-3.5 fill-[#9d8fff]" />
+                      <Bookmark className="h-3.5 w-3.5 fill-[#5b48f5]" />
                     </button>
                   </div>
                 ))}
@@ -525,12 +525,12 @@ export function PortfolioClient({
                     armed — the client is never trusted.
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#37317a] bg-[#151331] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#9d8fff]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d9d3f5] bg-[#f0edff] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5b48f5]">
                   {rulesLabel(rules.presetId)}
                 </span>
               </div>
 
-              <div className="mt-4 rounded-[20px] border border-line bg-[#101018] p-3.5 sm:p-4">
+              <div className="mt-4 rounded-[20px] border border-line bg-[#f8f7ff] p-3.5 sm:p-4">
                 <GuardrailControls
                   policy={rules.policy}
                   presetId={rules.presetId}
@@ -587,8 +587,8 @@ export function PortfolioClient({
                 ].map((c) => {
                   const Icon = c.icon;
                   return (
-                    <div key={c.title} className="rounded-[18px] border border-line bg-[#101018] p-3.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-panel text-[#9d8fff]">
+                    <div key={c.title} className="rounded-[18px] border border-line bg-[#f8f7ff] p-3.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5]">
                         <Icon className="h-4 w-4" />
                       </span>
                       <h3 className="mt-3 font-display text-[13.5px] font-semibold text-fg">
@@ -619,7 +619,7 @@ export function PortfolioClient({
                     Tuned profile
                   </h2>
                 </div>
-                <span className="rounded-full border border-line bg-[#101018] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                <span className="rounded-full border border-line bg-[#f8f7ff] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
                   {profile.mode === "tuned" ? "Tuned" : "Neutral"}
                 </span>
               </div>
@@ -643,7 +643,7 @@ export function PortfolioClient({
                       profile.narratives.map((id) => (
                         <span
                           key={id}
-                          className="rounded-full border border-line bg-[#101018] px-2.5 py-1 text-[11.5px] text-dim"
+                          className="rounded-full border border-line bg-[#f8f7ff] px-2.5 py-1 text-[11.5px] text-dim"
                         >
                           {TOPICS.find((t) => t.id === id)?.label ?? id}
                         </span>
@@ -670,7 +670,7 @@ export function PortfolioClient({
                 <button
                   type="button"
                   onClick={() => reopenOnboarding()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#101018] px-4 py-2 text-[12.5px] font-medium text-fg transition hover:border-line2"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#f8f7ff] px-4 py-2 text-[12.5px] font-medium text-fg transition hover:border-line2"
                 >
                   <Settings2 className="h-3.5 w-3.5" /> Retune set-up
                 </button>
@@ -731,7 +731,7 @@ export function PortfolioClient({
                   <button
                     type="button"
                     onClick={() => openXConnect("profile")}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#6d5cff]"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
                   >
                     <XGlyph className="h-3.5 w-3.5" /> Connect X
                   </button>
@@ -752,7 +752,7 @@ export function PortfolioClient({
       {tab === "ledger" && (
         <div className="mt-4 space-y-4">
           <div className="flex flex-wrap items-start gap-3 rounded-[22px] border border-line bg-panel px-4 py-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-[#101018] text-[#9d8fff]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-[#f8f7ff] text-[#5b48f5]">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
