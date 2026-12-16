@@ -9,6 +9,8 @@ CRUX is a **pre-trade permission gate** and **thesis invalidation monitor** for 
 - **Stack:** Next.js 16.5 (App Router) · TypeScript strict · Tailwind CSS v4 · Vitest · Vercel Functions + private Vercel Blob
 - **Tests:** 25 passing (`npm test`) — deterministic engines, policy gate, kill-switch, and Centaur's published webhook signature vectors
 
+![CRUX landing page](docs/screenshots/00-landing.png)
+
 ![CRUX Radar & Gatekeeper](docs/screenshots/01-radar-gate.png)
 
 ---
@@ -26,7 +28,8 @@ Centaur turns public trader activity into structured data: crowd and leader posi
 
 | Page | What a visitor does | Centaur reads behind it |
 | --- | --- | --- |
-| **`/` Radar & Gate** | Scans live crowded/divergent assets, inspects the thesis, its bull-vs-bear debate, backer holdings and lead-backer track record, then runs the deterministic guardrail gate: **APPROVED** or **BLOCKED**, with every rule's actual value, threshold and reason. | `GET /v2/signals/crowd-fade`, `/v2/signals/smart-money`, `/v2/signals/early-opportunities`, `/v2/signals/specialist-ideas`, `/v2/signals/trending`, `GET /v2/theses`, `GET /v2/assets/{id}/theses`, `GET /v2/theses/{id}`, `GET /v2/traders/stats`, `GET /v2/assets` |
+| **`/` Landing** | Hero, live signal counts, "live right now" trap/stealth preview cards (deep-linked into the gate), how-it-works and feature grid — all server-rendered from the same live reads. | `GET /v2/signals/*`, `GET /v2/theses`, `GET /v2/assets` |
+| **`/app` Radar & Gate** | Scans live crowded/divergent assets, inspects the thesis, its bull-vs-bear debate, backer holdings and lead-backer track record, then runs the deterministic guardrail gate: **APPROVED** or **BLOCKED**, with every rule's actual value, threshold and reason. | `GET /v2/signals/crowd-fade`, `/v2/signals/smart-money`, `/v2/signals/early-opportunities`, `/v2/signals/specialist-ideas`, `/v2/signals/trending`, `GET /v2/theses`, `GET /v2/assets/{id}/theses`, `GET /v2/theses/{id}`, `GET /v2/traders/stats`, `GET /v2/assets` |
 | **`/watchbook` Kill-Switch Watchbook** | Each armed ticket is a **paper watch** on one thesis. It snapshots the backer count, the backers who actually hold a position, leadership direction and the wrong-if condition. **Sync live** re-reads Centaur and moves the ticket `ARMED → WARNING → KILL_SWITCH_TRIGGERED`; **Stress-test** runs a clearly labelled deterministic what-if exodus. | `GET /v2/theses/{id}` (no-cache), `GET /v2/signals/smart-money` |
 | **`/ledger` Proof Ledger** | Every refusal, approval, override, fired kill-switch and closed ticket is recorded with its evidence snapshot, full rule breakdown, source links and Centaur `requestId`. Also shows the **Thesis Graveyard** (real recently ended theses with citations) and the **Centaur webhook channel** (registered endpoint + verified deliveries). | `GET /v2/theses?state=ended`, `GET /v2/webhooks`, inbound signed `thesis.ended` / `positioning.*` deliveries |
 
@@ -44,7 +47,7 @@ Every setup also has a **shareable Verdict Card** (1200×630 PNG rendered on dem
 
 ### Option A — on the live deployment (2 minutes)
 
-Open **https://crux-centaur.vercel.app**.
+Open **https://crux-centaur.vercel.app** (landing) and click **Open Radar & Gate** — or go straight to **https://crux-centaur.vercel.app/app**. On desktop the app has a collapsible sidebar; on mobile it uses a bottom tab bar (Home · Radar · Watchbook · Ledger). Tapping a radar card on mobile scrolls you straight to the Gatekeeper sheet.
 
 | # | Do this | See this |
 | --- | --- | --- |

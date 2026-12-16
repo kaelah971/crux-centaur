@@ -28,8 +28,8 @@ interface NavItem {
 const NAV: NavItem[] = [
   { key: "home", href: "/", label: "Home", sub: "Overview & how it works", icon: Home },
   { key: "radar", href: "/app", label: "Radar & Gate", sub: "Scan · gate · arm", icon: Radar },
-  { key: "watchbook", href: "/watchbook", label: "Kill-Switch Watchbook", sub: "Armed thesis watches", icon: ShieldAlert },
-  { key: "ledger", href: "/ledger", label: "Proof Ledger", sub: "Receipts, graveyard, webhooks", icon: BookLock },
+  { key: "watchbook", href: "/watchbook", label: "Watchbook", sub: "Kill-switch tickets", icon: ShieldAlert },
+  { key: "ledger", href: "/ledger", label: "Proof Ledger", sub: "Receipts · graveyard", icon: BookLock },
 ];
 
 export function AppShell({
