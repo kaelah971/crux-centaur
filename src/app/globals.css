@@ -36,24 +36,24 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg);
+  background-color: #f2f1f7;
   background-image:
-    radial-gradient(1100px 520px at 10% -12%, rgba(212, 255, 95, 0.05), transparent 62%),
-    radial-gradient(900px 520px at 94% -12%, rgba(122, 167, 255, 0.06), transparent 62%);
+    radial-gradient(900px 420px at 100% -8%, rgba(91, 72, 245, 0.07), transparent 62%),
+    radial-gradient(720px 380px at 0% 0%, rgba(61, 130, 246, 0.055), transparent 62%);
   background-attachment: fixed;
-  color: var(--fg);
+  color: #17151f;
   font-family: var(--font-sans);
   font-feature-settings: "ss01" on, "cv01" on;
 }
 
 ::selection {
-  background: rgba(212, 255, 95, 0.28);
-  color: #ffffff;
+  background: rgba(91, 72, 245, 0.22);
+  color: #17151f;
 }
 
 /* Thin scrollbars for scroll panes */
