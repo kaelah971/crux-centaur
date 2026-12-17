@@ -46,6 +46,29 @@ export async function POST(req: NextRequest) {
   const overrideReason =
     typeof body.overrideReason === "string" ? body.overrideReason.trim().slice(0, 600) : "";
 
+  // One open paper ticket per thesis: arming the same thesis twice just duplicates the monitor.
+  if (intent === "arm") {
+    try {
+      const pre = await readState();
+      const open = pre.tickets.find((t) => t.thesisId === thesisId && t.status !== "CLOSED");
+      if (open) {
+        return Response.json(
+          {
+            ok: false,
+            error: {
+              code: "ALREADY_ARMED",
+              message: `Already armed — ${open.direction} ${open.assetSymbol} (ticket ${open.id.slice(0, 8)}…) is open in your Paper book. Sync or close that ticket instead of arming a second copy.`,
+            },
+            ticketId: open.id,
+          },
+          { status: 409 },
+        );
+      }
+    } catch {
+      // Pre-check is best effort; the atomic check inside mutateState still guards the write.
+    }
+  }
+
   let bundle;
   try {
     bundle = await buildInspectBundle(assetId, thesisId);
@@ -207,11 +230,31 @@ export async function POST(req: NextRequest) {
       } of ${ticket.initialBackerCount} backers held at lock · ${ticket.initialBackerCount} backers snapshotted.`,
       createdAt: now,
     });
+    let duplicate: { id: string; direction: string; assetSymbol: string } | null = null;
     await mutateState((state) => {
+      const existing = state.tickets.find((t) => t.thesisId === thesisId && t.status !== "CLOSED");
+      if (existing) {
+        duplicate = { id: existing.id, direction: existing.direction, assetSymbol: existing.assetSymbol };
+        return;
+      }
       state.tickets.push(ticket);
       state.ledger.push(entry);
       appendAlert(state, alert);
     });
+    const dup = duplicate as { id: string; direction: string; assetSymbol: string } | null;
+    if (dup) {
+      return Response.json(
+        {
+          ok: false,
+          error: {
+            code: "ALREADY_ARMED",
+            message: `Already armed — ${dup.direction} ${dup.assetSymbol} (ticket ${dup.id.slice(0, 8)}…) is open in your Paper book. Sync or close that ticket instead of arming a second copy.`,
+          },
+          ticketId: dup.id,
+        },
+        { status: 409 },
+      );
+    }
     notifyTelegram(alert);
     return Response.json({ ok: true, action: "armed", ticket, entry, gate, alert }, { status: 201 });
   } catch (err) {

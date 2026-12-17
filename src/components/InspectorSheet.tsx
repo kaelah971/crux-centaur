@@ -367,6 +367,15 @@ export function InspectorSheet({
         onActionComplete?.();
         return;
       }
+      if (res.status === 409 && json?.error?.code === "ALREADY_ARMED") {
+        setFeedback({
+          tone: "err",
+          text: json.error.message,
+          href: "/portfolio?tab=paper",
+          hrefLabel: "Open paper book",
+        });
+        return;
+      }
       setFeedback({ tone: "err", text: json?.error?.message ?? "Request failed. Try again." });
     } catch (err) {
       setFeedback({ tone: "err", text: err instanceof Error ? err.message : "Network error." });

@@ -63,6 +63,18 @@ curl -s -X POST https://crux-centaur.vercel.app/api/mcp \
 - **Approved** — **Arm paper kill-switch** (snapshots backers, holdings, wrong-if and policy; logs a receipt; ticket shows up in Today and Paper book), *Re-read the trade card*, or *Not now*.
 - **After arming** — Today tab watches it: **Sync live** re-reads Centaur, signed webhooks auto-fire on `thesis.ended`, a warning or fired kill-switch shows the exact reason. When the reason is dead (or you want to archive), open the full ticket → **Close** → exit snapshot is stored → it moves into the **Paper track record** (open/closed return, BTC benchmark, win rate).
 
+### What the Paper book is for
+
+Paper tickets are CRUX's **kill-switch watch on a copied trade — without placing an order**. Arming doesn't buy anything; it snapshots the live thesis, the backers, who actually held, the wrong-if and your policy at that moment, then keeps checking Centaur for you:
+
+1. **It watches the reason after you copy.** *Sync live* re-reads Centaur: thesis ended/stale, backer attrition, holding-backed backers exiting, leaders reversing. Any breach moves the ticket to WARNING or fires the kill-switch, writes a receipt and raises an alert. Signed `thesis.ended` webhooks fire matching tickets automatically.
+2. **It shows who is still in it.** Each open ticket checks the lock-time holding backers against Centaur's real `/positions/open` book ("4/4 holders still in") and shows live long/short open interest.
+3. **It lets you rehearse the exits.** *Stress-test* simulates holding-backed backers leaving (nothing is saved); *Wrong-if hit* is the manual kill-switch when the condition actually happened.
+4. **It proves the rules.** Open tickets are marked to live prices (paper return since lock) and closed tickets keep their exit snapshot — feeding the Paper track record and continuously appending receipts to the Proof Ledger. Paper only: no orders, no custody, no exchange keys.
+5. **One open ticket per thesis** — arming the same thesis again returns *"Already armed"* pointing at the existing ticket (sync, close or override that one instead of stacking 0.00% duplicates).
+
+Where: Home → **Today** is the lean live view; Portfolio → **Paper book** is the full ticket workspace (wrong-if, backer integrity, stress-test, wrong-if hit, close); Portfolio → **Track record** aggregates the results.
+
 ## The 2026 structural overhaul
 
 CRUX was rebuilt from the ground up as a belief-first trading workflow — not a one-page radar.
