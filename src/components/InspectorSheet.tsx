@@ -338,9 +338,9 @@ export function InspectorSheet({
           setRefusalLogged(true);
           setFeedback({
             tone: "ok",
-            text: "Refusal logged to the Proof Ledger.",
+            text: "Skipped — refusal receipt saved to the Proof Ledger.",
             href: "/portfolio?tab=ledger",
-            hrefLabel: "Open proof ledger",
+            hrefLabel: "Open receipt",
           });
         } else {
           setArmedTicketId(String(json.ticket?.id ?? "armed"));
@@ -349,8 +349,8 @@ export function InspectorSheet({
             tone: "ok",
             text:
               mode === "override"
-                ? "Override recorded — kill-switch ticket armed."
-                : "Kill-switch ticket armed.",
+                ? "Override recorded — paper ticket armed."
+                : "Paper kill-switch armed — watching the wrong-if.",
             href: "/portfolio?tab=paper",
             hrefLabel: "Open paper book",
           });
@@ -376,6 +376,193 @@ export function InspectorSheet({
   }
 
   const approved = gate?.verdict === "APPROVED";
+
+  const presetTitle = presetId === "custom" ? "your custom rules" : rulesLabel(presetId);
+
+  const gateActions = !thesis || !gate ? null : (
+    <div className="space-y-2.5">
+      {approved ? (
+        armedTicketId ? (
+          <div className="rounded-[24px] bg-[#0fa875]/[0.09] p-4">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0a9468]">
+              <CheckCircle2 className="h-5 w-5" /> Kill-switch armed
+            </div>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5e5b71]">
+              Now watch it in your paper book. Snapshot: {thesis.backerCount} backers · {holdingCount}{" "}
+              holding · wrong-if locked.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                href="/portfolio?tab=paper"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
+              >
+                Open paper book <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-line bg-white px-4 py-2.5 text-[13px] font-medium text-fg transition hover:border-line2"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => submit("arm", "arm")}
+              disabled={busy !== null}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3.5 text-[15px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy === "arm" ? (
+                <Loader2 className="h-4.5 w-4.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-4.5 w-4.5" />
+              )}
+              Arm paper kill-switch
+            </button>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12px]">
+              <Link
+                href={asset ? `/trade?asset=${asset.id}&thesis=${thesis.id}` : "/theses"}
+                onClick={onClose}
+                className="font-medium text-[#5b48f5] hover:underline"
+              >
+                Re-read the trade card
+              </Link>
+              <button
+                type="button"
+                onClick={onClose}
+                className="font-medium text-mute transition hover:text-fg"
+              >
+                Not now
+              </button>
+            </div>
+          </>
+        )
+      ) : (
+        <>
+          {/* Blocked: one obvious next step first */}
+          <Link
+            href="/portfolio?tab=watchlist"
+            onClick={onClose}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14.5px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.99]"
+          >
+            Find a trade that passes {presetId === "custom" ? "my rules" : presetTitle}{" "}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <p className="text-center text-[11.5px] leading-snug text-mute">
+            Your Watchlist re-ranks live Centaur theses against these rules.
+          </p>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => submit("refuse", "refuse")}
+              disabled={busy !== null || refusalLogged || armedTicketId !== null}
+              className="flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[13px] font-semibold text-fg transition hover:border-line2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy === "refuse" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : refusalLogged ? (
+                <CheckCircle2 className="h-4 w-4 text-[#0a8f68]" />
+              ) : (
+                <Ban className="h-4 w-4 text-mute" />
+              )}
+              {refusalLogged ? "Refusal logged" : "Skip & log refusal"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOverrideOpen((v) => !v)}
+              disabled={busy !== null || armedTicketId !== null}
+              className="flex items-center justify-center gap-2 rounded-full border border-dashed border-line2 bg-transparent px-4 py-3 text-[13px] font-semibold text-[#4f3ef0] transition hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
+            >
+              <Gavel className="h-4 w-4" /> Override anyway
+            </button>
+          </div>
+
+          {overrideOpen && (
+            <div className="rounded-[22px] bg-white p-4 shadow-soft">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-[14px] font-semibold text-fg">
+                  Override with a written reason
+                </h4>
+                <span className="font-mono text-[10px] text-mute">
+                  {overrideReason.trim().length}/12 min
+                </span>
+              </div>
+              <p className="mt-1 text-[11.5px] leading-snug text-mute">
+                Only if you deliberately disagree with your own rules. Your reason and all{" "}
+                {gate.blockers.length} failed rule{gate.blockers.length === 1 ? "" : "s"} are stored in
+                the Proof Ledger.
+              </p>
+              <textarea
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+                rows={3}
+                maxLength={600}
+                disabled={busy !== null}
+                placeholder="Why are you overriding your blocked rules?"
+                className="mt-2.5 w-full resize-none rounded-[18px] bg-[#f7f6fb] px-3.5 py-3 text-[13px] leading-relaxed text-fg outline-none placeholder:text-mute focus:bg-[#f3f1fa]"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => submit("arm", "override")}
+                  disabled={busy !== null || overrideReason.trim().length < 12}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {busy === "override" ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Gavel className="h-3.5 w-3.5" />
+                  )}
+                  Arm paper ticket anyway
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOverrideOpen(false)}
+                  disabled={busy !== null}
+                  className="rounded-full px-3.5 py-2.5 text-[13px] font-medium text-mute transition hover:text-fg"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {feedback && (
+        <div
+          className={cx(
+            "rounded-[18px] px-3.5 py-3 text-[12.5px] leading-relaxed",
+            feedback.tone === "ok"
+              ? "bg-[#0fa875]/[0.09] text-[#0a7a57]"
+              : "bg-[#ef4468]/[0.08] text-[#b8324f]",
+          )}
+        >
+          {feedback.text}
+          {feedback.href && (
+            <>
+              {" "}
+              <Link
+                href={feedback.href}
+                className="font-semibold text-[#4f3ef0] underline underline-offset-2"
+              >
+                {feedback.hrefLabel ?? "Open"} →
+              </Link>
+            </>
+          )}
+        </div>
+      )}
+
+      <p className="px-2 text-center text-[11px] leading-snug text-mute">
+        Paper only — no orders, no custody. Arming snapshots the thesis, backers, wrong-if and policy.
+      </p>
+    </div>
+  );
   const tabItems: { key: SheetTab; label: string }[] = [
     { key: "overview", label: "Overview" },
     { key: "thesis", label: "Thesis" },
@@ -1035,10 +1222,12 @@ export function InspectorSheet({
                         </div>
                         <p className="mt-3 text-[13px] leading-relaxed text-[#5e5b71]">
                           {approved
-                            ? `This thesis clears your ${presetLabel} guardrails. Arm the kill-switch to watch its wrong-if and backers.`
-                            : `Do not enter as-is under ${presetLabel}. Fix what failed, switch presets, or log a documented override.`}
+                            ? `Clears your ${presetLabel} guardrails. Arm the paper kill-switch to watch the wrong-if and backers.`
+                            : `Don't copy this one under ${presetLabel} rules. Skip it — or override with a written reason if you deliberately disagree.`}
                         </p>
                       </div>
+
+                      {gateActions}
 
                       {/* Guardrails */}
                       <Card>
@@ -1080,155 +1269,6 @@ export function InspectorSheet({
                         </ul>
                       </Card>
 
-                      {/* Actions */}
-                      <div className="space-y-2.5 pt-1">
-                        {approved ? (
-                          armedTicketId ? (
-                            <div className="rounded-[24px] bg-[#0fa875]/[0.09] p-4">
-                              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0a9468]">
-                                <CheckCircle2 className="h-5 w-5" /> Kill-switch armed
-                              </div>
-                              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5e5b71]">
-                                Snapshot saved: {thesis.backerCount} backers · {holdingCount}{" "}
-                                holding. Ticket{" "}
-                                <span className="font-mono text-[11px] text-fg">
-                                  {armedTicketId.slice(0, 8)}
-                                </span>
-                                .
-                              </p>
-                              <Link
-                                href="/portfolio?tab=paper"
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
-                              >
-                                Open paper book <ArrowRight className="h-3.5 w-3.5" />
-                              </Link>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => submit("arm", "arm")}
-                              disabled={busy !== null}
-                              className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3.5 text-[15px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                              {busy === "arm" ? (
-                                <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                              ) : (
-                                <ShieldCheck className="h-4.5 w-4.5" />
-                              )}
-                              Arm Kill-Switch Ticket
-                            </button>
-                          )
-                        ) : (
-                          <>
-                            <div className="grid gap-2.5 sm:grid-cols-2">
-                              <button
-                                type="button"
-                                onClick={() => submit("refuse", "refuse")}
-                                disabled={busy !== null || refusalLogged || armedTicketId !== null}
-                                className="flex items-center justify-center gap-2 rounded-full bg-[#17151f] px-4 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(23,21,31,0.6)] transition hover:bg-[#262331] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
-                              >
-                                {busy === "refuse" ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                ) : refusalLogged ? (
-                                  <CheckCircle2 className="h-4 w-4" />
-                                ) : (
-                                  <Ban className="h-4 w-4" />
-                                )}
-                                {refusalLogged ? "Refusal logged" : "Log refusal"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setOverrideOpen((v) => !v)}
-                                disabled={busy !== null || armedTicketId !== null}
-                                className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3.5 text-[14px] font-semibold text-[#4f3ef0] shadow-soft transition hover:bg-[#faf9fd] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
-                              >
-                                <Gavel className="h-4 w-4" /> Contrarian override
-                              </button>
-                            </div>
-
-                            {overrideOpen && (
-                              <Card>
-                                <div className="flex items-center justify-between gap-2">
-                                  <h4 className="text-[14px] font-semibold text-fg">
-                                    Contrarian override
-                                  </h4>
-                                  <span className="text-[11px] text-mute">
-                                    {overrideReason.trim().length}/12 min chars
-                                  </span>
-                                </div>
-                                <textarea
-                                  value={overrideReason}
-                                  onChange={(e) => setOverrideReason(e.target.value)}
-                                  rows={3}
-                                  maxLength={600}
-                                  disabled={busy !== null}
-                                  placeholder="Why are you overriding the blocked rules? This is stored with every failed rule in the Proof Ledger."
-                                  className="mt-2.5 w-full resize-none rounded-[18px] bg-[#f7f6fb] px-3.5 py-3 text-[13px] leading-relaxed text-fg outline-none placeholder:text-mute focus:bg-[#f3f1fa]"
-                                />
-                                <p className="mt-2 text-[11.5px] leading-snug text-mute">
-                                  Logged as a contrarian override with all{" "}
-                                  {gate.blockers.length} failed rule
-                                  {gate.blockers.length === 1 ? "" : "s"} attached.
-                                </p>
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => submit("arm", "override")}
-                                    disabled={
-                                      busy !== null || overrideReason.trim().length < 12
-                                    }
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                                  >
-                                    {busy === "override" ? (
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                    ) : (
-                                      <Gavel className="h-3.5 w-3.5" />
-                                    )}
-                                    Arm anyway with override
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setOverrideOpen(false)}
-                                    disabled={busy !== null}
-                                    className="rounded-full px-3.5 py-2.5 text-[13px] font-medium text-mute transition hover:text-fg"
-                                  >
-                                    Cancel
-                                  </button>
-                                </div>
-                              </Card>
-                            )}
-                          </>
-                        )}
-
-                        {feedback && (
-                          <div
-                            className={cx(
-                              "rounded-[18px] px-3.5 py-3 text-[12.5px] leading-relaxed",
-                              feedback.tone === "ok"
-                                ? "bg-[#0fa875]/[0.09] text-[#0a7a57]"
-                                : "bg-[#ef4468]/[0.08] text-[#b8324f]",
-                            )}
-                          >
-                            {feedback.text}
-                            {feedback.href && (
-                              <>
-                                {" "}
-                                <Link
-                                  href={feedback.href}
-                                  className="font-semibold text-[#4f3ef0] underline underline-offset-2"
-                                >
-                                  {feedback.hrefLabel ?? "Open"} →
-                                </Link>
-                              </>
-                            )}
-                          </div>
-                        )}
-
-                        <p className="px-2 text-center text-[11px] leading-snug text-mute">
-                          Paper ticket only — no orders, no custody. Arming snapshots the thesis,
-                          backers, wrong-if and policy; Sync live re-reads Centaur.
-                        </p>
-                      </div>
                     </>
                   )}
                 </div>

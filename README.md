@@ -53,6 +53,16 @@ curl -s -X POST https://crux-centaur.vercel.app/api/mcp \
 
 **What did NOT change:** paper tickets only; no orders, no custody; no fake data; charts stay clearly labelled Hyperliquid / Yahoo; beliefs, theses, positioning, holder checks and kill-switch triggers all come from live Centaur API v2. The autopsy prints its method, sample size and missing-series count; the paper track record prints its lock/exit snapshots and benchmark method.
 
+### What the trader does after the verdict
+
+- **Blocked** — the Gate sheet now puts the next step directly under the verdict:
+  1. **Find a trade that passes {preset}** (primary CTA) → Portfolio → Watchlist, where live Centaur theses are re-ranked against your saved rules.
+  2. **Skip & log refusal** → writes a `TRAP_BLOCKED` receipt (evidence + rule breakdown + request ID) to the Proof Ledger.
+  3. **Override anyway** → expands a written-reason box (≥ 12 chars); arming logs every failed rule + your reason as a `CONTRARIAN_OVERRIDE` receipt and flags the paper ticket.
+  4. If only **Max entry price drift** failed, the trade is simply early/chasing — wait for a pullback and re-check; the verdict recomputes from live Centaur data. Or deliberately switch preset (Explorer / Contrarian) and the same data re-verdicts instantly.
+- **Approved** — **Arm paper kill-switch** (snapshots backers, holdings, wrong-if and policy; logs a receipt; ticket shows up in Today and Paper book), *Re-read the trade card*, or *Not now*.
+- **After arming** — Today tab watches it: **Sync live** re-reads Centaur, signed webhooks auto-fire on `thesis.ended`, a warning or fired kill-switch shows the exact reason. When the reason is dead (or you want to archive), open the full ticket → **Close** → exit snapshot is stored → it moves into the **Paper track record** (open/closed return, BTC benchmark, win rate).
+
 ## The 2026 structural overhaul
 
 CRUX was rebuilt from the ground up as a belief-first trading workflow — not a one-page radar.
