@@ -1,5 +1,5 @@
-// The CRUX Trade Card — one live thesis boiled down to the 10-second decision:
-// what's the trade, am I late, who's actually in it, what kills it, and did it pass my rules.
+// The CRUX Trade Card — one live thesis reduced to the decision:
+// what's the trade, am I late, who's actually in it, what proves it wrong, and does it pass my rules.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -184,13 +184,13 @@ export function TradeCard({
           ) : null}
         </div>
 
-        {/* What kills it */}
+        {/* What proves it wrong */}
         <div className="rounded-[18px] border border-[#f1c9cd] bg-[#fff5f5] p-3.5">
           <div className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#d23c50]">
-            <Target className="h-3 w-3" /> What kills it?
+            <Target className="h-3 w-3" /> What proves it wrong?
           </div>
           <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-[#7d2536]">
-            {wrongIf || "No written wrong-if on this thesis — CRUX cannot lock a kill-switch without one."}
+            {wrongIf || "No written invalidation rule on this thesis yet — CRUX needs one to track an exit."}
           </p>
         </div>
       </div>
@@ -231,7 +231,7 @@ export function TradeCard({
               onClick={ctaOnClick}
               className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4a38e0] active:scale-[0.98]"
             >
-              {ctaLabel ?? "Copy this call"} <ArrowRight className="h-3.5 w-3.5" />
+              {ctaLabel ?? "Check this trade"} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           ) : null}
           {footer}
@@ -247,7 +247,7 @@ export function TradeReadStrip({ read }: { read: ReturnType<typeof computeTradeR
     { k: "Live price", v: read.livePrice != null ? fmtMoney(read.livePrice) : "—" },
     { k: "Avg crowd entry", v: read.avgEntry != null ? fmtMoney(read.avgEntry) : "—" },
     {
-      k: "Chase since avg entry",
+      k: "Move since avg entry",
       v: read.driftPct != null ? fmtPct(read.driftPct, 1) : "—",
       tone: read.driftTone,
     },

@@ -211,17 +211,17 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
       blockers: [
         {
           ruleId: "LIVE_THESIS_REQUIRED",
-          label: "Live structured thesis with a written wrong-if",
+          label: "Live structured thesis with a written invalidation rule",
           actual: "No structured Centaur thesis returned for this asset",
           threshold: ">= 1 live directional thesis",
           reason:
-            "BLOCKED: Centaur has no structured thesis on this asset right now, so CRUX cannot gate the trade or lock a kill-switch.",
+            "BLOCKED: Centaur has no structured thesis on this asset right now, so CRUX cannot gate the trade or record an invalidation rule.",
         },
       ],
       rules: [
         {
           ruleId: "LIVE_THESIS_REQUIRED",
-          label: "Live structured thesis with a written wrong-if",
+          label: "Live structured thesis with a written invalidation rule",
           passed: false,
           actual: "No thesis",
           threshold: ">= 1 live directional thesis",
@@ -292,7 +292,7 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
   };
 
   const note = allowed
-    ? `APPROVED under ${preset} rules (${gate.passedCount}/${gate.totalRules} checks passed). Copy with permission: arm a paper ticket with the kill-switch locked to the wrong-if.`
+    ? `APPROVED under ${preset} rules (${gate.passedCount}/${gate.totalRules} checks passed). Open a paper position tracked against the thesis and its written invalidation rule.`
     : `BLOCKED under ${preset} rules — ${blockers.length} blocker${blockers.length === 1 ? "" : "s"}: ${blockers
         .map((b) => b.ruleId)
         .join(", ")}.`;
@@ -340,7 +340,7 @@ export const GUARD_TOOL_DOCS = [
   {
     name: "crux_check_trade",
     description:
-      "Ask CRUX for permission before copying a social trade. Checks the live Centaur thesis, the user's guardrail preset (discipline, explorer, contrarian), crowd/leader positioning, entry drift and a written wrong-if. Returns APPROVED or BLOCKED with every rule, failing blockers, the wrong-if, asset-level holder counts and any open paper ticket.",
+      "Check a social trade against CRUX before copying it. Reads the live Centaur thesis, the selected guardrail preset (discipline, explorer, contrarian), crowd and leadership positioning, entry drift and a written invalidation rule. Returns APPROVED or BLOCKED with every rule, failing blockers, the invalidation rule, asset-level holder counts and any open paper position.",
     inputSchema: {
       type: "object",
       properties: {
@@ -361,15 +361,15 @@ export const GUARD_TOOL_DOCS = [
   },
   {
     name: "crux_list_tickets",
-    description: "List CRUX paper tickets (armed, warning, kill-switch triggered or closed) with their wrong-if and current state.",
+    description: "List CRUX paper positions (tracking, review, exit triggered or closed) with their invalidation rule and current state.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "crux_ticket_status",
-    description: "Get one CRUX paper ticket's detail: status, wrong-if, backer attrition, triggered reasons and live/next check info.",
+    description: "Get one CRUX paper position: status, invalidation rule, backer attrition, triggered reasons and live or next check info.",
     inputSchema: {
       type: "object",
-      properties: { ticketId: { type: "string", description: "Paper ticket id (or prefix)." } },
+      properties: { ticketId: { type: "string", description: "Paper position id (or prefix)." } },
       required: ["ticketId"],
     },
   },

@@ -9,6 +9,6 @@ export async function GET() {
     const data = await buildBacktest();
     return Response.json(data);
   } catch (err) {
-    return jsonError(500, "BACKTEST_FAILED", err instanceof Error ? err.message : "Could not build Graveyard autopsy.");
+    return jsonError(500, "BACKTEST_FAILED", err instanceof Error ? err.message : "Could not build the ended-thesis review.");
   }
 }

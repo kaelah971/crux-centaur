@@ -25,7 +25,7 @@ export const GUARDRAIL_PRESETS: PolicyPreset[] = [
   {
     id: "discipline",
     label: "Discipline",
-    tagline: "Blocks traps, requires a real track record and a written wrong-if.",
+    tagline: "Blocks the crowded side, requires a real track record and a written invalidation rule.",
     policy: {
       minSampleSize: 20,
       minWinRatePct: 45,
@@ -40,7 +40,7 @@ export const GUARDRAIL_PRESETS: PolicyPreset[] = [
   {
     id: "explorer",
     label: "Explorer",
-    tagline: "Lower track-record floors, still blocks crowded-side traps.",
+    tagline: "Lower track-record floors; still blocks the crowded side.",
     policy: {
       minSampleSize: 10,
       minWinRatePct: 35,
@@ -55,7 +55,7 @@ export const GUARDRAIL_PRESETS: PolicyPreset[] = [
   {
     id: "contrarian",
     label: "Contrarian",
-    tagline: "Allows trap-side entries; still requires a live thesis and wrong-if.",
+    tagline: "Allows entries on the crowded side; still requires a live thesis and a written invalidation rule.",
     policy: {
       minSampleSize: 10,
       minWinRatePct: 30,
@@ -137,35 +137,35 @@ export function evaluatePolicyGate(params: {
     actualDisplay: `${thesis.kind} · side ${thesis.side}`,
     thresholdDisplay: "standard thesis · long or short",
     reason: directional
-      ? "Thesis is a directional long/short argument with a defined invalidation path."
-      : `BLOCKED: ${thesis.kind === "technical" ? "Technical summary" : "Non-directional thesis"} cannot anchor a directional kill-switch.`,
+      ? "Thesis is a directional long or short argument with a defined invalidation path."
+      : `BLOCKED: ${thesis.kind === "technical" ? "Technical summary" : "Non-directional thesis"} cannot anchor a directional invalidation rule.`,
   });
 
-  // 1) Exit-Liquidity Trap check — direction aware
-  const isTrap = regime.regime === "EXIT_LIQUIDITY_TRAP";
-  const facingTrap = isTrap && regime.trapSide === (direction === "LONG" ? "long" : "short");
-  const trapBlocked = policy.blockExitLiquidityTraps && facingTrap;
+  // 1) Crowding check — direction aware
+  const isCrowded = regime.regime === "EXIT_LIQUIDITY_TRAP";
+  const facingCrowd = isCrowded && regime.trapSide === (direction === "LONG" ? "long" : "short");
+  const crowdedBlocked = policy.blockExitLiquidityTraps && facingCrowd;
   let trapReason: string;
-  if (trapBlocked) {
-    trapReason = `BLOCKED: ${asset.symbol} is an Exit-Liquidity Trap for the ${direction} side — ${regime.headline}`;
-  } else if (isTrap && !facingTrap) {
-    trapReason = `Trap flag present, but this ${direction} thesis is on the fade/leader side of the crowd, not the crowded side.`;
-  } else if (isTrap && facingTrap && !policy.blockExitLiquidityTraps) {
-    trapReason = `Trap filter is disabled — you are proceeding on the crowded side of a trap.`;
+  if (crowdedBlocked) {
+    trapReason = `BLOCKED: ${asset.symbol} is a crowded trade for the ${direction} side — ${regime.headline}`;
+  } else if (isCrowded && !facingCrowd) {
+    trapReason = `Crowding flag present, but this ${direction} thesis is on the lighter side of the crowd, not the crowded side.`;
+  } else if (isCrowded && facingCrowd && !policy.blockExitLiquidityTraps) {
+    trapReason = "Crowding filter is disabled — you are proceeding on the crowded side of this trade.";
   } else {
-    trapReason = `No crowded-side trap or leadership divergence against this ${direction} setup.`;
+    trapReason = `No crowding flag or leadership divergence against this ${direction} setup.`;
   }
   evaluations.push({
     ruleId: "EXIT_LIQUIDITY_TRAP_CHECK",
-    label: "Exit-liquidity & crowd alignment",
-    passed: !trapBlocked,
+    label: "Crowding and position alignment",
+    passed: !crowdedBlocked,
     severity: "BLOCKER",
-    actualDisplay: isTrap
-      ? `${regime.label} · trap side ${(regime.trapSide ?? "n/a").toUpperCase()} · thesis ${direction}`
+    actualDisplay: isCrowded
+      ? `${regime.label} · crowded side ${(regime.trapSide ?? "n/a").toUpperCase()} · thesis ${direction}`
       : `${regime.label} · thesis ${direction}`,
     thresholdDisplay: policy.blockExitLiquidityTraps
-      ? "No entry on the crowded side of a trap"
-      : "Trap filter disabled",
+      ? "No entry on the crowded side of a trade"
+      : "Crowding filter disabled",
     reason: trapReason,
   });
 
@@ -236,12 +236,12 @@ export function evaluatePolicyGate(params: {
   let driftActual: string;
   let driftReason: string;
   if (drift !== null && entryReference) {
-    driftActual = `${signed(drift)}% chase · avg entry ${fmtMoney(entryReference.averageEntry)} → live ${fmtMoney(
+    driftActual = `${signed(drift)}% move · avg entry ${fmtMoney(entryReference.averageEntry)} → live ${fmtMoney(
       entryReference.currentPrice,
     )} (${entryReference.source})`;
     driftReason = driftPassed
       ? `Price drift (${signed(drift)}%) is inside your +${policy.maxEntryDriftPct}% entry window.`
-      : `BLOCKED: Price has already moved ${signed(drift)}% in the ${direction} direction from the avg open entry — exceeds the +${policy.maxEntryDriftPct}% max chase.`;
+      : `BLOCKED: Price has already moved ${signed(drift)}% in the ${direction} direction from the average open entry — exceeds the +${policy.maxEntryDriftPct}% entry window.`;
   } else {
     driftActual = "No open-position price reference available";
     driftReason = "No price reference for this asset in Centaur's signal snapshot — drift check skipped (price risk not assessed).";
@@ -252,28 +252,28 @@ export function evaluatePolicyGate(params: {
     passed: driftPassed,
     severity: "BLOCKER",
     actualDisplay: driftActual,
-    thresholdDisplay: `<= +${policy.maxEntryDriftPct.toFixed(1)}% chase from avg open entry`,
+    thresholdDisplay: `<= ${policy.maxEntryDriftPct.toFixed(1)}% move from avg open entry`,
     reason: driftReason,
   });
 
-  // 6) Explicit wrong-if required
+  // 6) Written invalidation rule required
   const wrongIf = (thesis.wrongIf ?? "").trim();
   const wrongIfPassed = !policy.requireWrongIfTrigger || wrongIf.length > 0;
   let wrongIfReason: string;
   if (wrongIfPassed) {
     wrongIfReason = wrongIf.length
-      ? "Thesis carries an explicit wrong-if invalidation rule to arm the kill-switch."
-      : "Wrong-if requirement is disabled — the ticket will monitor backers and positioning only.";
+      ? "Thesis carries an explicit invalidation rule for the tracker to watch."
+      : "Invalidation rule requirement is disabled — the paper position will monitor backers and positioning only.";
   } else {
-    wrongIfReason = "BLOCKED: No structured wrong-if on this thesis — CRUX cannot arm a kill-switch without an invalidation condition.";
+    wrongIfReason = "BLOCKED: No invalidation rule on this thesis — CRUX needs a written condition to track an exit.";
   }
   evaluations.push({
     ruleId: "THESIS_WRONG_IF_REQUIRED",
-    label: "Explicit wrong-if kill-switch rule",
+    label: "Written invalidation rule",
     passed: wrongIfPassed,
     severity: "BLOCKER",
     actualDisplay: wrongIf ? `Present: "${truncate(wrongIf, 80)}"` : "Missing",
-    thresholdDisplay: policy.requireWrongIfTrigger ? ">= 1 wrong-if condition" : "Optional",
+    thresholdDisplay: policy.requireWrongIfTrigger ? ">= 1 invalidation condition" : "Optional",
     reason: wrongIfReason,
   });
 
@@ -290,7 +290,7 @@ export function evaluatePolicyGate(params: {
   } else if (thesis.end) {
     liveReason = `BLOCKED: Thesis has already ended (${endedReason ?? "ended"}).`;
   } else {
-    liveReason = `BLOCKED: Thesis is ${String(thesis.status).toUpperCase()} — only active or emerging theses can be armed.`;
+    liveReason = `BLOCKED: Thesis is ${String(thesis.status).toUpperCase()} — only active or emerging theses can be tracked.`;
   }
   evaluations.push({
     ruleId: "THESIS_LIVE_CHECK",

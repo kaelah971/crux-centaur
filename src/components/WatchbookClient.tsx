@@ -20,6 +20,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { KillSwitchEvaluation, WatchbookTicket } from "@/lib/types";
+import { plainCopy } from "@/lib/copy";
 import { simulateExodus } from "@/lib/crux-engine";
 import { fmtMoney, fmtUtcDateTime, signed, truncate } from "@/lib/format";
 import {
@@ -31,6 +32,12 @@ import {
 } from "./ui";
 
 type Action = "sync" | "close" | "manual_wrong_if";
+const STATUS_TEXT: Record<WatchbookTicket["status"], string> = {
+  ARMED: "Tracking",
+  WARNING: "Review",
+  KILL_SWITCH_TRIGGERED: "Exit triggered",
+  CLOSED: "Closed",
+};
 type Feedback = { tone: "ok" | "err"; text: string };
 type StressResult = {
   evaluation: KillSwitchEvaluation;
@@ -92,10 +99,10 @@ export function WatchbookClient({
       if (action === "sync") {
         const e = json.evaluation as KillSwitchEvaluation | undefined;
         const text = json.entry
-          ? `Synced live — ${json.ticket.status}. ${json.entry.summary}`
+          ? `Synced live — ${STATUS_TEXT[json.ticket.status as WatchbookTicket["status"]]}. ${json.entry.summary}`
           : e
-            ? `Synced live: ${json.ticket.status} · ${e.currentBackerCount}/${e.initialBackerCount} backers · ${e.currentHoldingCount}/${e.initialHoldingCount} holding.`
-            : `Synced live: ${json.ticket.status}.`;
+            ? `Synced live: ${STATUS_TEXT[json.ticket.status as WatchbookTicket["status"]]} · ${e.currentBackerCount}/${e.initialBackerCount} backers · ${e.currentHoldingCount}/${e.initialHoldingCount} holding.`
+            : `Synced live: ${STATUS_TEXT[json.ticket.status as WatchbookTicket["status"]]}.`;
         setFeedback((prev) => ({ ...prev, [ticket.id]: { tone: "ok", text } }));
       } else if (action === "manual_wrong_if") {
         setFeedback((prev) => ({
@@ -103,14 +110,14 @@ export function WatchbookClient({
           [ticket.id]: {
             tone: "ok",
             text: json.entry
-              ? "Wrong-if confirmed by you — kill-switch fired and logged."
-              : "Recorded — this ticket was already triggered.",
+              ? "Invalidation confirmed by you — exit triggered and logged."
+              : "Recorded — this position had already triggered.",
           },
         }));
       } else {
         setFeedback((prev) => ({
           ...prev,
-          [ticket.id]: { tone: "ok", text: "Ticket closed and logged to the Proof Ledger." },
+          [ticket.id]: { tone: "ok", text: "Position closed and logged to the decision log." },
         }));
       }
       router.refresh();
@@ -134,13 +141,13 @@ export function WatchbookClient({
 
   const tiles: { label: string; value: number; hint: string; tone: string }[] = [
     {
-      label: "Armed",
+      label: "Tracking",
       value: counts.ARMED,
       hint: "Watching live state",
       tone: counts.ARMED > 0 ? "text-[#0a9468]" : "text-mute",
     },
     {
-      label: "Warning",
+      label: "Review",
       value: counts.WARNING,
       hint: "Early attrition",
       tone: counts.WARNING > 0 ? "text-[#bd7704]" : "text-mute",
@@ -166,17 +173,17 @@ export function WatchbookClient({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
-              Watchbook
+              Paper portfolio
             </h1>
             <p className="mt-1 max-w-md text-[13px] leading-relaxed text-mute">
-              Theses you&apos;re watching. CRUX fires when the reason breaks.
+              Theses you&apos;re tracking. CRUX flags when the reason changes.
             </p>
           </div>
           <Link
             href="/terminal"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4d3ce6] active:scale-95"
           >
-            <Radar className="h-4 w-4" /> Scan
+            <Radar className="h-4 w-4" /> Open Terminal
           </Link>
         </div>
       )}
@@ -202,8 +209,9 @@ export function WatchbookClient({
       <div className="mt-4 flex items-start gap-2.5 rounded-[22px] bg-white/70 px-4 py-3 text-[12px] leading-relaxed text-mute">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0fa875]" />
         <span>
-          Paper tickets only — CRUX never places orders. Fires on thesis ended, backer exodus,
-          holding-backed backers exiting, a leadership reversal, or your own wrong-if confirmation.
+          Paper portfolio only — CRUX never places orders. Flags when the thesis ends, backers
+          leave, holding-backed backers exit, leadership reverses, or you confirm the invalidation
+          rule.
         </span>
       </div>
 
@@ -213,11 +221,11 @@ export function WatchbookClient({
             <Radar className="h-6 w-6" />
           </div>
           <h2 className="mt-4 font-display text-[20px] font-semibold tracking-tight text-fg">
-            No tickets armed yet
+            No paper positions yet
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#5e5b71]">
-            Run a setup through the gate in the Terminal. When it passes your guardrails, arm the
-            kill-switch and it shows up here.
+            Run a setup through the rules gate in the Terminal. When it passes, track the thesis and
+            it appears here.
           </p>
           <Link
             href="/terminal"
@@ -259,7 +267,7 @@ export function WatchbookClient({
                       <span className="truncate text-[12px] text-mute">{ticket.assetName}</span>
                     </div>
                     <div className="mt-1.5 text-[11.5px] text-mute">
-                      Paper ticket · armed {fmtUtcDateTime(ticket.createdAt)}
+                      Paper position · opened {fmtUtcDateTime(ticket.createdAt)}
                     </div>
                   </div>
                   <StatusPill status={ticket.status} />
@@ -281,10 +289,10 @@ export function WatchbookClient({
                   </div>
                 )}
 
-                {/* Wrong-if */}
+                {/* Invalidation rule */}
                 <div className="mt-3.5 rounded-[18px] bg-[#ef4468]/[0.07] p-3.5">
                   <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#dc2f55]">
-                    <Target className="h-4 w-4" /> Thesis breaks if
+                    <Target className="h-4 w-4" /> Thesis invalidated if
                   </div>
                   <p className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-fg">
                     {ticket.wrongIf}
@@ -318,7 +326,7 @@ export function WatchbookClient({
                         tone={ticket.backerAttritionPct > 0 ? "warn" : "violet"}
                       />
                       <div className="mt-1.5 text-[11px] text-mute">
-                        {ticket.backerAttritionPct}% left since lock
+                        {ticket.backerAttritionPct}% left since entry
                       </div>
                     </div>
                     <div>
@@ -359,7 +367,7 @@ export function WatchbookClient({
                       </b>
                     </span>
                     <span>
-                      Leaders at lock:{" "}
+                      Leaders at entry:{" "}
                       <b className="text-[#5e5b71]">
                         {ticket.initialSmartDirection?.toUpperCase() ?? "none"}
                       </b>
@@ -371,12 +379,12 @@ export function WatchbookClient({
                 {ticket.triggeredReasons.length > 0 && (
                   <div className="mt-3 rounded-[18px] bg-[#ef4468]/[0.08] p-3.5">
                     <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#dc2f55]">
-                      <ShieldAlert className="h-4 w-4" /> Kill-switch fired — exit review
+                      <ShieldAlert className="h-4 w-4" /> Exit triggered — review the position
                     </div>
                     <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-[#8f2a42]">
                       {ticket.triggeredReasons.map((reason, i) => (
                         <li key={i} className="break-words">
-                          • {reason}
+                          • {plainCopy(reason)}
                         </li>
                       ))}
                     </ul>
@@ -392,7 +400,7 @@ export function WatchbookClient({
                     <ul className="mt-1.5 space-y-1 text-[12px] leading-snug text-[#8a5c04]">
                       {ticket.warnings.map((w, i) => (
                         <li key={i} className="break-words">
-                          • {w}
+                          • {plainCopy(w)}
                         </li>
                       ))}
                     </ul>
@@ -432,7 +440,7 @@ export function WatchbookClient({
                         }`}
                       />
                       <Meta
-                        k="Drift at lock"
+                        k="Drift at entry"
                         v={
                           ticket.entryDriftPctAtLock != null
                             ? `${signed(ticket.entryDriftPctAtLock)}%`
@@ -453,7 +461,7 @@ export function WatchbookClient({
                       />
                       <Meta k="Attrition limit" v={`${ticket.maxBackerAttritionPct}%`} />
                       <Meta
-                        k="Verdict at lock"
+                        k="Verdict at entry"
                         v={
                           ticket.gateVerdictAtCreation === "APPROVED"
                             ? "Approved"
@@ -474,7 +482,7 @@ export function WatchbookClient({
                       </p>
                     )}
                     <p className="break-all text-[10.5px] text-mute">
-                      Ticket {ticket.id.slice(0, 8)}… · thesis #{ticket.thesisId}
+                      Position {ticket.id.slice(0, 8)}… · thesis #{ticket.thesisId}
                       {ticket.centaurRequestId
                         ? ` · Centaur req ${ticket.centaurRequestId.slice(0, 8)}…`
                         : ""}
@@ -508,13 +516,13 @@ export function WatchbookClient({
                       Live data unchanged. Assumes <b>{stressResult.exitCount}</b> of{" "}
                       {stressResult.eligibleCount} holding-backed backer
                       {stressResult.eligibleCount === 1 ? "" : "s"} exit ({stressResult.exitPct}% of
-                      the lock snapshot) →{" "}
+                      the entry snapshot) →{" "}
                       <b>
                         {stressResult.evaluation.nextStatus === "KILL_SWITCH_TRIGGERED"
-                          ? "kill-switch fires"
+                          ? "exit triggers"
                           : stressResult.evaluation.nextStatus === "WARNING"
-                            ? "warning"
-                            : "still armed"}
+                            ? "review flag"
+                            : "still tracking"}
                       </b>
                       .
                     </p>
@@ -522,7 +530,7 @@ export function WatchbookClient({
                       <ul className="mt-1.5 space-y-1 text-[12px] leading-snug text-[#8a5c04]">
                         {stressResult.evaluation.triggeredReasons.map((r, i) => (
                           <li key={i} className="break-words">
-                            • {r}
+                            • {plainCopy(r)}
                           </li>
                         ))}
                       </ul>
@@ -578,7 +586,7 @@ export function WatchbookClient({
                         }
                       }}
                       disabled={anyBusy}
-                      title="Only confirm if the wrong-if condition actually happened."
+                      title="Only confirm if the invalidation rule has actually been met."
                       className={cx(
                         "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[12.5px] font-semibold transition active:scale-[0.98] disabled:opacity-60",
                         confirmManual === ticket.id
@@ -591,14 +599,16 @@ export function WatchbookClient({
                       ) : (
                         <ShieldAlert className="h-4 w-4" />
                       )}
-                      {confirmManual === ticket.id ? "Tap again: wrong-if hit" : "Wrong-if hit"}
+                      {confirmManual === ticket.id
+                        ? "Tap again: confirm invalidation"
+                        : "Invalidation met"}
                     </button>
                     <button
                       type="button"
                       onClick={() => act(ticket, "close")}
                       disabled={anyBusy}
-                      aria-label="Close ticket"
-                      title="Close ticket"
+                      aria-label="Close position"
+                      title="Close position"
                       className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-[12.5px] font-medium text-mute transition hover:bg-[#f3f1fa] hover:text-fg disabled:opacity-60"
                     >
                       {ticketBusy === "close" ? (

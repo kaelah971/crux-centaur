@@ -40,7 +40,7 @@ export function BacktestPanel() {
       setData(json as BacktestData);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the Graveyard autopsy.");
+      setError(err instanceof Error ? err.message : "Could not load the ended-thesis review.");
     } finally {
       setLoading(false);
     }
@@ -62,12 +62,12 @@ export function BacktestPanel() {
     if (!s || s.nSinceEnd === 0 || s.avgSinceEndPct == null) return null;
     const avg = s.avgSinceEndPct;
     if (Math.abs(avg) < 0.25) {
-      return `Ended does not mean short. On average these ${s.nSinceEnd} theses moved roughly flat after Centaur ended them (${fmtPct(avg, 2)} in the thesis direction). The edge is not predicting the next tick — it is forcing you to write down what would kill the idea before you copy it, then showing the receipts.`;
+      return `Ended does not mean a short. On average these ${s.nSinceEnd} theses moved roughly flat after Centaur ended them (${fmtPct(avg, 2)} in the thesis direction). The point is not to predict the next move — it is to write down what would prove the idea wrong before you copy it, then keep the record.`;
     }
     if (avg < 0) {
-      return `After Centaur ended these ${s.nSinceEnd} theses, price kept moving against the thesis on average (${fmtPct(avg, 2)} in the thesis direction) — ending the reason was on the right side of the tape.`;
+      return `After Centaur ended these ${s.nSinceEnd} theses, price kept moving against the thesis on average (${fmtPct(avg, 2)} in the thesis direction) — ending the reason was on the right side of the market.`;
     }
-    return `After Centaur ended these ${s.nSinceEnd} theses, price tended to rebound in the thesis direction (${fmtPct(avg, 2)}). Ending a thesis marks the death of the reason, not the top or bottom of the asset — which is exactly why CRUX arms a rule-bound kill-switch instead of a blind fade.`;
+    return `After Centaur ended these ${s.nSinceEnd} theses, price tended to rebound in the thesis direction (${fmtPct(avg, 2)}). Ending a thesis marks the end of the reason, not the top or bottom of the asset — which is why CRUX tracks positions against a written invalidation rule instead of a blind fade.`;
   })();
 
   const tiles = s
@@ -91,7 +91,7 @@ export function BacktestPanel() {
           tone: s.keptLosingPct != null && s.keptLosingPct >= 50 ? "text-[#d23c50]" : "text-dim",
         },
         {
-          label: "Carried a written wrong-if",
+          label: "Carried a written invalidation rule",
           value: s.withWrongIfPct != null ? `${s.withWrongIfPct.toFixed(0)}%` : "—",
           hint: "every directional ended thesis with an explicit invalidation on file",
           tone: "text-[#4f3ef0]",
@@ -107,7 +107,7 @@ export function BacktestPanel() {
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#17142b] text-white">
               <FlaskConical className="h-4 w-4" />
             </span>
-            <MonoTag>Graveyard autopsy · evidence, not signals</MonoTag>
+            <MonoTag>Ended-thesis review · evidence, not signals</MonoTag>
           </div>
           <h2 className="mt-2 font-display text-[21px] font-semibold tracking-[-0.015em] text-fg sm:text-[24px]">
             What actually happens after Centaur ends a thesis?
@@ -125,7 +125,7 @@ export function BacktestPanel() {
           disabled={loading}
           className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-[12px] font-medium text-fg transition hover:border-line2 disabled:opacity-60"
         >
-          <RefreshCw className={cx("h-3.5 w-3.5", loading && "animate-spin")} /> Re-run autopsy
+          <RefreshCw className={cx("h-3.5 w-3.5", loading && "animate-spin")} /> Re-run review
         </button>
       </div>
 
@@ -211,7 +211,7 @@ export function BacktestPanel() {
             <div className="mt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-[16px] font-semibold tracking-tight text-fg">
-                  Autopsy rows <span className="font-normal text-mute">({directional.length} directional ended theses)</span>
+                  Review rows <span className="font-normal text-mute">({directional.length} directional ended theses)</span>
                 </h3>
                 {directional.length > 8 && (
                   <button
@@ -243,7 +243,7 @@ export function BacktestPanel() {
                         <span>ended {fmtUtcDate(r.endedAt)}</span>
                         <span>· {r.backerCount} backers</span>
                         <span>· {r.citations} citation{r.citations === 1 ? "" : "s"}</span>
-                        {r.hasWrongIf ? <span className="text-[#4f3ef0]">· wrong-if on file</span> : null}
+                        {r.hasWrongIf ? <span className="text-[#4f3ef0]">· invalidation rule on file</span> : null}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
@@ -266,7 +266,7 @@ export function BacktestPanel() {
             Yahoo Finance daily charts (stocks, ETFs, commodities). Since-end = first daily close on or
             after the end moment → latest close, flipped for shorts. Daily data only; theses that ended
             before a post-end close exists show &ldquo;no post-end close yet&rdquo;; renamed/private tickers
-            without a public series are excluded from the average. This is an observational autopsy, not
+            without a public series are excluded from the average. This is an observational review, not
             investment advice or a guarantee of future edge.
             {data && data.errors.length > 0
               ? ` ${data.errors.length} series unavailable (${truncate(data.errors.join(" · "), 220)}).`

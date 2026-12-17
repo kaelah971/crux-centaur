@@ -123,8 +123,8 @@ export async function buildBookMonitor(state: StoreState): Promise<BookMonitorDa
     const entrySource =
       ticket.lockedAtPrice != null
         ? ticket.lockPriceSource === "live_quote_at_arm"
-          ? "live quote at arm"
-          : "lock snapshot"
+          ? "live quote at entry"
+          : "entry snapshot"
         : backfill
           ? backfill.source
           : null;
@@ -232,8 +232,8 @@ export async function buildTrackRecord(state: StoreState): Promise<TrackRecordDa
     const entrySource =
       ticket.lockedAtPrice != null
         ? ticket.lockPriceSource === "live_quote_at_arm"
-          ? "live quote at arm"
-          : "lock snapshot"
+          ? "live quote at entry"
+          : "entry snapshot"
         : backfill
           ? backfill.source
           : null;
@@ -261,7 +261,7 @@ export async function buildTrackRecord(state: StoreState): Promise<TrackRecordDa
       returnPct,
       exitPrice,
       exitReturnPct,
-      priceSource: quote?.source ?? (ticket.lockedAtPrice != null ? "lock snapshot" : null),
+      priceSource: quote?.source ?? (ticket.lockedAtPrice != null ? "entry snapshot" : null),
       isOpen,
     };
   });

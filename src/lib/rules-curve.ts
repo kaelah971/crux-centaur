@@ -131,7 +131,7 @@ export async function buildRulesCurve(): Promise<RulesCurveData> {
       let entrySource: string | null =
         t.lockedAtPrice != null
           ? t.lockPriceSource === "live_quote_at_arm"
-            ? "Live quote at arm"
+            ? "Live quote at entry"
             : "Lock snapshot"
           : null;
       if (entryPrice == null) {
@@ -146,7 +146,7 @@ export async function buildRulesCurve(): Promise<RulesCurveData> {
         }
       }
       if (entryPrice == null || entryPrice <= 0) {
-        degraded.push(`${asset.symbol}: no arm-time price reference — skipped in curve.`);
+        degraded.push(`${asset.symbol}: no entry-time price reference - skipped in curve.`);
         return null;
       }
 

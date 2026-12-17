@@ -338,9 +338,9 @@ export function InspectorSheet({
           setRefusalLogged(true);
           setFeedback({
             tone: "ok",
-            text: "Skipped — refusal receipt saved to the Proof Ledger.",
+            text: "Skipped — refusal saved to the decision log.",
             href: "/portfolio?tab=ledger",
-            hrefLabel: "Open receipt",
+            hrefLabel: "Open decision log",
           });
         } else {
           setArmedTicketId(String(json.ticket?.id ?? "armed"));
@@ -349,10 +349,10 @@ export function InspectorSheet({
             tone: "ok",
             text:
               mode === "override"
-                ? "Override recorded — paper ticket armed."
-                : "Paper kill-switch armed — watching the wrong-if.",
+                ? "Override recorded — paper position opened."
+                : "Paper position opened — tracking the thesis and its invalidation rule.",
             href: "/portfolio?tab=paper",
-            hrefLabel: "Open paper book",
+            hrefLabel: "Open paper portfolio",
           });
         }
         onActionComplete?.();
@@ -372,7 +372,7 @@ export function InspectorSheet({
           tone: "err",
           text: json.error.message,
           href: "/portfolio?tab=paper",
-          hrefLabel: "Open paper book",
+          hrefLabel: "Open paper portfolio",
         });
         return;
       }
@@ -394,11 +394,11 @@ export function InspectorSheet({
         armedTicketId ? (
           <div className="rounded-[24px] bg-[#0fa875]/[0.09] p-4">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0a9468]">
-              <CheckCircle2 className="h-5 w-5" /> Kill-switch armed
+              <CheckCircle2 className="h-5 w-5" /> Paper position opened
             </div>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#5e5b71]">
-              Now watch it in your paper book. Snapshot: {thesis.backerCount} backers · {holdingCount}{" "}
-              holding · wrong-if locked.
+              Now track it in your paper portfolio. Recorded at entry: {thesis.backerCount} backers ·{" "}
+              {holdingCount} holding · invalidation rule saved.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
@@ -406,7 +406,7 @@ export function InspectorSheet({
                 onClick={onClose}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-hero"
               >
-                Open paper book <ArrowRight className="h-3.5 w-3.5" />
+                Open paper portfolio <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <button
                 type="button"
@@ -430,7 +430,7 @@ export function InspectorSheet({
               ) : (
                 <ShieldCheck className="h-4.5 w-4.5" />
               )}
-              Arm paper kill-switch
+              Open paper position
             </button>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12px]">
               <Link
@@ -503,8 +503,8 @@ export function InspectorSheet({
               </div>
               <p className="mt-1 text-[11.5px] leading-snug text-mute">
                 Only if you deliberately disagree with your own rules. Your reason and all{" "}
-                {gate.blockers.length} failed rule{gate.blockers.length === 1 ? "" : "s"} are stored in
-                the Proof Ledger.
+                {gate.blockers.length} failed rule{gate.blockers.length === 1 ? "" : "s"} are stored
+                in the decision log.
               </p>
               <textarea
                 value={overrideReason}
@@ -527,7 +527,7 @@ export function InspectorSheet({
                   ) : (
                     <Gavel className="h-3.5 w-3.5" />
                   )}
-                  Arm paper ticket anyway
+                  Open paper position anyway
                 </button>
                 <button
                   type="button"
@@ -568,7 +568,8 @@ export function InspectorSheet({
       )}
 
       <p className="px-2 text-center text-[11px] leading-snug text-mute">
-        Paper only — no orders, no custody. Arming snapshots the thesis, backers, wrong-if and policy.
+        Paper only — no orders, no custody. Opening a position records the thesis, backers,
+        invalidation rule and policy.
       </p>
     </div>
   );
@@ -707,7 +708,7 @@ export function InspectorSheet({
                     <RegimePill regime={regime.regime} />
                     {regime.trapSide && (
                       <span className="text-[12px] text-mute">
-                        trap side{" "}
+                        crowded side{" "}
                         <b className="font-semibold text-fg">{regime.trapSide.toUpperCase()}</b>
                       </span>
                     )}
@@ -764,7 +765,7 @@ export function InspectorSheet({
                         </span>
                         <span className="mt-0.5 block truncate text-[12px] text-[#5e5b71]">
                           {approved
-                            ? `${gate.passedCount}/${gate.totalRules} guardrails passed · review & arm`
+                            ? `${gate.passedCount}/${gate.totalRules} guardrails passed · review and open`
                             : `Failed: ${gate.blockers.map((b) => b.label).join(", ")}`}
                         </span>
                       </span>
@@ -773,7 +774,7 @@ export function InspectorSheet({
                   ) : (
                     <Card className="text-[13px] leading-relaxed text-[#5e5b71]">
                       No live structured thesis on {asset.symbol} right now, so there is nothing to
-                      arm. The live signals below still tell you which side is crowded.
+                      track. The live signals below still tell you which side is crowded.
                     </Card>
                   )}
 
@@ -932,7 +933,7 @@ export function InspectorSheet({
                       </p>
                       <p className="mt-1 text-[12.5px] leading-relaxed text-[#5e5b71]">
                         Centaur has no structured thesis for this asset right now, so there is no
-                        wrong-if to watch.
+                        invalidation rule to watch.
                       </p>
                     </Card>
                   )}
@@ -1023,10 +1024,10 @@ export function InspectorSheet({
                           </div>
                           <div className="rounded-[18px] bg-[#ef4468]/[0.07] p-3.5">
                             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#dc2f55]">
-                              <Target className="h-4 w-4" /> Thesis breaks if
+                              <Target className="h-4 w-4" /> Thesis invalidated if
                             </div>
                             <p className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-fg">
-                              {thesis.wrongIf?.trim() || "No structured wrong-if on this thesis."}
+                              {thesis.wrongIf?.trim() || "No written invalidation rule on this thesis."}
                             </p>
                           </div>
                         </div>
@@ -1184,8 +1185,8 @@ export function InspectorSheet({
                         Nothing to gate on {asset.symbol}
                       </p>
                       <p className="mt-1 text-[12.5px] leading-relaxed text-[#5e5b71]">
-                        CRUX only arms a kill-switch against a live structured thesis with a
-                        wrong-if. Check the other assets on the radar.
+                        CRUX only tracks a live structured thesis with a written invalidation rule.
+                        Check the other assets on the radar.
                       </p>
                     </Card>
                   ) : (
@@ -1231,7 +1232,7 @@ export function InspectorSheet({
                         </div>
                         <p className="mt-3 text-[13px] leading-relaxed text-[#5e5b71]">
                           {approved
-                            ? `Clears your ${presetLabel} guardrails. Arm the paper kill-switch to watch the wrong-if and backers.`
+                            ? `Clears your ${presetLabel} guardrails. Open a paper position to track the invalidation rule and backers.`
                             : `Don't copy this one under ${presetLabel} rules. Skip it — or override with a written reason if you deliberately disagree.`}
                         </p>
                       </div>

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { plainCopy } from "@/lib/copy";
 import { fmtUtcDateTime, signed, truncate } from "@/lib/format";
 import { readState } from "@/lib/store";
 import type { LedgerActionType, ProofLedgerEntry } from "@/lib/types";
@@ -6,11 +7,11 @@ import type { LedgerActionType, ProofLedgerEntry } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 const ACTION: Record<LedgerActionType, { label: string; color: string }> = {
-  TRAP_BLOCKED: { label: "TRAP BLOCKED", color: "#d23c50" },
-  TICKET_APPROVED: { label: "TICKET APPROVED", color: "#0a8f68" },
-  CONTRARIAN_OVERRIDE: { label: "CONTRARIAN OVERRIDE", color: "#b87812" },
-  KILL_SWITCH_FIRED: { label: "KILL-SWITCH FIRED", color: "#d23c50" },
-  TICKET_CLOSED: { label: "TICKET CLOSED", color: "#6b6485" },
+  TRAP_BLOCKED: { label: "TRADE BLOCKED", color: "#d23c50" },
+  TICKET_APPROVED: { label: "THESIS APPROVED", color: "#0a8f68" },
+  CONTRARIAN_OVERRIDE: { label: "OVERRIDE LOGGED", color: "#b87812" },
+  KILL_SWITCH_FIRED: { label: "EXIT TRIGGERED", color: "#d23c50" },
+  TICKET_CLOSED: { label: "POSITION CLOSED", color: "#6b6485" },
 };
 
 function ReceiptLogo() {
@@ -36,7 +37,7 @@ function ReceiptLogo() {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 25, fontWeight: 700, letterSpacing: 4, color: "#17142b" }}>CRUX</div>
         <div style={{ display: "flex", fontSize: 11, letterSpacing: 3, color: "#6b6485" }}>
-          KILL-SWITCH FOR SOCIAL TRADES
+          PERMISSION LAYER FOR SOCIAL TRADES
         </div>
       </div>
     </div>
@@ -63,14 +64,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   } catch {
     entry = undefined;
   }
-  if (!entry) return new Response("Receipt not found", { status: 404 });
+  if (!entry) return new Response("Record not found", { status: 404 });
 
   const action = ACTION[entry.actionType] ?? { label: entry.actionType, color: "#5b48f5" };
   const s = entry.evidenceSnapshot;
   const passed = entry.ruleResults.filter((r) => r.passed).length;
-  const wrongIfLine = s.wrongIf ? `Wrong-if: ${truncate(s.wrongIf, 150)}` : "";
+  const wrongIfLine = s.wrongIf ? `Invalidation rule: ${truncate(s.wrongIf, 150)}` : "";
   const requestLine = entry.centaurRequestId ? ` · Centaur req ${entry.centaurRequestId.slice(0, 8)}` : "";
-  const footerLeft = `Receipt ${entry.id.slice(0, 8)}${requestLine} · Paper tickets only`;
+  const footerLeft = `Record ${entry.id.slice(0, 8)}${requestLine} · Paper only`;
 
   return new ImageResponse(
     (
@@ -133,7 +134,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
             ) : null}
           </div>
           <div style={{ display: "flex", fontSize: 21, color: "#3d3659", marginTop: 10, lineHeight: 1.35 }}>
-            {truncate(entry.summary, 180)}
+            {truncate(plainCopy(entry.summary), 180)}
           </div>
         </div>
 

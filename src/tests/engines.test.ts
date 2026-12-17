@@ -425,7 +425,7 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
     });
     expect(fire.nextStatus).toBe("KILL_SWITCH_TRIGGERED");
     expect(fire.backerAttritionPct).toBe(40);
-    expect(fire.triggeredReasons.join(" ")).toContain("BACKER EXODUS");
+    expect(fire.triggeredReasons.join(" ")).toContain("Backer attrition");
   });
 
   it("triggers when holding-backed backers exit even if voices keep the backer count flat", () => {
@@ -442,7 +442,7 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
     });
     expect(e.nextStatus).toBe("KILL_SWITCH_TRIGGERED");
     expect(e.holdingAttritionPct).toBeCloseTo(66.7, 1);
-    expect(e.triggeredReasons.join(" ")).toContain("HOLDING BACKERS EXITED");
+    expect(e.triggeredReasons.join(" ")).toContain("Holding backers exited");
   });
 
   it("fires on a Smart Money reversal only when leaders were not already opposite at lock", () => {
@@ -452,7 +452,7 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
       live: { thesis: { thesisId: THESIS.id, status: "active", importance: 300, backerCount: 10, end: null }, backers: makeBackers(), smartDirection: "short" },
     });
     expect(flipped.nextStatus).toBe("KILL_SWITCH_TRIGGERED");
-    expect(flipped.triggeredReasons.join(" ")).toContain("SMART MONEY REVERSAL");
+    expect(flipped.triggeredReasons.join(" ")).toContain("Leadership reversal");
 
     // A ticket armed via override against leaders (initial short) must not fire every sync.
     const overrideTicket = { ...ticket, initialSmartDirection: "short", liveSmartDirection: "short" };
@@ -469,7 +469,7 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
 
     const manual = evaluateKillSwitch({ ticket, live: { ...liveHealthy, manualWrongIf: true } });
     expect(manual.nextStatus).toBe("KILL_SWITCH_TRIGGERED");
-    expect(manual.triggeredReasons.join(" ")).toContain("WRONG-IF CONFIRMED BY USER");
+    expect(manual.triggeredReasons.join(" ")).toContain("INVALIDATION CONFIRMED BY USER");
 
     const missing = evaluateKillSwitch({ ticket, live: { thesis: null, backers: null, smartDirection: null } });
     expect(missing.nextStatus).toBe("WARNING");
@@ -494,7 +494,7 @@ describe("watchbook ticket + evaluateKillSwitch", () => {
     const simulated = simulateExodus({ ticket, now: "2026-12-15T21:00:00.000Z" });
     expect(simulated.exitCount).toBe(2); // ceil(45% of 3 holdings)
     expect(simulated.evaluation.nextStatus).toBe("KILL_SWITCH_TRIGGERED");
-    expect(simulated.evaluation.triggeredReasons.join(" ")).toContain("HOLDING BACKERS EXITED");
+    expect(simulated.evaluation.triggeredReasons.join(" ")).toContain("Holding backers exited");
     expect(ticket.status).toBe("ARMED"); // pure: input ticket untouched
 
     const applied = applyKillSwitchEvaluation(ticket, simulated.evaluation, { currentHoldingBackerIds: [3] });

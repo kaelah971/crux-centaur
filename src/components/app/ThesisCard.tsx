@@ -222,7 +222,7 @@ export function ThesisCard({
           <Target className="h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
           <p className="min-w-0 truncate text-[11.5px] leading-snug text-[#6b2331]" title={thesis.wrongIf}>
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#d23c50]">
-              Breaks if{" "}
+              Invalidated if{" "}
             </span>
             {thesis.wrongIf}
           </p>

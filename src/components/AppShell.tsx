@@ -53,7 +53,7 @@ const NAV: NavItem[] = [
   { key: "theses", href: "/theses", label: "Theses", sub: "Discover, create, follow", icon: Sparkles },
   { key: "search", href: "/search", label: "Search", sub: "Assets, theses, traders", icon: Search },
   { key: "terminal", href: "/terminal", label: "Terminal", sub: "Signals, thesis, gate", icon: CandlestickChart },
-  { key: "portfolio", href: "/portfolio", label: "Portfolio", sub: "Paper book & receipts", icon: BarChart3 },
+  { key: "portfolio", href: "/portfolio", label: "Portfolio", sub: "Paper portfolio & decision log", icon: BarChart3 },
 ];
 
 const HOLDINGS_NAV: NavItem = {
@@ -217,7 +217,7 @@ function ProfileMenuSheet({
               { label: "Saved", value: app.savedThesisIds.length },
               { label: "Following", value: app.followedThesisIds.length },
               { label: "Created", value: app.created.length },
-              { label: "Armed", value: stats.activeTickets },
+              { label: "Tracking", value: stats.activeTickets },
             ].map((s) => (
               <div key={s.label} className="rounded-[14px] border border-line bg-[#f4f2fc] px-2 py-2 text-center">
                 <div className="font-display text-[17px] font-semibold leading-none text-fg">
@@ -318,10 +318,10 @@ function ProfileMenuSheet({
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
               <GitBranch className="h-4 w-4" />
             </span>
-            Proof ledger &amp; graveyard
+            Decision log &amp; ended theses
             <span className="ml-auto font-mono text-[10px] text-mute">
               {stats.trapsBlocked + stats.ticketsArmed + stats.overrides}{" "}
-              {stats.trapsBlocked + stats.ticketsArmed + stats.overrides === 1 ? "receipt" : "receipts"}
+              {stats.trapsBlocked + stats.ticketsArmed + stats.overrides === 1 ? "record" : "records"}
             </span>
           </Link>
         </div>
@@ -338,7 +338,7 @@ function ProfileMenuSheet({
           </a>
         </div>
         <p className="rounded-[16px] border border-line bg-panel/60 px-4 py-3 text-[11.5px] leading-relaxed text-mute">
-          Paper tickets only. Rules: {rulesSummary(rules.policy)}.
+          Paper portfolio only. Rules: {rulesSummary(rules.policy)}.
         </p>
       </div>
     </Sheet>
@@ -560,7 +560,7 @@ export function AppShell({
                 </span>
               </Link>
               <p className="px-1 text-[10.5px] leading-relaxed text-mute">
-                Paper tickets only. No orders, no custody.
+                Paper portfolio only. No orders, no custody.
               </p>
             </>
           ) : (

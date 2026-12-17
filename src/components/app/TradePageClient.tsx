@@ -117,7 +117,7 @@ export function TradePageClient({
       {/* Top row */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <MonoTag>Trade card · Copy with permission</MonoTag>
+          <MonoTag>Trade card · Review before you copy</MonoTag>
           <h1 className="mt-1.5 hidden font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[30px] lg:block">
             {asset.symbol} · {thesis ? (thesis.side === "short" ? "Short" : "Long") : "Trade"} card
           </h1>
@@ -159,7 +159,7 @@ export function TradePageClient({
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-mute">
             CRUX only builds a Trade Card when Centaur returns a live thesis with a claim and a
-            wrong-if. Without one there is nothing to gate or arm.
+            written invalidation rule. Without one there is nothing to review or track.
           </p>
           <Link
             href="/theses"
@@ -193,7 +193,7 @@ export function TradePageClient({
                     onClick={() => void openSheet(thesis.id, "gate")}
                     className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-5 py-2.5 text-[13px] font-semibold text-white shadow-hero transition hover:bg-[#4a38e0] active:scale-[0.98]"
                   >
-                    <ShieldCheck className="h-4 w-4" /> Copy this call — open the gate
+                    <ShieldCheck className="h-4 w-4" /> Check it against my rules
                   </button>
                   <button
                     type="button"
@@ -287,23 +287,23 @@ export function TradePageClient({
 
             {/* What happens next */}
             <section className="rounded-[26px] border border-line bg-panel p-4 sm:p-5">
-              <MonoTag>If you copy it</MonoTag>
+              <MonoTag>What happens next</MonoTag>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
                 {[
                   {
                     icon: ShieldCheck,
-                    title: "1 · Get permission",
-                    body: "Your saved rules approve or block the idea with real numbers — no vibes.",
+                    title: "1 · Check your rules",
+                    body: "Your saved rules approve or block the idea with real numbers, not opinions.",
                   },
                   {
                     icon: CheckCircle2,
-                    title: "2 · Arm a paper ticket",
-                    body: "Paper only. CRUX locks the wrong-if and snapshots backers + holdings at entry.",
+                    title: "2 · Track a paper position",
+                    body: "Paper only. CRUX records the invalidation rule and snapshots backers and holdings at entry.",
                   },
                   {
                     icon: Target,
-                    title: "3 · Kill-switch watches",
-                    body: "Sync live or signed webhooks fire when the thesis ends or holders leave. Every step lands in the Proof Ledger.",
+                    title: "3 · Follow the evidence",
+                    body: "Sync live or signed webhooks flag when the thesis ends or holders leave. Every step is recorded in the decision log.",
                   },
                 ].map((s) => {
                   const Icon = s.icon;
@@ -321,9 +321,9 @@ export function TradePageClient({
                 })}
               </div>
               <p className="mt-3 text-[11.5px] leading-relaxed text-mute">
-                Paper tickets only — CRUX never places orders and takes no custody. Charts are live
-                Hyperliquid / Yahoo Finance prices; the thesis, wrong-if, positioning, backers and
-                track records come from Centaur API v2.
+                Paper only — CRUX never places orders and takes no custody. Charts use live
+                Hyperliquid / Yahoo Finance prices; the thesis, invalidation rule, positioning,
+                backers and track records come from Centaur API v2.
               </p>
             </section>
           </div>
@@ -455,13 +455,13 @@ export function TradePageClient({
                     CRUX Guard for agents
                   </div>
                   <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
-                    REST + MCP · permission before the trade
+                    REST + MCP · checks before the trade
                   </div>
                 </div>
               </div>
               <p className="mt-2.5 text-[11.5px] leading-relaxed text-mute">
-                Any copy-trade agent can ask CRUX for permission before spending — and gets the same
-                verdict, blockers and wrong-if shown here.
+                Any trading agent can ask CRUX before acting — and gets the same verdict, blockers
+                and invalidation rule shown here.
               </p>
               <pre className="mt-2.5 overflow-x-auto rounded-[14px] bg-[#17142b] px-3 py-2.5 font-mono text-[10px] leading-relaxed text-[#d9d3ff]">
 {`POST /api/guard

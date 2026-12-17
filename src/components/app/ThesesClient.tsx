@@ -59,9 +59,9 @@ const TICKET_TONE: Record<string, string> = {
 };
 
 const TICKET_LABEL: Record<string, string> = {
-  ARMED: "Armed",
-  WARNING: "Warning",
-  KILL_SWITCH_TRIGGERED: "Kill-switch fired",
+  ARMED: "Tracking",
+  WARNING: "Review",
+  KILL_SWITCH_TRIGGERED: "Exit triggered",
   CLOSED: "Closed",
 };
 
@@ -187,11 +187,11 @@ function TicketCard({ ticket, nowIso }: { ticket: PaperTicketLite; nowIso: strin
             </span>
             <SideChip side={ticket.direction} />
             <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-              Paper ticket
+              Paper position
             </span>
           </div>
           <div className="mt-1 font-mono text-[10px] text-mute">
-            Armed {ageLabel(ticket.createdAt, nowIso)} · thesis #{ticket.thesisId}
+            Opened {ageLabel(ticket.createdAt, nowIso)} · thesis #{ticket.thesisId}
           </div>
         </div>
         <span
@@ -210,7 +210,7 @@ function TicketCard({ ticket, nowIso }: { ticket: PaperTicketLite; nowIso: strin
         <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
         <p className="text-[11.5px] leading-snug text-[#8a3340]">
           <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#d23c50]">
-            Breaks if{" "}
+            Invalidated if{" "}
           </span>
           {ticket.wrongIf}
         </p>
@@ -228,7 +228,7 @@ function TicketCard({ ticket, nowIso }: { ticket: PaperTicketLite; nowIso: strin
             href="/portfolio?tab=paper"
             className="inline-flex items-center gap-1 rounded-full bg-[#5b48f5] px-3.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#4a38e0]"
           >
-            Paper book
+            Paper portfolio
           </Link>
         </div>
       </div>
@@ -267,8 +267,8 @@ function EmptyMy({
       icon: FileText,
     },
     paper: {
-      title: "No paper tickets yet",
-      body: "Take a thesis to the Terminal, pass it through your gate and arm its wrong-if kill-switch. Paper only.",
+      title: "No paper positions yet",
+      body: "Take a thesis to the Terminal, pass it through your rules and track the paper position. Paper only.",
       icon: Target,
     },
     archived: {
@@ -597,7 +597,7 @@ export function ThesesClient({
                   {featured.thesis.wrongIf && (
                     <div className="rounded-[14px] border border-[#f0c9ce] bg-[#fff5f5]/80 px-3.5 py-3">
                       <div className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#d23c50]">
-                        <Target className="h-3 w-3" /> Wrong if · kill-switch trigger
+                        <Target className="h-3 w-3" /> Invalidation rule
                       </div>
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8a3340]">
                         {featured.thesis.wrongIf}
@@ -755,7 +755,7 @@ export function ThesesClient({
                 )}
                 {myTickets.length > 0 && (
                   <div>
-                    <MonoTag>Paper tickets</MonoTag>
+                    <MonoTag>Paper positions</MonoTag>
                     <div className="mt-2 grid gap-3 xl:grid-cols-2">
                       {myTickets.map((t) => (
                         <TicketCard key={t.id} ticket={t} nowIso={nowIso} />

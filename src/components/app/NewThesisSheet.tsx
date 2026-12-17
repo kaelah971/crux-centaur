@@ -264,7 +264,7 @@ function NewThesisInner() {
             </div>
           ) : (
             <>
-              {/* The top match is a full Trade Card: the trade, am I late, who's in it, what kills it */}
+              {/* The top match is a full Trade Card: the trade, am I late, who's in it, what proves it wrong */}
               <TradeCard
                 asset={
                   topBundle?.asset ?? {
@@ -290,7 +290,7 @@ function NewThesisInner() {
                   </span>
                 }
                 ctaHref={`/trade?asset=${top.assetId}&thesis=${top.thesisId}`}
-                ctaLabel="Copy this call — open the card"
+                ctaLabel="Open the full trade card"
                 ctaOnClick={closeNewThesis}
               />
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
@@ -399,7 +399,7 @@ export function NewThesisSheet() {
       open={open}
       onClose={closeNewThesis}
       title="What do you believe?"
-      subtitle="One sentence. CRUX maps it to a live trade card with its wrong-if."
+      subtitle="One sentence. CRUX maps it to a live trade card and its invalidation rule."
       width="max-w-[640px]"
     >
       {open && <NewThesisInner key={nonce} />}

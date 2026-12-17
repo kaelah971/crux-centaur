@@ -1,6 +1,6 @@
 // Alerts: in-app notification centre + optional Telegram DM delivery.
 // Alerts are stored on the shared store next to tickets/ledger so the bell in the shell,
-// the Home "Today in your book" panel and the Proof Ledger all read one real stream.
+// the Home "Today in your portfolio" panel and the decision log all read one real stream.
 
 import "server-only";
 import type { AlertKind, CruxAlert, StoreState } from "./types";
@@ -57,7 +57,7 @@ export function notifyTelegram(alert: CruxAlert): void {
   const token = (process.env.TELEGRAM_BOT_TOKEN ?? "").trim();
   const chatId = (process.env.TELEGRAM_CHAT_ID ?? "").trim();
   if (!token || !chatId) return;
-  const text = `CRUX — ${alert.title}\n${alert.body}\n\nPaper tickets only · crux-centaur.vercel.app`.slice(0, 3900);
+  const text = `CRUX — ${alert.title}\n${alert.body}\n\nPaper portfolio only · crux-centaur.vercel.app`.slice(0, 3900);
   void fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },

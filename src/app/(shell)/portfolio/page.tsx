@@ -40,7 +40,7 @@ export default async function PortfolioPage({
       ? stateRes.value
       : { version: 1, tickets: [], ledger: [], webhookEvents: [] };
   const graveyard =
-    graveRes.status === "fulfilled" ? graveRes.value : { items: [], error: "Graveyard read failed." };
+    graveRes.status === "fulfilled" ? graveRes.value : { items: [], error: "Ended-theses read failed." };
   const webhook: WebhookStatus =
     webhookRes.status === "fulfilled"
       ? webhookRes.value

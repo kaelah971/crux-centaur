@@ -8,6 +8,13 @@ import { MonoTag } from "./primitives";
 import { fmtMoney, fmtPct, isNum } from "@/lib/format";
 import type { RulesCurveData } from "@/lib/types";
 
+const STATUS_TEXT: Record<string, string> = {
+  ARMED: "Tracking",
+  WARNING: "Review",
+  KILL_SWITCH_TRIGGERED: "Exit triggered",
+  CLOSED: "Closed",
+};
+
 function tone(n: number | null | undefined): string {
   if (!isNum(n)) return "text-mute";
   if (n > 0.005) return "text-[#0a8f68]";
@@ -160,7 +167,7 @@ export function RulesCurvePanel() {
         {
           label: "CRUX paper curve",
           value: s.cruxEnd != null ? fmtMoney(s.cruxEnd) : "—",
-          hint: `${s.cruxReturnPct != null ? fmtPct(s.cruxReturnPct, 2) : "—"} from $1,000 · since ${s.windowStart ? fmtDay(s.windowStart) : "arm"}`,
+          hint: `${s.cruxReturnPct != null ? fmtPct(s.cruxReturnPct, 2) : "—"} from $1,000 · since ${s.windowStart ? fmtDay(s.windowStart) : "start"}`,
           tone: tone(s.cruxReturnPct),
           badge: s.cruxReturnPct != null ? fmtPct(s.cruxReturnPct, 2) : null,
         },
@@ -195,16 +202,17 @@ export function RulesCurvePanel() {
           <div className="flex flex-wrap items-center gap-2">
             <MonoTag>CRUX Rules Curve · paper, live</MonoTag>
             <span className="rounded-full border border-[#d9d3f5] bg-[#f0edff] px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.08em] text-[#5b48f5]">
-              equity curve, not static 30D
+              equity curve, not a static 30D snapshot
             </span>
           </div>
           <h2 className="mt-1.5 font-display text-[21px] font-semibold tracking-[-0.015em] text-fg sm:text-[24px]">
             What $1,000 following your rules looks like
           </h2>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">
-            Starts on the day of your first gate-approved paper ticket. Open tickets mark to live
-            Hyperliquid / Yahoo prices, closed tickets exit at their close snapshot, equal-weight
-            across whatever is open that day. BTC is the benchmark — no orders, no custody.
+            Starts on the day of your first rule-approved paper position. Open positions are marked to
+            live Hyperliquid / Yahoo prices, closed positions exit at their close snapshot,
+            equal-weight across whatever is open that day. BTC is the benchmark — no orders, no
+            custody.
           </p>
         </div>
         <button
@@ -245,11 +253,11 @@ export function RulesCurvePanel() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="font-display text-[15.5px] font-semibold tracking-tight text-fg">
-                Your curve starts with your first approved paper ticket
+                Your curve starts with your first approved paper position
               </div>
               <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
-                Arm a thesis that passes your rules — the curve marks it from your lock price and
-                adds each new approved ticket from then on.
+                Track a thesis that passes your rules — the curve marks it from your entry price and
+                adds each new approved position from then on.
               </p>
             </div>
             <Link
@@ -262,11 +270,11 @@ export function RulesCurvePanel() {
           {s && (s.overridesExcluded > 0 || s.duplicatesCollapsed > 0) && (
             <p className="mt-2.5 px-1 text-[11.5px] leading-relaxed text-mute">
               {s.overridesExcluded > 0
-                ? `${s.overridesExcluded} override ticket${s.overridesExcluded === 1 ? "" : "s"} excluded — the rules curve only follows gate-approved copies.`
+                ? `${s.overridesExcluded} override position${s.overridesExcluded === 1 ? "" : "s"} excluded — the rules curve only follows positions approved by your gate.`
                 : ""}
               {s.overridesExcluded > 0 && s.duplicatesCollapsed > 0 ? " " : ""}
               {s.duplicatesCollapsed > 0
-                ? `${s.duplicatesCollapsed} duplicate ticket${s.duplicatesCollapsed === 1 ? "" : "s"} collapsed to the first arm.`
+                ? `${s.duplicatesCollapsed} duplicate position${s.duplicatesCollapsed === 1 ? "" : "s"} collapsed to the first entry.`
                 : ""}
             </p>
           )}
@@ -292,7 +300,7 @@ export function RulesCurvePanel() {
               </span>
             </div>
             <span className="ml-auto font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
-              {s.days} day{s.days === 1 ? "" : "s"} · {s.ticketsIncluded} ticket{s.ticketsIncluded === 1 ? "" : "s"}
+              {s.days} day{s.days === 1 ? "" : "s"} · {s.ticketsIncluded} position{s.ticketsIncluded === 1 ? "" : "s"}
             </span>
           </div>
 
@@ -319,7 +327,7 @@ export function RulesCurvePanel() {
             ))}
           </div>
 
-          {/* Tickets in the curve */}
+          {/* Positions in the curve */}
           {data.positions.length > 0 && (
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
@@ -329,7 +337,7 @@ export function RulesCurvePanel() {
                 <Link
                   key={p.ticketId}
                   href={`/trade?asset=${p.assetId}&thesis=${p.thesisId}`}
-                  title={`${p.direction} ${p.symbol} · ${p.status} · locked ${fmtMoney(p.entryPrice)} (${p.entrySource ?? "lock"}) → ${p.currentPrice != null ? fmtMoney(p.currentPrice) : "—"}`}
+                  title={`${p.direction} ${p.symbol} · ${STATUS_TEXT[p.status]} · entry ${fmtMoney(p.entryPrice)} (${p.entrySource ?? "entry"}) → ${p.currentPrice != null ? fmtMoney(p.currentPrice) : "—"}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[11.5px] font-semibold text-fg transition hover:border-line2"
                 >
                   {p.symbol}
@@ -342,19 +350,20 @@ export function RulesCurvePanel() {
           )}
 
           <p className="mt-3.5 rounded-[18px] border border-line bg-[#faf9ff] px-4 py-3 text-[11px] leading-relaxed text-mute">
-            Method: paper simulation starting at $1,000 on your first approved ticket · equal-weight
-            daily across tickets open that day (rebalanced daily, no fees or slippage) · closed
-            tickets exit at their stored close snapshot; open tickets mark to live Hyperliquid /
-            Yahoo prices · BTC is Hyperliquid daily closes + live price from the same start day ·{" "}
-            {s.openIncluded} open and {s.closedIncluded} closed ticket
+            Method: paper simulation starting at $1,000 on your first approved position · equal-weight
+            daily across positions open that day (rebalanced daily, no fees or slippage) · closed
+            positions exit at their stored close snapshot; open positions mark to live Hyperliquid /
+            Yahoo prices · BTC uses Hyperliquid daily closes + live price from the same start day ·{" "}
+            {s.openIncluded} open and {s.closedIncluded} closed position
             {s.closedIncluded === 1 ? "" : "s"} included
             {s.overridesExcluded > 0
-              ? ` · ${s.overridesExcluded} override ticket${s.overridesExcluded === 1 ? "" : "s"} excluded`
+              ? ` · ${s.overridesExcluded} override position${s.overridesExcluded === 1 ? "" : "s"} excluded`
               : ""}
             {s.duplicatesCollapsed > 0
-              ? ` · ${s.duplicatesCollapsed} duplicate${s.duplicatesCollapsed === 1 ? "" : "s"} collapsed to the first arm`
+              ? ` · ${s.duplicatesCollapsed} duplicate position${s.duplicatesCollapsed === 1 ? "" : "s"} collapsed to the first entry`
               : ""}
-            . It is a live paper track, not a promise — it grows as you arm, sync and close tickets.
+            . It is a live paper track record, not a promise — it grows as you track, sync and close
+            positions.
             {data.degraded.length > 0 ? ` Notes: ${data.degraded.slice(0, 2).join(" ")}` : ""}
           </p>
         </div>

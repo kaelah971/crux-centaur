@@ -70,8 +70,8 @@ export const REGIMES: Record<
   }
 > = {
   EXIT_LIQUIDITY_TRAP: {
-    label: "Exit-Liquidity Trap",
-    short: "Trap",
+    label: "Crowded trade",
+    short: "Crowded",
     pill: "bg-[#ef4468]/[0.1] text-[#dc2f55]",
     tile: "bg-[#ef4468]/[0.1] text-[#dc2f55]",
     dot: "bg-[#ef4468]",
@@ -171,10 +171,10 @@ export function SideBadge({
 }
 
 const STATUS_STYLE: Record<KillSwitchStatus, { label: string; pill: string }> = {
-  ARMED: { label: "Armed", pill: "bg-[#0fa875]/[0.11] text-[#0a9468]" },
-  WARNING: { label: "Warning", pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]" },
+  ARMED: { label: "Tracking", pill: "bg-[#0fa875]/[0.11] text-[#0a9468]" },
+  WARNING: { label: "Review", pill: "bg-[#dd8b05]/[0.13] text-[#bd7704]" },
   KILL_SWITCH_TRIGGERED: {
-    label: "Kill-switch fired",
+    label: "Exit triggered",
     pill: "bg-[#ef4468]/[0.11] text-[#dc2f55]",
   },
   CLOSED: { label: "Closed", pill: "bg-[#17151f]/[0.06] text-[#5e5b71]" },
@@ -195,11 +195,11 @@ export function StatusPill({ status }: { status: KillSwitchStatus }) {
 }
 
 export const ACTION_LABEL: Record<LedgerActionType, string> = {
-  TRAP_BLOCKED: "Trap blocked",
-  TICKET_APPROVED: "Ticket approved",
-  CONTRARIAN_OVERRIDE: "Contrarian override",
-  KILL_SWITCH_FIRED: "Kill-switch fired",
-  TICKET_CLOSED: "Ticket closed",
+  TRAP_BLOCKED: "Trade blocked",
+  TICKET_APPROVED: "Thesis approved",
+  CONTRARIAN_OVERRIDE: "Override logged",
+  KILL_SWITCH_FIRED: "Exit triggered",
+  TICKET_CLOSED: "Position closed",
 };
 
 export const ACTION_STYLE: Record<LedgerActionType, { pill: string; tile: string }> = {

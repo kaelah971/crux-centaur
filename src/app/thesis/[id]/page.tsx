@@ -139,7 +139,7 @@ export async function generateMetadata({
   const title = `${side} ${share.asset.symbol} — ${truncate(share.thesis.title, 72)} · CRUX card`;
   const wrongIf = (share.thesis.wrongIf ?? "").trim();
   const description = wrongIf
-    ? `Breaks if: ${truncate(wrongIf, 160)}`
+    ? `Invalidated if: ${truncate(wrongIf, 160)}`
     : "A live Centaur thesis checked by CRUX.";
   const image = `${SITE}${thesisCardApiUrl(id, share.assetId, { belief: belief || null })}`;
   return {
@@ -208,7 +208,7 @@ export default async function ThesisSharePage({
             <span className="leading-none">
               <span className="block font-display text-[17px] font-bold tracking-[0.14em] text-fg">CRUX</span>
               <span className="mt-1 block font-mono text-[8.5px] uppercase tracking-[0.13em] text-mute">
-                Kill-switch for social trades
+                Permission layer for social trades
               </span>
             </span>
           </Link>
@@ -278,7 +278,7 @@ export default async function ThesisSharePage({
           <span className="leading-none">
             <span className="block font-display text-[17px] font-bold tracking-[0.14em] text-fg">CRUX</span>
             <span className="mt-1 block font-mono text-[8.5px] uppercase tracking-[0.13em] text-mute">
-              Kill-switch for social trades
+              Permission layer for social trades
             </span>
           </span>
         </Link>
@@ -340,7 +340,7 @@ export default async function ThesisSharePage({
               {thesis.title}
             </h2>
 
-            {/* Wrong-if */}
+            {/* Invalidation rule */}
             <div
               className={cx(
                 "mt-4 rounded-[18px] border px-4 py-3.5",
@@ -353,7 +353,7 @@ export default async function ThesisSharePage({
                   wrongIf ? "text-[#d23c50]" : "text-mute",
                 )}
               >
-                <Target className="h-3 w-3" /> What kills it?
+                <Target className="h-3 w-3" /> What proves it wrong?
               </div>
               <p
                 className={cx(
@@ -361,7 +361,7 @@ export default async function ThesisSharePage({
                   wrongIf ? "text-[#7d2536]" : "text-mute",
                 )}
               >
-                {wrongIf || "No written wrong-if on this thesis yet — CRUX cannot lock a kill-switch without one."}
+                {wrongIf || "No written invalidation rule on this thesis yet — CRUX needs one to track an exit."}
               </p>
             </div>
 
@@ -405,7 +405,7 @@ export default async function ThesisSharePage({
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em] text-mute">
               {thesis.category ? <span>{thesis.category}</span> : null}
               {thesis.horizon ? <span>· {thesis.horizon}</span> : null}
-              <span>· wrong-if {wrongIf ? "on file" : "missing"}</span>
+              <span>· invalidation rule {wrongIf ? "on file" : "missing"}</span>
               <span>· paper only</span>
             </div>
           </div>
@@ -486,11 +486,11 @@ export default async function ThesisSharePage({
                 <MonoTag>Run it through your rules</MonoTag>
               </div>
               <h3 className="mt-2.5 font-display text-[18px] font-semibold leading-snug tracking-tight text-fg">
-                Is this copy allowed for you?
+                Is this trade allowed for you?
               </h3>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-mute">
-                CRUX checks this live thesis against your saved guardrails, then arms a paper
-                kill-switch locked to its wrong-if.
+                CRUX checks this live thesis against your saved guardrails, then opens a paper
+                position tracked against its invalidation rule.
               </p>
               <Link
                 href={tradeHref}
@@ -507,9 +507,9 @@ export default async function ThesisSharePage({
                 <Users className="h-3 w-3" /> Built on live Centaur data
               </div>
               <p className="mt-1.5">
-                Claims, wrong-ifs, backers, holdings, open positions and track records come from
-                Centaur API v2. Prices and chase come from Centaur&apos;s live signal snapshot. Cards
-                reflect the tape at load time.
+                Claims, invalidation rules, backers, holdings, open positions and track records come
+                from Centaur API v2. Prices and entry drift come from Centaur&apos;s live signal
+                snapshot. Cards reflect the tape at load time.
               </p>
               <Link
                 href="/"

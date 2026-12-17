@@ -263,7 +263,7 @@ export function SearchClient({
               No matches for “{q}”
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-mute">
-              Search checks live tickers and company names, thesis claims and wrong-if rules, and
+              Search checks live tickers and company names, thesis claims and invalidation rules, and
               X handles or names tracked by Centaur. Try a ticker or a shorter phrase.
             </p>
             <button

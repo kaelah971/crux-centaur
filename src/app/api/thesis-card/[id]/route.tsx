@@ -11,7 +11,7 @@ import type { AssetPositionSummary, MarketRegime } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 const REGIME_META: Record<MarketRegime, { label: string; color: string }> = {
-  EXIT_LIQUIDITY_TRAP: { label: "EXIT-LIQUIDITY TRAP", color: "#d23c50" },
+  EXIT_LIQUIDITY_TRAP: { label: "CROWDED TRADE", color: "#d23c50" },
   STEALTH_ALPHA: { label: "STEALTH ALPHA", color: "#0a8f68" },
   CROWDED_MOMENTUM: { label: "CROWDED MOMENTUM", color: "#b87812" },
   NEUTRAL_DISCOVERY: { label: "NEUTRAL DISCOVERY", color: "#4f3ef0" },
@@ -47,7 +47,7 @@ function CardLogo() {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 25, fontWeight: 700, letterSpacing: 4, color: "#17142b" }}>CRUX</div>
         <div style={{ display: "flex", fontSize: 11, letterSpacing: 3, color: "#6b6485" }}>
-          KILL-SWITCH FOR SOCIAL TRADES
+          PERMISSION LAYER FOR SOCIAL TRADES
         </div>
       </div>
     </div>
@@ -161,7 +161,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       ? `${positions.distinctHolders} distinct holders · avg ${positions.avgOpenReturnPct != null ? `${positions.avgOpenReturnPct.toFixed(1)}%` : "—"}`
       : "No open positions on Centaur's book";
 
-  const footerLeft = `Paper tickets only · crux-centaur.vercel.app/thesis/${thesis.id}`;
+  const footerLeft = `Paper only · crux-centaur.vercel.app/thesis/${thesis.id}`;
   const headers: Record<string, string> = {};
   if (download) {
     const safe = asset.symbol.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 12) || "thesis";
@@ -241,8 +241,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
             }}
           >
             {wrongIf
-              ? `Breaks if: ${truncate(wrongIf, 150)}`
-              : "No written wrong-if yet — CRUX cannot lock a kill-switch without one."}
+              ? `Invalidated if: ${truncate(wrongIf, 150)}`
+              : "No written invalidation rule yet — CRUX needs one to track an exit."}
           </div>
         </div>
 

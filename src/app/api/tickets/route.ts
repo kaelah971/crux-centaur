@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
             ok: false,
             error: {
               code: "ALREADY_ARMED",
-              message: `Already armed — ${open.direction} ${open.assetSymbol} (ticket ${open.id.slice(0, 8)}…) is open in your Paper book. Sync or close that ticket instead of arming a second copy.`,
+              message: `Already open — ${open.direction} ${open.assetSymbol} (position ${open.id.slice(0, 8)}…) is tracking in your paper portfolio. Sync or close that position instead of opening a second copy.`,
             },
             ticketId: open.id,
           },
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
         return jsonError(
           409,
           "NOT_BLOCKED",
-          "This setup passes your guardrails — arm the kill-switch instead of logging a refusal.",
+          "This setup passes your guardrails — open a paper position instead of logging a refusal.",
         );
       }
       const entry = createLedgerEntry({
@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
         timestamp: now,
         actionType: "TRAP_BLOCKED",
         verdict: "BLOCKED",
-        summary: blockedSummary("Blocked arm attempt on"),
+        summary: blockedSummary("Blocked entry on"),
         ticketId: null,
         ...baseEntry,
       });
@@ -209,10 +209,10 @@ export async function POST(req: NextRequest) {
       actionType: overridden ? "CONTRARIAN_OVERRIDE" : "TICKET_APPROVED",
       verdict: "APPROVED",
       summary: overridden
-        ? `Overrode ${gate.blockers.length} blocker(s) to arm ${direction} ${evidence.asset.symbol}: ${gate.blockers
+        ? `Overrode ${gate.blockers.length} blocker(s) to open a ${direction} ${evidence.asset.symbol} paper position: ${gate.blockers
             .map((b) => b.ruleId)
             .join(", ")}. Reason: "${truncate(overrideReason, 140)}"`
-        : `Armed kill-switch on ${direction} ${evidence.asset.symbol} — ${evidence.thesis.title}. Wrong-if: "${truncate(
+        : `Opened paper position on ${direction} ${evidence.asset.symbol} — ${evidence.thesis.title}. Invalidation rule: "${truncate(
             wrongIf,
             140,
           )}"`,
@@ -224,10 +224,10 @@ export async function POST(req: NextRequest) {
       kind: "TICKET_ARMED",
       ticketId: ticket.id,
       assetSymbol: evidence.asset.symbol,
-      title: `Paper ticket armed: ${direction} ${evidence.asset.symbol}`,
-      body: `Kill-switch locked to the wrong-if: "${truncate(wrongIf || ticket.wrongIf, 160)}". ${
+      title: `Paper position opened: ${direction} ${evidence.asset.symbol}`,
+      body: `Tracking the thesis against its invalidation rule: "${truncate(wrongIf || ticket.wrongIf, 160)}". ${
         ticket.initialHoldingCount
-      } of ${ticket.initialBackerCount} backers held at lock · ${ticket.initialBackerCount} backers snapshotted.`,
+      } of ${ticket.initialBackerCount} backers held at entry · ${ticket.initialBackerCount} backers recorded.`,
       createdAt: now,
     });
     let duplicate: { id: string; direction: string; assetSymbol: string } | null = null;
@@ -248,7 +248,7 @@ export async function POST(req: NextRequest) {
           ok: false,
           error: {
             code: "ALREADY_ARMED",
-            message: `Already armed — ${dup.direction} ${dup.assetSymbol} (ticket ${dup.id.slice(0, 8)}…) is open in your Paper book. Sync or close that ticket instead of arming a second copy.`,
+            message: `Already open — ${dup.direction} ${dup.assetSymbol} (position ${dup.id.slice(0, 8)}…) is tracking in your paper portfolio. Sync or close that position instead of opening a second copy.`,
           },
           ticketId: dup.id,
         },

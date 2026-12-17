@@ -13,7 +13,7 @@ import { fmtPct, signed, truncate } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 const REGIME_LABEL: Record<string, string> = {
-  EXIT_LIQUIDITY_TRAP: "EXIT-LIQUIDITY TRAP",
+  EXIT_LIQUIDITY_TRAP: "CROWDED TRADE",
   STEALTH_ALPHA: "STEALTH ALPHA",
   CROWDED_MOMENTUM: "CROWDED MOMENTUM",
   NEUTRAL_DISCOVERY: "NEUTRAL DISCOVERY",
@@ -48,7 +48,7 @@ function CardLogo() {
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#17142b" }}>CRUX</div>
-        <div style={{ fontSize: 12, letterSpacing: 3, color: "#6b6485" }}>SIGNAL PERMISSION LAYER</div>
+        <div style={{ fontSize: 12, letterSpacing: 3, color: "#6b6485" }}>PERMISSION LAYER FOR SOCIAL TRADES</div>
       </div>
     </div>
   );
@@ -118,8 +118,8 @@ export async function GET(req: NextRequest) {
   const blockersLine = gate && !approved
     ? `Blocked by: ${gate.blockers.map((b) => b.label).join(" Â· ")}`
     : gate
-      ? `${gate.passedCount}/${gate.totalRules} guardrails passed Â· wrong-if on file`
-      : "No live thesis with a wrong-if â€” kill-switch cannot be armed";
+      ? `${gate.passedCount}/${gate.totalRules} guardrails passed Â· invalidation rule on file`
+      : "No live thesis with an invalidation rule â€” nothing to track";
 
   return new ImageResponse(
     (
@@ -166,7 +166,7 @@ export async function GET(req: NextRequest) {
             </div>
             {regime.trapSide ? (
               <div style={{ display: "flex", fontSize: 16, letterSpacing: 1.5, color: "#6b6485" }}>
-                {`TRAP SIDE: ${regime.trapSide.toUpperCase()} Â· THESIS: ${(thesis?.side ?? "none").toUpperCase()}`}
+                {`CROWDED SIDE: ${regime.trapSide.toUpperCase()} Â· THESIS: ${(thesis?.side ?? "none").toUpperCase()}`}
               </div>
             ) : null}
           </div>
@@ -189,7 +189,7 @@ export async function GET(req: NextRequest) {
               </div>
               {wrongIf ? (
                 <div style={{ display: "flex", fontSize: 17, color: "#a8283c", marginTop: 8, lineHeight: 1.35 }}>
-                  {`Wrong-if: ${truncate(wrongIf, 116)}`}
+                  {`Invalidation rule: ${truncate(wrongIf, 116)}`}
                 </div>
               ) : null}
             </div>

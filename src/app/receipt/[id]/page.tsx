@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   XCircle,
 } from "lucide-react";
+import { plainCopy } from "@/lib/copy";
 import { LogoMark, ACTION_LABEL, ACTION_STYLE, SideBadge, cx } from "@/components/ui";
 import { fmtUtcDateTime, safeUrl, signed, truncate } from "@/lib/format";
 import { readState } from "@/lib/store";
@@ -34,10 +35,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const entry = await findEntry(id);
-  if (!entry) return { title: "Receipt not found · CRUX" };
+  if (!entry) return { title: "Record not found · CRUX" };
   const label = ACTION_LABEL[entry.actionType] ?? entry.actionType;
-  const title = `CRUX receipt · ${label} ${entry.direction} ${entry.assetSymbol}`;
-  const description = truncate(entry.summary, 180);
+  const title = `CRUX record · ${label} ${entry.direction} ${entry.assetSymbol}`;
+  const description = truncate(plainCopy(entry.summary), 180);
   const image = `${SITE}/api/receipt/${entry.id}`;
   return {
     title,
@@ -69,19 +70,19 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <LogoMark className="h-5 w-5" />
         </span>
         <h1 className="mt-4 font-display text-[26px] font-semibold tracking-tight text-fg">
-          Receipt not found
+          Record not found
         </h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-mute">
-          No CRUX Proof Ledger receipt matches{" "}
-          <span className="break-all font-mono text-[12px] text-dim">{id}</span>. Receipts live in the
-          shared production ledger — open the Proof Ledger to copy a current link.
+          No CRUX decision log record matches{" "}
+          <span className="break-all font-mono text-[12px] text-dim">{id}</span>. Records live in the
+          shared production log — open the Decision log to copy a current link.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link
             href="/portfolio?tab=ledger"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2.5 text-[13px] font-semibold text-white"
           >
-            Open Proof Ledger <ArrowUpRight className="h-3.5 w-3.5" />
+            Open Decision log <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/"
@@ -109,7 +110,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <span className="leading-none">
             <span className="block font-display text-[17px] font-bold tracking-[0.14em] text-fg">CRUX</span>
             <span className="mt-1 block font-mono text-[8.5px] uppercase tracking-[0.13em] text-mute">
-              Kill-switch for social trades
+              Permission layer for social trades
             </span>
           </span>
         </Link>
@@ -147,7 +148,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                 {label}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
-                Proof Ledger receipt
+                Decision record
               </span>
             </div>
             <span className="font-mono text-[11px] text-mute">{fmtUtcDateTime(entry.timestamp)}</span>
@@ -167,13 +168,13 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               </span>
             </div>
             <p className="mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-[#2c2350] sm:text-[16px]">
-              {entry.summary}
+              {plainCopy(entry.summary)}
             </p>
 
             {s.wrongIf && (
               <div className="mt-4 rounded-[18px] border border-[#f1c9cd] bg-[#fff5f5] px-4 py-3.5">
                 <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#d23c50]">
-                  Wrong-if on file
+                  Invalidation rule on file
                 </div>
                 <p className="mt-1 text-[13.5px] font-medium leading-relaxed text-[#7d2536]">{s.wrongIf}</p>
               </div>
@@ -197,8 +198,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               <KV k="Entry drift" v={s.entryDriftPct != null ? `${signed(s.entryDriftPct)}%` : "No reference"} />
               <KV k="Leaders direction" v={s.smartMoneyDirection?.toUpperCase() ?? "—"} />
               <KV k="Crowd direction" v={s.crowdDirection?.toUpperCase() ?? "—"} />
-              <KV k="Trap side" v={s.trapSide?.toUpperCase() ?? "None"} />
-              <KV k="Wrong-if" v={s.wrongIfCount > 0 ? "Present" : "Missing"} />
+              <KV k="Crowded side" v={s.trapSide?.toUpperCase() ?? "None"} />
+              <KV k="Invalidation rule" v={s.wrongIfCount > 0 ? "Present" : "Missing"} />
             </div>
           </div>
         </section>
@@ -229,11 +230,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#d23c50]" />
                   )}
                   <div className="min-w-0">
-                    <div className="text-[13px] font-semibold text-fg">{r.label}</div>
+                    <div className="text-[13px] font-semibold text-fg">{plainCopy(r.label)}</div>
                     <div className="mt-0.5 text-[12px] leading-snug text-mute">
-                      {r.actualDisplay} · needs {r.thresholdDisplay}
+                      {plainCopy(r.actualDisplay)} · needs {plainCopy(r.thresholdDisplay)}
                     </div>
-                    <div className="mt-1 text-[11.5px] leading-relaxed text-mute">{r.reason}</div>
+                    <div className="mt-1 text-[11.5px] leading-relaxed text-mute">{plainCopy(r.reason)}</div>
                   </div>
                 </li>
               ))}
@@ -246,10 +247,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <section className="mt-4 space-y-3">
             {entry.triggeredReasons.length > 0 && (
               <div className="rounded-[24px] border border-[#f1c9cd] bg-[#fff5f5] px-5 py-4">
-                <div className="font-display text-[14px] font-semibold text-[#c9304e]">Kill-switch triggers</div>
+                <div className="font-display text-[14px] font-semibold text-[#c9304e]">Exit triggers</div>
                 <ul className="mt-1.5 space-y-1 text-[12.5px] leading-relaxed text-[#8f2a42]">
                   {entry.triggeredReasons.map((r, i) => (
-                    <li key={i}>• {r}</li>
+                    <li key={i}>• {plainCopy(r)}</li>
                   ))}
                 </ul>
               </div>
@@ -263,11 +264,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           </section>
         )}
 
-        {/* Receipt footer */}
+        {/* Record footer */}
         <section className="mt-4 rounded-[24px] border border-line bg-white/80 px-5 py-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10.5px] text-mute">
             <span>Entry {entry.id}</span>
-            {entry.ticketId && <span>Ticket {entry.ticketId.slice(0, 8)}…</span>}
+            {entry.ticketId && <span>Position {entry.ticketId.slice(0, 8)}…</span>}
             {entry.centaurRequestId && <span>Centaur request {entry.centaurRequestId}</span>}
           </div>
           {entry.sourceUrls.length > 0 && (
@@ -290,8 +291,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             </div>
           )}
           <p className="mt-3 text-[11.5px] leading-relaxed text-mute">
-            Receipt generated from CRUX&apos;s Proof Ledger. Rules are evaluated deterministically on live
-            Centaur API v2 data; numbers are the values at decision time. Paper tickets only — CRUX never
+            Record generated from CRUX&apos;s decision log. Rules are evaluated deterministically on live
+            Centaur API v2 data; numbers are the values at decision time. Paper only — CRUX never
             places orders and takes no custody.
           </p>
         </section>
@@ -301,7 +302,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             href="/portfolio?tab=ledger"
             className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-dim transition hover:text-fg"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to the Proof Ledger
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to the Decision log
           </Link>
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
             crux-centaur.vercel.app

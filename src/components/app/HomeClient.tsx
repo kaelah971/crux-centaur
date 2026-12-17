@@ -425,15 +425,20 @@ export function HomeClient({
                 <ol className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-dim">
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">01</span>
-                    <span>State a belief → CRUX maps it to a live thesis with a wrong-if.</span>
+                    <span>
+                      State a belief → CRUX maps it to a live thesis with a clear invalidation rule.
+                    </span>
                   </li>
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">02</span>
-                    <span>Your saved rules approve or block the copy with real numbers.</span>
+                    <span>Your saved rules approve or block the trade with real numbers.</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">03</span>
-                    <span>Arm a paper ticket → the kill-switch watches backers, holdings and the wrong-if.</span>
+                    <span>
+                      Track a paper position → CRUX watches backers, holdings and the invalidation
+                      rule.
+                    </span>
                   </li>
                 </ol>
                 <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-3">
@@ -453,7 +458,7 @@ export function HomeClient({
                     href="/portfolio?tab=ledger"
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-mute transition hover:text-fg"
                   >
-                    Proof ledger <ChevronRight className="h-3 w-3" />
+                    Decision log <ChevronRight className="h-3 w-3" />
                   </Link>
                 </div>
               </section>
@@ -551,7 +556,7 @@ export function HomeClient({
                 <div className="flex min-w-0 items-center gap-2 text-[11.5px] text-mute">
                   <Flame className="h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
                   <span className="truncate">
-                    Centaur tape: <b className="font-semibold text-fg">{pulse.trapCount} traps</b> of{" "}
+                    Centaur tape: <b className="font-semibold text-fg">{pulse.trapCount} crowded</b> of{" "}
                     {pulse.total} flagged setups
                   </span>
                 </div>
@@ -686,7 +691,7 @@ export function HomeClient({
               {[
                 { label: "Crowd", value: `${pulse.crowdSetups} setups`, sub: "in Crowd Fade" },
                 { label: "Leaders", value: `${pulse.smartRows} reads`, sub: "leaders vs crowd" },
-                { label: "Universe", value: `${pulse.total} flagged`, sub: `${pulse.trapCount} traps · ${pulse.stealthCount} stealth` },
+                { label: "Universe", value: `${pulse.total} flagged`, sub: `${pulse.trapCount} crowded · ${pulse.stealthCount} stealth` },
               ].map((s) => (
                 <div key={s.label} className="rounded-[18px] border border-line bg-white p-3.5">
                   <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">{s.label}</div>
@@ -700,7 +705,7 @@ export function HomeClient({
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             <section className="rounded-[24px] border border-line bg-panel p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[18px] font-semibold tracking-tight text-fg">Traps on the tape</h2>
+                <h2 className="font-display text-[18px] font-semibold tracking-tight text-fg">Crowded trades</h2>
                 <Link href="/terminal" className="text-[12px] font-medium text-mute transition hover:text-fg">
                   Terminal
                 </Link>

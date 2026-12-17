@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
                 assetSymbol: ticket.assetSymbol,
                 direction: ticket.direction,
                 regime: ticket.regimeAtLock,
-                summary: `Webhook thesis.ended fired kill-switch on ${ticket.direction} ${ticket.assetSymbol} (${truncate(
+                summary: `Webhook thesis.ended triggered an exit on ${ticket.direction} ${ticket.assetSymbol} (${truncate(
                   ticket.thesisTitle,
                   90,
                 )}).`,
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
               kind: "KILL_SWITCH_FIRED",
               ticketId: ticket.id,
               assetSymbol: ticket.assetSymbol,
-              title: `Kill-switch FIRED via webhook: ${ticket.direction} ${ticket.assetSymbol}`,
+              title: `Exit triggered via webhook: ${ticket.direction} ${ticket.assetSymbol}`,
               body: `Signed thesis.ended #${data.id} (${endReason}) arrived from Centaur — ${evaluation.triggeredReasons.join(
                 " | ",
               )}`.slice(0, 560),
@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
           assetSymbol: typeof data.symbol === "string" ? data.symbol : null,
           title: `Thesis ended: #${data.id} (${endReason})`,
           body: `Signed Centaur webhook thesis.ended received${
-            matchedOpen > 0 ? ` · checked ${matchedOpen} open paper ticket${matchedOpen === 1 ? "" : "s"}` : " · no open paper ticket on this thesis"
+            matchedOpen > 0 ? ` · checked ${matchedOpen} open paper position${matchedOpen === 1 ? "" : "s"}` : " · no open paper position on this thesis"
           }. ${typeof data.title === "string" ? truncate(data.title, 140) : ""}`.trim(),
           createdAt: now,
         });

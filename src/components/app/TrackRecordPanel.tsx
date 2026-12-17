@@ -62,27 +62,27 @@ export function TrackRecordPanel() {
           value: s.avgOpenReturnPct != null ? fmtPct(s.avgOpenReturnPct, 2) : "—",
           hint:
             s.open > 0
-              ? `avg since lock · ${s.open} open ticket${s.open === 1 ? "" : "s"}`
-              : "no open tickets yet",
+              ? `avg since entry · ${s.open} open position${s.open === 1 ? "" : "s"}`
+              : "no open positions yet",
           tone: tone(s.avgOpenReturnPct),
         },
         {
-          label: "All-ticket avg return",
+          label: "All-position avg return",
           value: s.avgReturnAllPct != null ? fmtPct(s.avgReturnAllPct, 2) : "—",
-          hint: `${s.pricedTickets} of ${s.total} ticket${s.total === 1 ? "" : "s"} priced`,
+          hint: `${s.pricedTickets} of ${s.total} position${s.total === 1 ? "" : "s"} priced`,
           tone: tone(s.avgReturnAllPct),
         },
         {
-          label: "BTC since first arm",
+          label: "BTC since first position",
           value:
             s.btcReturnSinceFirstArmPct != null ? fmtPct(s.btcReturnSinceFirstArmPct, 2) : "—",
-          hint: s.firstArmedAt ? `from ${fmtUtcDateTime(s.firstArmedAt)}` : "arm a ticket first",
+          hint: s.firstArmedAt ? `from ${fmtUtcDateTime(s.firstArmedAt)}` : "track a position first",
           tone: tone(s.btcReturnSinceFirstArmPct),
         },
         {
           label: "Edge vs BTC",
           value: edgeVsBtc != null ? `${signed(edgeVsBtc, 2)} pp` : "—",
-          hint: "avg ticket return minus BTC (simple difference)",
+          hint: "avg position return minus BTC (simple difference)",
           tone: tone(edgeVsBtc),
         },
         {
@@ -103,9 +103,9 @@ export function TrackRecordPanel() {
             Does following the rules actually pay?
           </h2>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">
-            Every paper ticket you arm is marked to live prices from its lock price. Open tickets use
-            the latest Hyperliquid / Yahoo Finance quote; closed tickets keep the exit snapshot taken
-            when you closed them. Paper only — no orders, no custody.
+            Every paper position you track is marked to live prices from its entry price. Open
+            positions use the latest Hyperliquid / Yahoo Finance quote; closed positions keep the
+            exit snapshot taken when you closed them. Paper only — no orders, no custody.
           </p>
         </div>
         <button
@@ -154,10 +154,10 @@ export function TrackRecordPanel() {
 
           {data && data.rows.length === 0 ? (
             <div className="rounded-[24px] border border-dashed border-line2 bg-panel px-5 py-8 text-center">
-              <p className="font-display text-[17px] font-semibold text-fg">No paper tickets yet</p>
+              <p className="font-display text-[17px] font-semibold text-fg">No paper positions yet</p>
               <p className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-relaxed text-mute">
-                Open a trade card, pass it through your rules and arm a paper kill-switch. From that
-                moment every mark, warning, fired switch and close is tracked here.
+                Open a trade card, pass it through your rules and track the thesis. From that moment
+                every mark, review flag, exit trigger and close is recorded here.
               </p>
               <Link
                 href="/theses"
@@ -170,7 +170,7 @@ export function TrackRecordPanel() {
             <div className="overflow-hidden rounded-[26px] border border-line bg-panel">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:px-5">
                 <h3 className="font-display text-[16px] font-semibold tracking-tight text-fg">
-                  Every paper ticket, marked to the tape
+                  Every paper position, marked to live prices
                 </h3>
                 <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
                   Updated {fmtUtcDateTime(data?.generatedAt)}
@@ -200,7 +200,7 @@ export function TrackRecordPanel() {
                           </span>
                           <StatusPill status={r.status} />
                           <span className="font-mono text-[9.5px] text-mute">
-                            armed {fmtUtcDateTime(r.armedAt)}
+                            opened {fmtUtcDateTime(r.armedAt)}
                             {r.closedAt ? ` · closed ${fmtUtcDateTime(r.closedAt)}` : ""}
                           </span>
                         </div>
@@ -211,9 +211,9 @@ export function TrackRecordPanel() {
                           {r.thesisTitle}
                         </Link>
                         <div className="mt-1 font-mono text-[10px] text-mute">
-                          lock {r.entryPrice != null ? fmtMoney(r.entryPrice) : "—"}
-                          {r.entrySource && r.entrySource !== "lock snapshot" && r.entrySource !== "live quote at arm"
-                            ? " (arm-time close)"
+                          entry {r.entryPrice != null ? fmtMoney(r.entryPrice) : "—"}
+                          {r.entrySource && r.entrySource !== "entry snapshot" && r.entrySource !== "live quote at entry"
+                            ? " (entry-time close)"
                             : ""}
                           {shownPrice != null
                             ? ` → ${r.isOpen ? "now" : "exit"} ${fmtMoney(shownPrice)}`
@@ -244,9 +244,9 @@ export function TrackRecordPanel() {
           )}
 
           <p className="rounded-[18px] border border-line bg-panel/60 px-4 py-3 text-[11.5px] leading-relaxed text-mute">
-            Honest read: returns are simple directional % from the live price snapped when the ticket
-            was armed to the latest mark (or the close snapshot). BTC benchmark uses Hyperliquid 1h
-            closes from the first arm timestamp; the edge figure is a simple difference, not
+            Honest read: returns are simple directional % from the live price when the position was
+            opened to the latest mark (or the close snapshot). BTC benchmark uses Hyperliquid 1h
+            closes from the first position timestamp; the edge figure is a simple difference, not
             compounded, and the sample is small — it grows as you use CRUX.
             {data && data.degraded.length > 0 ? ` Notes: ${data.degraded.slice(0, 2).join(" ")}` : ""}
           </p>

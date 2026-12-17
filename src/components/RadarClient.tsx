@@ -58,7 +58,7 @@ const FILTER_ORDER: MarketRegime[] = [
 ];
 
 const FILTER_LABEL: Record<MarketRegime, string> = {
-  EXIT_LIQUIDITY_TRAP: "Traps",
+  EXIT_LIQUIDITY_TRAP: "Crowded",
   STEALTH_ALPHA: "Stealth Alpha",
   CROWDED_MOMENTUM: "Momentum",
   NEUTRAL_DISCOVERY: "Neutral",
@@ -359,7 +359,7 @@ export function RadarClient({
         </div>
         <span className="ml-auto hidden text-[12px] text-mute lg:inline">
           {tab === "signals"
-            ? `${counts.EXIT_LIQUIDITY_TRAP} traps · ${counts.STEALTH_ALPHA} stealth · ${counts.CROWDED_MOMENTUM} momentum · ${counts.NEUTRAL_DISCOVERY} neutral`
+            ? `${counts.EXIT_LIQUIDITY_TRAP} crowded · ${counts.STEALTH_ALPHA} stealth · ${counts.CROWDED_MOMENTUM} momentum · ${counts.NEUTRAL_DISCOVERY} neutral`
             : "Ranked by Centaur importance"}
         </span>
       </div>

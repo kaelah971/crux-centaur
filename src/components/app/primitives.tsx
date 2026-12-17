@@ -58,7 +58,7 @@ export function TickerAvatar({
 
 const REGIME_TONE: Record<MarketRegime, { label: string; cls: string; dot: string }> = {
   EXIT_LIQUIDITY_TRAP: {
-    label: "Exit-liquidity trap",
+    label: "Crowded trade",
     cls: "border-[#f1c9cd] bg-[#fff1f2] text-[#d23c50]",
     dot: "bg-[#d23c50]",
   },
@@ -90,7 +90,7 @@ export function RegimeTag({
 }) {
   const tone = REGIME_TONE[regime];
   const labels: Record<MarketRegime, string> = {
-    EXIT_LIQUIDITY_TRAP: "Trap",
+    EXIT_LIQUIDITY_TRAP: "Crowded",
     STEALTH_ALPHA: "Stealth alpha",
     CROWDED_MOMENTUM: "Momentum",
     NEUTRAL_DISCOVERY: "Neutral",

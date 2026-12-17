@@ -57,12 +57,12 @@ import type { FeedThesis, SearchAsset } from "@/lib/feed";
 export type PortfolioTab = "paper" | "holdings" | "track" | "watchlist" | "rules" | "ledger";
 
 const TABS: { key: PortfolioTab; label: string }[] = [
-  { key: "paper", label: "Paper book" },
+  { key: "paper", label: "Paper portfolio" },
   { key: "holdings", label: "Holdings check" },
   { key: "track", label: "Track record" },
   { key: "watchlist", label: "Watchlist" },
   { key: "rules", label: "Rules" },
-  { key: "ledger", label: "Proof ledger" },
+  { key: "ledger", label: "Decision log" },
 ];
 
 export function PortfolioClient({
@@ -236,11 +236,11 @@ export function PortfolioClient({
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">
-                Paper tickets · paper tickets only
+                Paper portfolio · paper only
               </div>
               <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
-                Sync live re-reads Centaur. Stress-test simulates backer exits. Wrong-if hit fires the
-                kill-switch yourself. Nothing here places an order.
+                Sync live re-reads Centaur. Stress-test models backer exits. Mark an exit when the
+                invalidation rule is met. Nothing here places an order.
               </p>
             </div>
           </div>
@@ -608,8 +608,8 @@ export function PortfolioClient({
                     icon: Sparkles,
                   },
                   {
-                    title: "Guard kill-switches",
-                    body: "Your attrition limit rides on every ticket.",
+                    title: "Watch paper positions",
+                    body: "Your attrition limit applies to every tracked position.",
                     icon: Target,
                   },
                 ].map((c) => {
@@ -767,7 +767,7 @@ export function PortfolioClient({
             </section>
 
             <div className="rounded-[20px] border border-line bg-panel/60 px-4 py-3 text-[11.5px] leading-relaxed text-mute">
-              Paper tickets only. Rules, profile and watchlist stay in this browser.
+              Paper portfolio only. Rules, profile and watchlist stay in this browser.
             </div>
           </div>
         </div>
@@ -782,10 +782,10 @@ export function PortfolioClient({
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">
-                Proof ledger
+                Decision log
               </div>
               <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
-                Receipts, rule breakdowns, ended theses and webhook deliveries.
+                Records, rule breakdowns, ended theses and webhook deliveries.
               </p>
             </div>
           </div>

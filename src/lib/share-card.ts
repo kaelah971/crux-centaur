@@ -29,7 +29,7 @@ export function thesisCardApiUrl(
 }
 
 /**
- * Prefilled X caption for a thesis — plain English, includes the wrong-if and credits Centaur.
+ * Prefilled X caption for a thesis — plain English, includes the invalidation rule and credits Centaur.
  * Stay ≤ 250 characters so caption + t.co link (23) fits a standard 280-character post.
  */
 export function buildShareCaption(input: {
@@ -50,7 +50,7 @@ export function buildShareCaption(input: {
 
   const compose = (titleLen: number, wrongLen: number): string => {
     let body = `${beliefLine}${prefix}${truncate(title, titleLen)}`;
-    if (wrong) body += `\nBreaks if: ${truncate(wrong, wrongLen)}`;
+    if (wrong) body += `\nInvalidated if: ${truncate(wrong, wrongLen)}`;
     return `${body}${footer}`;
   };
 

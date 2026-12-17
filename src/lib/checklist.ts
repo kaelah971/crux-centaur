@@ -38,8 +38,8 @@ export function buildChecklist(input: ChecklistInput): { steps: ChecklistStep[];
     },
     {
       key: "arm",
-      label: "Arm a paper ticket",
-      hint: "Pass the gate, then arm its wrong-if",
+      label: "Track a paper position",
+      hint: "Pass the rules gate, then track the thesis",
       done: input.ticketsArmed > 0 || input.activeTickets > 0,
       cta: "Open Terminal",
       href: "/terminal",

@@ -311,7 +311,7 @@ export function Onboarding() {
             </div>
 
             <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-mute/70">
-              Paper tickets only · No orders · No custody
+              Paper portfolio only · No orders · No custody
             </p>
           </div>
         )}
@@ -470,7 +470,7 @@ export function Onboarding() {
                     What do you believe?
                   </h1>
                   <p className="mx-auto mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                    One sentence. CRUX maps it to live theses and the wrong-if.
+                    One sentence. CRUX maps it to live theses and their invalidation rules.
                   </p>
                 </div>
 
@@ -544,7 +544,7 @@ export function Onboarding() {
                         Reading live Centaur theses…
                       </p>
                       <p className="mt-1 text-[12px] text-mute">
-                        Ranking titles, statements, must-be-true and wrong-if against your sentence.
+                        Ranking titles, statements, must-be-true and invalidation rules against your sentence.
                       </p>
                     </div>
                   )}
@@ -613,7 +613,7 @@ export function Onboarding() {
                                   <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#f0c9ce] bg-[#fff5f5] px-3 py-2.5 text-[11.5px] leading-snug text-[#a8283c]">
                                     <Target className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                     <span>
-                                      <span className="font-semibold text-[#d23c50]">Wrong if: </span>
+                                      <span className="font-semibold text-[#d23c50]">Invalidated if: </span>
                                       {m.wrongIf}
                                     </span>
                                   </div>

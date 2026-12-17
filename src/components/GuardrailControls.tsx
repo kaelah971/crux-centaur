@@ -138,7 +138,7 @@ export function GuardrailControls({
       <p className="mt-2.5 px-1 text-[12px] leading-relaxed text-mute">
         {activePreset
           ? activePreset.tagline
-          : "Custom thresholds — saved automatically on this device and applied instantly. The server re-evaluates before any ticket is armed."}
+          : "Custom thresholds — saved automatically on this device and applied instantly. The server re-evaluates before any paper position is opened."}
       </p>
 
       <details className="group mt-4 rounded-[18px] bg-[#f7f6fb] px-3.5">
@@ -168,7 +168,7 @@ export function GuardrailControls({
           onChange={(v) => update({ minSampleSize: v })}
         />
         <RangeRow
-          label="Max entry drift (chase)"
+          label="Max entry price drift"
           value={policy.maxEntryDriftPct}
           display={`+${policy.maxEntryDriftPct}%`}
           min={0}
@@ -178,7 +178,7 @@ export function GuardrailControls({
           onChange={(v) => update({ maxEntryDriftPct: v })}
         />
         <RangeRow
-          label="Kill-switch: backer attrition"
+          label="Max backer attrition"
           value={policy.maxBackerAttritionPct}
           display={`${policy.maxBackerAttritionPct}%`}
           min={10}
@@ -191,22 +191,22 @@ export function GuardrailControls({
 
         <div className="mt-5 divide-y divide-line border-t border-line">
           <Toggle
-            label="Block crowded-side traps"
+            label="Block the crowded side"
             hint="Rejects the crowded side of a Crowd Fade or Smart Money divergence."
             checked={policy.blockExitLiquidityTraps}
             disabled={disabled}
             onChange={(v) => update({ blockExitLiquidityTraps: v })}
           />
           <Toggle
-            label="Require explicit wrong-if"
-            hint="No structured invalidation rule, no kill-switch."
+            label="Require a written invalidation rule"
+            hint="No invalidation rule, no paper position."
             checked={policy.requireWrongIfTrigger}
             disabled={disabled}
             onChange={(v) => update({ requireWrongIfTrigger: v })}
           />
           <Toggle
             label="Require live thesis"
-            hint="Only active or emerging theses can be armed."
+            hint="Only active or emerging theses can be tracked."
             checked={policy.requireLiveThesis}
             disabled={disabled}
             onChange={(v) => update({ requireLiveThesis: v })}

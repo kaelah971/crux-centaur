@@ -26,7 +26,7 @@ export async function GET() {
   return json({
     name: "CRUX Guard",
     description:
-      "Pre-trade permission check for copy-trading agents and humans. Wraps live Centaur theses, positioning and your guardrail presets. Paper tickets only — CRUX never places orders.",
+      "Pre-trade permission check for traders and agents. Wraps live Centaur theses, positioning and your guardrail presets. Paper portfolio only — CRUX never places orders.",
     endpoint: "POST /api/guard",
     mcp: "POST /api/mcp (JSON-RPC 2.0 · tools: crux_check_trade, crux_list_tickets, crux_ticket_status)",
     body: {

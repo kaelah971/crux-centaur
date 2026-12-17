@@ -15,6 +15,7 @@ import {
 import { Sheet } from "@/components/app/primitives";
 import { cx } from "@/components/ui";
 import { closeAlerts, useAlertsSheet } from "@/lib/ui-store";
+import { plainCopy } from "@/lib/copy";
 import { fmtUtcDateTime } from "@/lib/format";
 import type { AlertsResponse, CruxAlert } from "@/lib/types";
 
@@ -35,6 +36,15 @@ function kindStyle(kind: CruxAlert["kind"]): { pill: string; icon: typeof Bell }
       return { pill: "bg-[#5b48f5]/10 text-[#4f3ef0]", icon: Bell };
   }
 }
+
+const KIND_LABEL: Record<string, string> = {
+  KILL_SWITCH_FIRED: "Exit triggered",
+  WARNING: "Review",
+  TICKET_ARMED: "Position opened",
+  TICKET_CLOSED: "Position closed",
+  THESIS_ENDED: "Thesis ended",
+  WEBHOOK: "Webhook",
+};
 
 export function AlertsSheet() {
   const open = useAlertsSheet();
@@ -95,7 +105,7 @@ export function AlertsSheet() {
       open={open}
       onClose={closeAlerts}
       title="Alerts"
-      subtitle="Paper kill-switch fires, warnings, arm receipts and signed Centaur webhook events."
+      subtitle="Exit triggers, review flags, new paper positions and signed Centaur webhook events."
       width="max-w-[560px]"
     >
       <div className="space-y-4">
@@ -169,8 +179,9 @@ export function AlertsSheet() {
           <div className="rounded-[22px] border border-dashed border-line2 bg-panel px-5 py-8 text-center">
             <p className="font-display text-[16px] font-semibold text-fg">No alerts yet</p>
             <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-mute">
-              Alerts appear when you arm a paper ticket, when a live sync hits a warning or fires the
-              kill-switch, when you close a ticket, and when a signed Centaur webhook ends a thesis.
+              Alerts appear when you open a paper position, when a live sync flags a review or
+              triggers an exit, when you close a position, and when a signed Centaur webhook ends a
+              thesis.
             </p>
           </div>
         ) : (
@@ -193,20 +204,20 @@ export function AlertsSheet() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className={cx("rounded-full px-2 py-0.5 font-mono text-[8.5px] font-bold uppercase leading-none tracking-[0.06em]", st.pill)}>
-                          {a.kind.replace(/_/g, " ")}
+                          {KIND_LABEL[a.kind] ?? a.kind.replace(/_/g, " ").toLowerCase()}
                         </span>
                         {!a.read && <span className="h-1.5 w-1.5 rounded-full bg-[#5b48f5]" />}
                         <span className="font-mono text-[9.5px] text-mute">{fmtUtcDateTime(a.createdAt)}</span>
                       </div>
-                      <div className="mt-1.5 text-[13px] font-semibold leading-snug text-fg">{a.title}</div>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-mute">{a.body}</p>
+                      <div className="mt-1.5 text-[13px] font-semibold leading-snug text-fg">{plainCopy(a.title)}</div>
+                      <p className="mt-0.5 text-[12px] leading-relaxed text-mute">{plainCopy(a.body)}</p>
                       {a.ticketId ? (
                         <Link
                           href={`/portfolio?tab=paper`}
                           onClick={closeAlerts}
                           className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#5b48f5] hover:underline"
                         >
-                          Open paper book <ArrowUpRight className="h-3 w-3" />
+                          Open paper portfolio <ArrowUpRight className="h-3 w-3" />
                         </Link>
                       ) : null}
                     </div>

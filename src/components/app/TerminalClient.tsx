@@ -38,7 +38,7 @@ const FILTER_TO_REGIME: Record<Exclude<UniverseFilter, "all">, MarketRegime> = {
 };
 const FILTERS: { key: UniverseFilter; label: string }[] = [
   { key: "all", label: "All" },
-  { key: "trap", label: "Traps" },
+  { key: "trap", label: "Crowded" },
   { key: "stealth", label: "Stealth" },
   { key: "momentum", label: "Momentum" },
   { key: "neutral", label: "Neutral" },
@@ -571,7 +571,7 @@ export function TerminalClient({
                   </button>
                   <span className="ml-auto hidden font-mono text-[9.5px] text-mute sm:inline">
                     {selected.thesisCount} live thesis{selected.thesisCount === 1 ? "" : "es"} ·{" "}
-                    {selected.regime.trapSide ? `trap side ${selected.regime.trapSide.toUpperCase()}` : selected.regime.label}
+                    {selected.regime.trapSide ? `crowded side ${selected.regime.trapSide.toUpperCase()}` : selected.regime.label}
                   </span>
                 </>
               ) : (
@@ -643,7 +643,7 @@ export function TerminalClient({
                       <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d23c50]" />
                       <p className="min-w-0 text-[12px] leading-snug text-[#6b2331]">
                         <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#d23c50]">
-                          Breaks if{" "}
+                          Invalidated if{" "}
                         </span>
                         <span className="line-clamp-2">{top.wrongIf}</span>
                       </p>
@@ -666,7 +666,7 @@ export function TerminalClient({
                 <>
                   <h3 className="font-display text-[16px] font-semibold text-fg">No live thesis on {selected.asset.symbol}</h3>
                   <p className="mt-1.5 text-[12.5px] text-mute">
-                    Signals still show which side is crowded. Nothing to arm until a structured thesis appears.
+                    Signals still show which side is crowded. Nothing to track until a structured thesis appears.
                   </p>
                   <div className="mt-auto pt-3">
                     <button

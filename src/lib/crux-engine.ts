@@ -34,22 +34,22 @@ export const REGIME_META: Record<
   { label: string; short: string; description: string }
 > = {
   EXIT_LIQUIDITY_TRAP: {
-    label: "Exit-Liquidity Trap",
-    short: "Trap",
+    label: "Crowded trade",
+    short: "Crowded",
     description:
-      "Crowd is crowded on one side, or leaders lean against the crowd. Entering the crowded side risks becoming exit liquidity.",
+      "The crowd is already positioned on one side, or leaders lean against it. Entering the crowded side risks becoming exit liquidity.",
   },
   STEALTH_ALPHA: {
     label: "Stealth Alpha",
     short: "Stealth",
     description:
-      "Lightly held setups flagged by Early Opportunities or specialist clusters before the crowd piles in.",
+      "Lightly held setups flagged by Early Opportunities or specialist clusters before the crowd moves in.",
   },
   CROWDED_MOMENTUM: {
     label: "Crowded Momentum",
     short: "Momentum",
     description:
-      "Net positioning is accelerating. Momentum is building — demand tight drift and a written wrong-if.",
+      "Net positioning is accelerating. Momentum is building — demand tight drift and a written invalidation rule.",
   },
   NEUTRAL_DISCOVERY: {
     label: "Neutral Discovery",
@@ -183,7 +183,7 @@ export function classifyMarketRegime(input: {
       regime: "STEALTH_ALPHA",
       label: REGIME_META.STEALTH_ALPHA.label,
       headline,
-      subline: "Lightly held — enforce entry drift and a written wrong-if before entry.",
+      subline: "Lightly held — enforce entry drift and a written invalidation rule before entry.",
       strength: round1(strength),
     };
   }
@@ -195,7 +195,7 @@ export function classifyMarketRegime(input: {
       regime: "CROWDED_MOMENTUM",
       label: REGIME_META.CROWDED_MOMENTUM.label,
       headline: `Net ${tr.direction} positioning accelerating: ${tr.countBefore} → ${tr.traderCount} traders, net delta ${signed(tr.delta, 0)}.`,
-      subline: `Crowd building — demand a written wrong-if and tight entry drift. Open return ${fmtPct(tr.openReturnPercent)}.`,
+      subline: `Crowd building — demand a written invalidation rule and tight entry drift. Open return ${fmtPct(tr.openReturnPercent)}.`,
       strength: round1(Math.abs(tr.delta)),
     };
   }
@@ -326,9 +326,9 @@ export function evaluateKillSwitch(params: {
   const reasons: string[] = [];
   const warnings: string[] = [];
 
-  // 0) Explicit user confirmation that the wrong-if happened.
+  // 0) Explicit user confirmation that the invalidation rule was met.
   if (live.manualWrongIf) {
-    reasons.push(`WRONG-IF CONFIRMED BY USER: "${truncate(ticket.wrongIf, 140)}"`);
+    reasons.push(`INVALIDATION CONFIRMED BY USER: "${truncate(ticket.wrongIf, 140)}"`);
   }
 
   // 1) Thesis state: ended / stale / merged.
@@ -365,11 +365,11 @@ export function evaluateKillSwitch(params: {
   if (initialBackerCount > 0 && dropped > 0) {
     if (backerAttritionPct >= threshold) {
       reasons.push(
-        `BACKER EXODUS: ${dropped}/${initialBackerCount} backers left since lock (${backerAttritionPct}% ≥ ${threshold}% threshold).`,
+        `Backer attrition: ${dropped}/${initialBackerCount} backers left since entry (${backerAttritionPct}% ≥ ${threshold}% threshold).`,
       );
     } else {
       warnings.push(
-        `${dropped}/${initialBackerCount} backers left since lock (${backerAttritionPct}%).`,
+        `${dropped}/${initialBackerCount} backers left since entry (${backerAttritionPct}%).`,
       );
     }
   }
@@ -391,11 +391,11 @@ export function evaluateKillSwitch(params: {
     if (initialIds.length > 0 && exited.length > 0) {
       if (holdingAttritionPct >= threshold) {
         reasons.push(
-          `HOLDING BACKERS EXITED: ${exited.length}/${initialIds.length} backers who held at lock no longer hold (${holdingAttritionPct}% ≥ ${threshold}%).`,
+          `Holding backers exited: ${exited.length}/${initialIds.length} backers who held at entry no longer hold (${holdingAttritionPct}% ≥ ${threshold}%).`,
         );
       } else {
         warnings.push(
-          `${exited.length}/${initialIds.length} holding backers exited since lock (${holdingAttritionPct}%).`,
+          `${exited.length}/${initialIds.length} holding backers exited since entry (${holdingAttritionPct}%).`,
         );
       }
     }
@@ -407,7 +407,7 @@ export function evaluateKillSwitch(params: {
   const initialSmart = ticket.initialSmartDirection;
   if (liveSmart && liveSmart === opposite && initialSmart !== opposite) {
     reasons.push(
-      `SMART MONEY REVERSAL: leaders now lean ${liveSmart.toUpperCase()} against your ${ticket.direction} ticket (at lock: ${
+      `Leadership reversal: leaders now lean ${liveSmart.toUpperCase()} against your ${ticket.direction} position (at entry: ${
         initialSmart ? initialSmart.toUpperCase() : "no divergence flag"
       }).`,
     );
@@ -547,7 +547,7 @@ export function buildWatchbookTicket(params: {
     mustBeTrue: thesis.mustBeTrue ?? null,
     wrongIf:
       thesis.wrongIf?.trim() ||
-      "No explicit wrong-if supplied — kill-switch monitors backer retention and positioning only.",
+      "No written invalidation rule supplied — the tracker monitors backer retention and positioning only.",
     category: thesis.category ?? null,
     horizon: thesis.horizon ?? null,
     debateCrux: thesis.debate?.crux ?? null,

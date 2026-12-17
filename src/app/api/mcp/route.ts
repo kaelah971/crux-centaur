@@ -80,7 +80,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
     const state = await readState();
     const list = state.tickets ?? [];
     const ticket = list.find((t) => t.id.toLowerCase() === raw) ?? list.find((t) => t.id.toLowerCase().startsWith(raw));
-    if (!ticket) return toolText({ error: "NOT_FOUND", message: `No paper ticket matches "${raw}".` }, true);
+    if (!ticket) return toolText({ error: "NOT_FOUND", message: `No paper position matches "${raw}".` }, true);
     return toolText({ generatedAt: new Date().toISOString(), ticket });
   }
 
@@ -103,7 +103,7 @@ async function handleMessage(msg: Record<string, unknown>): Promise<Record<strin
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "crux-guard", version: "2.0.0" },
       instructions:
-        "CRUX Guard is the pre-trade permission layer for social trades, built on live Centaur API v2 data. Call crux_check_trade({ symbol, side?, preset? }) BEFORE copying a trade: it returns APPROVED or BLOCKED with every guardrail rule, failing blockers, the thesis wrong-if, crowd/leader context and actual holder counts. Paper tickets only — CRUX never places orders.",
+        "CRUX Guard is the pre-trade permission layer for social trades, built on live Centaur API v2 data. Call crux_check_trade({ symbol, side?, preset? }) BEFORE taking a trade: it returns APPROVED or BLOCKED with every guardrail rule, failing blockers, the thesis invalidation rule, crowd and leadership context and actual holder counts. Paper portfolio only — CRUX never places orders.",
     });
   }
   if (method === "ping") return rpcResult(id, {});

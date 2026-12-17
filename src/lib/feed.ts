@@ -78,7 +78,7 @@ export function buildHomePulse(radar: RadarData): PulseData {
 
   let headline = "The tape is mixed.";
   let headlineAccent = "mixed.";
-  let summary = `${trapCount} of ${total} flagged setups are exit-liquidity traps; ${stealthCount} show early accumulation.`;
+  let summary = `${trapCount} of ${total} flagged setups are crowded trades; ${stealthCount} show early accumulation.`;
   if (total > 0 && trapCount / total >= 0.5) {
     headline = "The crowd is crowded.";
     headlineAccent = "crowded.";
@@ -86,7 +86,7 @@ export function buildHomePulse(radar: RadarData): PulseData {
       avgCrowdOpenReturn != null
         ? `Crowded books are ${avgCrowdOpenReturn >= 0 ? "+" : ""}${avgCrowdOpenReturn.toFixed(1)}% open return on average`
         : "Crowded books dominate the tape";
-    summary = `${trapCount} of ${total} flagged setups are exit-liquidity traps. ${health}${
+    summary = `${trapCount} of ${total} flagged setups are crowded trades. ${health}${
       smartRows > 0
         ? `, and leaders lean the other way in ${smartCrowdLong} of ${smartRows} leader-vs-crowd reads.`
         : "."
@@ -94,7 +94,7 @@ export function buildHomePulse(radar: RadarData): PulseData {
   } else if (stealthCount + momentumCount >= trapCount) {
     headline = "Leaders are diverging.";
     headlineAccent = "diverging.";
-    summary = `${stealthCount + momentumCount} of ${total} flagged setups show early or building positioning while ${trapCount} remain crowded traps.`;
+    summary = `${stealthCount + momentumCount} of ${total} flagged setups show early or building positioning while ${trapCount} are already crowded.`;
   }
 
   const sortedCrowd = [...items].sort((a, b) => {

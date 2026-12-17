@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
+  Archive,
   ArrowRight,
   ArrowUpRight,
   Bookmark,
@@ -10,7 +11,6 @@ import {
   GitBranch,
   Search,
   ShieldCheck,
-  Skull,
   Sparkles,
   Target,
 } from "lucide-react";
@@ -28,19 +28,19 @@ const STEPS = [
   {
     n: "02",
     title: "Read the whole thesis",
-    body: "Claim, statement, what must be true, what breaks it, and the live counter-thesis. Then see which backers actually hold a position.",
+    body: "Claim, supporting case, what must be true, what proves it wrong, and the live counter-thesis. Then see which backers actually hold a position.",
     icon: BookOpen,
   },
   {
     n: "03",
-    title: "Pass it through your gate",
-    body: "Discipline, Explorer, Contrarian or your own thresholds. Traps, win rate with real sample sizes, entry drift and wrong-if decide Approved or Blocked — with reasons.",
+    title: "Test it against your rules",
+    body: "Discipline, Explorer, Contrarian or your own thresholds. Crowding, win rate with real sample sizes, entry drift and a written invalidation rule decide Approved or Blocked, with reasons.",
     icon: ShieldCheck,
   },
   {
     n: "04",
-    title: "Arm the kill-switch",
-    body: "Approved ideas become paper tickets. Sync live re-reads Centaur: when the thesis ends or backers exit past your limit, CRUX fires and logs the receipt.",
+    title: "Track it in your paper portfolio",
+    body: "Approved ideas become paper positions. Sync live re-reads Centaur: when the thesis ends or backers leave past your limit, CRUX flags the exit and records it.",
     icon: Target,
   },
 ];
@@ -48,17 +48,17 @@ const STEPS = [
 const FEATURES = [
   {
     title: "Five live signal views, one verdict",
-    body: "Crowd Fade, Smart Money vs Crowd, Early Opportunities, Specialist Ideas and Trending are fused into Traps, Stealth Alpha, Momentum and Neutral.",
+    body: "Crowd Fade, Smart Money vs Crowd, Early Opportunities, Specialist Ideas and Trending are combined into four plain regimes: Crowded trade, Stealth Alpha, Crowded Momentum and Neutral.",
     icon: CandlestickChart,
   },
   {
     title: "Gatekeeper sheet",
-    body: "Overview, Thesis and Gate tabs in one bottom sheet. Flip from Discipline to Contrarian and watch the same live data flip from Blocked to Approved.",
+    body: "Overview, Thesis and Gate tabs in one sheet. Switch from Discipline to Contrarian and watch the same live data move from Blocked to Approved.",
     icon: ShieldCheck,
   },
   {
     title: "Backers who actually hold",
-    body: "Centaur shows who supports a thesis by voice or trade view. CRUX also snapshots who holds an open position, so attrition is measured against reality.",
+    body: "Centaur shows who supports a thesis with a voice or a view. CRUX also checks who holds an open position, so attrition is measured against real positioning.",
     icon: Bookmark,
   },
   {
@@ -67,14 +67,14 @@ const FEATURES = [
     icon: Search,
   },
   {
-    title: "Proof Ledger",
-    body: "Every refusal, approval, override and fired kill-switch lands with its evidence snapshot, rule breakdown, sources and Centaur request IDs.",
+    title: "Decision log",
+    body: "Every refusal, approval, override and triggered exit is recorded with its evidence snapshot, rule breakdown, sources and Centaur request IDs.",
     icon: GitBranch,
   },
   {
-    title: "Thesis Graveyard",
-    body: "Real theses Centaur ended — invalidated, played out or expired — with citations attached. The moment a kill-switch exists to catch.",
-    icon: Skull,
+    title: "Ended theses",
+    body: "Real theses Centaur ended — invalidated, played out or expired — with citations attached. A clear record of when a thesis stops being true.",
+    icon: Archive,
   },
 ];
 
@@ -84,9 +84,9 @@ const DATA_READS = [
   ["Early Opportunities", "Early positioning, movement and open return."],
   ["Specialist Ideas", "Evaluated specialist clusters with win rates."],
   ["Trending · 7D", "Positioning acceleration by trader count and net."],
-  ["Structured theses", "Claim, statement, must-be-true, wrong-if, debate and live backers."],
+  ["Structured theses", "Claim, statement, what must be true, invalidation rule, debate and live backers."],
   ["Trader stats", "30D win rate, scored sample and coverage per backer."],
-  ["Ended theses", "State, end reason, check and citations for the Graveyard."],
+  ["Ended theses", "State, end reason, check and citations for the ended-theses review."],
 ];
 
 function PhoneFrame({
@@ -177,15 +177,18 @@ export default function LandingPage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#5b48f5]" />
                 Built on Centaur API v2
               </div>
-              <h1 className="mt-6 font-display text-[42px] font-semibold leading-[1.03] tracking-[-0.035em] text-fg sm:text-[58px] lg:text-[66px]">
-                Don&apos;t just copy the call.
-                <span className="mt-1 block text-[#5b48f5]">Know what kills it.</span>
+              <h1 className="mt-6 font-display text-[40px] font-semibold leading-[1.03] tracking-[-0.035em] text-fg sm:text-[54px] lg:text-[58px]">
+                Check the trade.
+                <span className="mt-1 block text-[#5b48f5]">
+                  Then track
+                  <span className="block">the reason.</span>
+                </span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-[15.5px] leading-relaxed text-dim sm:text-[17px] lg:mx-0">
-                CRUX is the permission layer for social trades. Before you follow an X or Telegram
-                call, it checks crowd positioning, leader divergence, backer holdings and the
-                thesis&apos; own wrong-if — then arms a paper kill-switch that fires when the reason
-                breaks.
+                CRUX is the permission layer for social trades. Before you follow a call on X or
+                Telegram, it checks crowd positioning, leadership divergence, backer holdings and
+                the thesis&apos;s own invalidation rule — then tracks the idea in a paper portfolio
+                and flags when the reason no longer holds.
               </p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
                 <Link
@@ -209,7 +212,7 @@ export default function LandingPage() {
                   <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> No signup, no wallet
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> Paper tickets only
+                  <Check className="h-3.5 w-3.5 text-[#0a7a57]" /> Paper portfolio only
                 </span>
               </div>
             </div>
@@ -234,7 +237,7 @@ export default function LandingPage() {
                 <div className="mt-1.5 font-display text-[21px] font-semibold leading-tight text-[#d23c50]">
                   Blocked
                 </div>
-                <div className="mt-1 text-[11.5px] text-dim">Crowded side trap · 6/7 checks</div>
+                <div className="mt-1 text-[11.5px] text-dim">Crowded trade · 6/7 checks</div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
                   <div className="h-full w-[86%] rounded-full bg-gradient-to-r from-[#5b48f5] to-[#d23c50]" />
                 </div>
@@ -245,14 +248,14 @@ export default function LandingPage() {
                 className="absolute left-1/2 top-[196px] z-20 hidden w-[246px] translate-x-[138px] rounded-[22px] border border-line bg-[#ffffff]/95 p-4 text-left shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:block"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-semibold text-fg">Backers at lock</span>
+                  <span className="text-[12px] font-semibold text-fg">Backers at record</span>
                   <span className="font-mono text-[10.5px] text-[#0a7a57]">27 / 45 holding</span>
                 </div>
                 <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-line">
                   <div className="h-full w-[60%] rounded-full bg-[#6fd6a7]" />
                 </div>
                 <div className="mt-2 text-[11px] text-mute">
-                  Supports counted separately from open positions
+                  Support and open positions counted separately
                 </div>
               </div>
 
@@ -277,9 +280,9 @@ export default function LandingPage() {
           <div className="border-y border-line bg-[#f1efff]/70">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-mute sm:px-6 lg:justify-between lg:px-8">
               <span>Signals propose.</span>
-              <span className="text-fg">Your rules govern.</span>
-              <span>Fake data never fills the gap.</span>
-              <span className="text-[#5b48f5]">Paper tickets only.</span>
+              <span className="text-fg">Your rules decide.</span>
+              <span>No invented data.</span>
+              <span className="text-[#5b48f5]">Paper portfolio only.</span>
             </div>
           </div>
         </section>
@@ -291,7 +294,7 @@ export default function LandingPage() {
               How it works
             </p>
             <h2 className="mt-3 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
-              From one sentence to a watched, kill-switched thesis.
+              From one sentence to a tracked, tested thesis.
             </h2>
             <p className="mt-3 text-[14.5px] leading-relaxed text-dim">
               CRUX follows the way conviction actually forms: a belief, the evidence for and
@@ -330,12 +333,12 @@ export default function LandingPage() {
               Inside the app
             </p>
             <h2 className="mx-auto mt-3 max-w-3xl font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
-              Five tabs. One continuous loop from idea to receipt.
+              Five tabs. One continuous loop from idea to record.
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-dim">
-              Home reads the tape. Theses turns belief into a live idea. Search finds anything in
-              the universe. Terminal shows what Centaur sees and opens the gate. Portfolio holds
-              your paper book, watchlist, saved rules and proof ledger.
+              Home reads the market. Theses turns a belief into a live idea. Search finds anything
+              in the universe. Terminal shows what Centaur sees and opens the gate. Portfolio holds
+              your paper portfolio, holdings check, watchlist, rules and decision log.
             </p>
           </div>
 
@@ -359,7 +362,7 @@ export default function LandingPage() {
               {
                 src: "/preview/portfolio.png",
                 title: "Portfolio",
-                sub: "Paper book, watchlist, rules & proof ledger",
+                sub: "Paper portfolio, watchlist, rules & decision log",
               },
             ].map((p) => (
               <div key={p.src} className="w-[214px] shrink-0 snap-center sm:w-[228px]">
@@ -412,7 +415,7 @@ export default function LandingPage() {
               What makes it different
             </p>
             <h2 className="mt-3 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[40px]">
-              Most apps show you the call. CRUX shows you the exit.
+              Most apps show you the call. CRUX shows you the reasoning.
             </h2>
           </div>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -444,12 +447,12 @@ export default function LandingPage() {
                 Driven by Centaur API v2
               </p>
               <h2 className="mt-3 font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] text-fg sm:text-[36px]">
-                Nothing here is mocked. When the API is down, CRUX says so.
+                Nothing here is invented. When the API is down, CRUX says so.
               </h2>
               <p className="mt-3 text-[14px] leading-relaxed text-dim">
-                CRUX is not a skin over one endpoint. Every verdict fuses real Centaur v2 reads —
-                signals, structured theses, live backers, 30D track records, ended theses and signed
-                webhooks. Remove Centaur and the product stops working, by design.
+                CRUX is not a thin layer over one endpoint. Every verdict combines real Centaur v2
+                reads — signals, structured theses, live backers, 30D track records, ended theses and
+                signed webhooks. Remove Centaur and the product stops working, by design.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {["Crowd Fade", "Smart Money vs Crowd", "Early Opportunities", "Specialist Ideas", "Trending 7D", "Theses", "Trader stats", "Webhooks"].map(
@@ -485,14 +488,15 @@ export default function LandingPage() {
             <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
               <div>
                 <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5b48f5]">
-                  <Skull className="h-3.5 w-3.5" /> Thesis Graveyard
+                  <Archive className="h-3.5 w-3.5" /> Ended theses
                 </div>
                 <h2 className="mt-3 max-w-2xl font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-fg sm:text-[36px]">
-                  Real theses die every day. CRUX exists to catch the moment.
+                  Theses end every day. CRUX is built to notice.
                 </h2>
                 <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-dim">
-                  Invalidated, played out, expired — with Centaur&apos;s citations attached. Arm a
-                  kill-switch before you&apos;re the last one holding a broken argument.
+                  Invalidated, played out or expired — with Centaur&apos;s citations attached. Track
+                  the reason from the start, so you are not still holding a thesis that no longer
+                  exists.
                 </p>
               </div>
               <Link
@@ -505,7 +509,7 @@ export default function LandingPage() {
             <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line pt-5 text-[12px] text-mute">
               <span>Centaur API v2</span>
               <span>Live positioning · theses · track records</span>
-              <span className="md:ml-auto">Paper tickets only — no orders, no custody.</span>
+              <span className="md:ml-auto">Paper portfolio only — no orders, no custody.</span>
             </div>
           </div>
         </section>
@@ -519,7 +523,7 @@ export default function LandingPage() {
               <LogoMark className="h-[15px] w-[15px]" />
             </span>
             <span className="text-[12.5px] text-mute">
-              CRUX · Signal permission layer · Built on Centaur API v2
+              CRUX · Permission layer for social trades · Built on Centaur API v2
             </span>
           </div>
           <nav className="flex items-center gap-5 text-[12.5px] font-medium text-dim">
@@ -533,7 +537,7 @@ export default function LandingPage() {
               Terminal
             </Link>
             <Link href="/portfolio?tab=ledger" className="transition hover:text-fg">
-              Proof ledger
+              Decision log
             </Link>
             <a
               href="https://github.com/kaelah971/crux-centaur"

@@ -206,7 +206,7 @@ export async function buildHoldingCheck(input: {
       headline = "The reason is alive — but this is the crowded side.";
       body = `Centaur still tracks this thesis as ${thesis.status}, but the crowd is already crowded ${thesis.side.toUpperCase()}${
         crowd ? ` (${crowd.traderCount} traders, net ${signed(crowd.net, 0)})` : ""
-      }. If you still hold, late exit risk is the point — the wrong-if is what matters now.`;
+      }. If you still hold, late exit risk is the point — the invalidation rule is what matters now.`;
     } else if (stale) {
       state = "STALE";
       tone = "warn";
@@ -307,7 +307,7 @@ export async function buildHoldingCheck(input: {
     state: "NO_REASON",
     tone: "mute",
     headline: `No live reason on ${target.symbol} right now.`,
-    body: `Centaur has no live structured thesis on ${target.symbol} right now, so CRUX won't invent one for you. If you still hold it, write down what must be true and what would kill it — that's a reason you can actually check.`,
+    body: `Centaur has no live structured thesis on ${target.symbol} right now, so CRUX won't invent one for you. If you still hold it, write down what must be true and what would prove it wrong — that's a reason you can actually check.`,
     thesis: null,
     read: null,
   };

@@ -108,7 +108,7 @@ function HoldHeader() {
         <span className="leading-none">
           <span className="block font-display text-[17px] font-bold tracking-[0.14em] text-fg">CRUX</span>
           <span className="mt-1 block font-mono text-[8.5px] uppercase tracking-[0.13em] text-mute">
-            Kill-switch for social trades
+            Permission layer for social trades
           </span>
         </span>
       </Link>
@@ -290,7 +290,7 @@ export default async function HoldingsPage({
                         </div>
                         {thesis.wrongIf && (
                           <p className="mt-1.5 text-[13px] leading-relaxed text-[#7d2536]">
-                            <span className="font-semibold">Its wrong-if was: </span>
+                            <span className="font-semibold">Its invalidation rule was: </span>
                             {thesis.wrongIf}
                           </p>
                         )}
@@ -308,7 +308,7 @@ export default async function HoldingsPage({
                     ) : thesis.wrongIf ? (
                       <div className="mt-3.5 rounded-[18px] border border-[#f1c9cd] bg-[#fff5f5] px-4 py-3.5">
                         <div className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#d23c50]">
-                          <Target className="h-3 w-3" /> What kills it?
+                          <Target className="h-3 w-3" /> What proves it wrong?
                         </div>
                         <p className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-[#7d2536] sm:text-[14px]">
                           {thesis.wrongIf}
@@ -454,7 +454,7 @@ export default async function HoldingsPage({
                         href={`/trade?asset=${data.asset.id}&thesis=${liveThesis.id}`}
                         className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3 text-[13.5px] font-semibold text-white shadow-hero transition hover:bg-[#4a38e0] active:scale-[0.98]"
                       >
-                        <ShieldCheck className="h-4 w-4" /> Track it with a kill-switch <ArrowRight className="h-3.5 w-3.5" />
+                        <ShieldCheck className="h-4 w-4" /> Track this thesis <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         href={`/thesis/${liveThesis.id}?a=${data.asset.id}`}
@@ -492,7 +492,7 @@ export default async function HoldingsPage({
             {/* State legend */}
             <section className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {[
-                { s: "ALIVE", h: "Reason alive", b: "Centaur still tracks the thesis and its backers. The wrong-if is what would kill it." },
+                { s: "ALIVE", h: "Reason alive", b: "Centaur still tracks the thesis and its backers. The invalidation rule is what would prove it wrong." },
                 { s: "CROWDED", h: "Alive — but crowded", b: "The thesis is live, but the crowd is already stacked on your side. Late exits risk being exit liquidity." },
                 { s: "STALE", h: "Going quiet", b: "The thesis is still on file but no recent backer voices — the reason is losing its support." },
                 { s: "ENDED", h: "Reason ended", b: "Centaur ended it — invalidated, played out or expired. Your old reason is no longer live; what's the new one?" },
@@ -587,7 +587,7 @@ export default async function HoldingsPage({
         )}
 
         <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-mute">
-          <span>CRUX · the kill-switch for social trades · paper only, no orders, no custody</span>
+          <span>CRUX · a permission layer for social trades · paper only, no orders, no custody</span>
           <Link href="/" className="inline-flex items-center gap-1 font-medium text-[#4f3ef0] hover:underline">
             crux-centaur.vercel.app <ArrowUpRight className="h-3 w-3" />
           </Link>

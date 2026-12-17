@@ -191,7 +191,7 @@ export function primarySignalLine(item: {
 export function regimeShort(regime: MarketRegime): string {
   switch (regime) {
     case "EXIT_LIQUIDITY_TRAP":
-      return "Trap";
+      return "Crowded";
     case "STEALTH_ALPHA":
       return "Stealth";
     case "CROWDED_MOMENTUM":

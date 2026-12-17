@@ -23,14 +23,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "CRUX — Don't just copy the call. Know what kills it.",
+  title: "CRUX — Check the trade before you copy it",
   description:
-    "The permission layer for social trades. Turn a belief into a live Centaur thesis, check crowd positioning, leader divergence and backer holdings, pass your guardrails, then arm a paper kill-switch on its wrong-if. Built on Centaur API v2.",
+    "A permission layer for social trades. Turn a market belief into a live Centaur thesis, test it against your own rules, and track it in a paper portfolio with a clear invalidation rule. Built on Centaur API v2.",
   applicationName: "CRUX",
   openGraph: {
-    title: "CRUX — The permission layer for social trades",
+    title: "CRUX — A permission layer for social trades",
     description:
-      "Belief → live thesis → gate → paper kill-switch. Built live on Centaur API v2. Don't just copy the call — know what kills it.",
+      "Turn a belief into a live Centaur thesis, test it against your rules, and track it in a paper portfolio until the thesis is invalidated. Built live on Centaur API v2.",
     type: "website",
   },
 };

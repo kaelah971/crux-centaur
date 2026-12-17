@@ -483,7 +483,7 @@ export async function getCloseAtTime(
         else break;
       }
       if (pick && pick.c > 0) {
-        return { price: pick.c, at: pick.t, source: "Hyperliquid 1h close before arm" };
+        return { price: pick.c, at: pick.t, source: "Hyperliquid 1h close before entry" };
       }
       return null;
     }
@@ -502,7 +502,7 @@ export async function getCloseAtTime(
       else break;
     }
     if (pick && pick.c > 0) {
-      return { price: pick.c, at: pick.t, source: "Yahoo 1h close before arm" };
+      return { price: pick.c, at: pick.t, source: "Yahoo 1h close before entry" };
     }
     return null;
   } catch {

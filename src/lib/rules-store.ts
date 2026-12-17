@@ -117,7 +117,7 @@ export function rulesLabel(presetId: RulesPresetId): string {
 export function rulesSummary(policy: GuardrailPolicy): string {
   return `${policy.minWinRatePct}% win rate · ${policy.minSampleSize} scored sample · ${
     policy.maxEntryDriftPct
-  }% chase · ${policy.blockExitLiquidityTraps ? "traps blocked" : "trap filter off"}`;
+  }% drift limit · ${policy.blockExitLiquidityTraps ? "crowded side blocked" : "crowding filter off"}`;
 }
 
 export { policyForPreset };

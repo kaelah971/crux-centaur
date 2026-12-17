@@ -39,7 +39,7 @@ describe("thesisSharePath / thesisCardApiUrl", () => {
 });
 
 describe("buildShareCaption", () => {
-  it("includes side, symbol, wrong-if and the Centaur credit", () => {
+  it("includes side, symbol, invalidation rule and the Centaur credit", () => {
     const caption = buildShareCaption({
       symbol: "BTC",
       side: "long",
@@ -47,12 +47,12 @@ describe("buildShareCaption", () => {
       wrongIf: "Bitcoin breaks below the low of the washout in the following sessions instead of recovering.",
     });
     expect(caption).toContain("LONG BTC: Leverage washout is over");
-    expect(caption).toContain("Breaks if: Bitcoin breaks below the low of the washout");
+    expect(caption).toContain("Invalidated if: Bitcoin breaks below the low of the washout");
     expect(caption).toContain("@centaur_io");
     expect(caption.length).toBeLessThanOrEqual(250);
   });
 
-  it("stays inside X's 280-character budget even with a long belief, title and wrong-if", () => {
+  it("stays inside X's 280-character budget even with a long belief, title and invalidation rule", () => {
     const caption = buildShareCaption({
       symbol: "LONGASSET",
       side: "short",
@@ -64,14 +64,14 @@ describe("buildShareCaption", () => {
     // X counts every link as 23 characters regardless of its real length.
     expect(caption.length + 23).toBeLessThanOrEqual(280);
     expect(caption.startsWith('My take: "')).toBe(true);
-    expect(caption).toContain("Breaks if: ");
+    expect(caption).toContain("Invalidated if: ");
     expect(caption).toContain("via CRUX");
   });
 
-  it("uses SHORT and drops the Breaks-if line when there is no wrong-if", () => {
+  it("uses SHORT and drops the invalidation line when there is no invalidation rule", () => {
     const caption = buildShareCaption({ symbol: "nvda", side: "short", title: "Down it goes" });
     expect(caption.startsWith("SHORT NVDA: Down it goes")).toBe(true);
-    expect(caption).not.toContain("Breaks if:");
+    expect(caption).not.toContain("Invalidated if:");
     expect(caption).toContain("@centaur_io");
   });
 

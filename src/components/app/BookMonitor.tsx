@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { cx, SideBadge, StatusPill, TickerTile } from "@/components/ui";
+import { plainCopy } from "@/lib/copy";
 import { fmtMoney, fmtPct, isNum, truncate } from "@/lib/format";
 import type { BookMonitorData, BookTicketView } from "@/lib/types";
 
@@ -39,7 +40,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
       setData(json as BookMonitorData);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load your paper book.");
+      setError(err instanceof Error ? err.message : "Could not load your paper portfolio.");
     } finally {
       setLoading(false);
     }
@@ -72,11 +73,10 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
       if (!res.ok || !json?.ok) {
         throw new Error(json?.error?.message ?? `Sync failed (HTTP ${res.status}).`);
       }
-      const ticket = json.ticket;
       setSyncNote({
         id: view.ticket.id,
         tone: "ok",
-        text: json.entry?.summary ?? `Synced live: ${ticket?.status ?? view.ticket.status}.`,
+        text: json.entry?.summary ? plainCopy(json.entry.summary) : "Synced live.",
       });
       await load();
     } catch (err) {
@@ -104,7 +104,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="font-display text-[15.5px] font-semibold tracking-tight text-fg">
-            {all.length === 0 ? "No paper tickets armed" : "No open paper tickets"}
+            {all.length === 0 ? "No paper positions yet" : "No open paper positions"}
           </div>
           <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
             Paper only · {all.length} closed
@@ -131,11 +131,11 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
           </span>
           <div className="min-w-0">
             <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-mute">
-              Today in your book
+              Today in your portfolio
             </div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
               <span className="font-display text-[21px] font-bold leading-none tracking-tight text-fg">
-                {summary ? `${summary.active} open ticket${summary.active === 1 ? "" : "s"}` : "Loading…"}
+                {summary ? `${summary.active} open position${summary.active === 1 ? "" : "s"}` : "Loading…"}
               </span>
               {summary && summary.avgReturnPct != null ? (
                 <span className={cx("font-display text-[21px] font-bold leading-none tracking-tight", returnTone(summary.avgReturnPct))}>
@@ -147,12 +147,12 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
               ) : null}
               {summary && summary.triggered > 0 ? (
                 <span className="rounded-full bg-[#ef4468]/10 px-2 py-0.5 text-[10px] font-bold leading-none text-[#d23c50]">
-                  {summary.triggered} fired
+                  {summary.triggered} exit{summary.triggered === 1 ? "" : "s"}
                 </span>
               ) : null}
               {summary && summary.warning > 0 ? (
                 <span className="rounded-full bg-[#dd8b05]/15 px-2 py-0.5 text-[10px] font-bold leading-none text-[#9a6603]">
-                  {summary.warning} warning
+                  {summary.warning} in review
                 </span>
               ) : null}
             </div>
@@ -166,7 +166,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
               void load();
             }}
             disabled={loading}
-            aria-label="Refresh book monitor"
+            aria-label="Refresh paper portfolio"
             title="Refresh live marks"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-fg transition hover:border-line2 disabled:opacity-60"
           >
@@ -215,8 +215,8 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
             const triggered = t.status === "KILL_SWITCH_TRIGGERED";
             const backfilled =
               view.entrySource &&
-              view.entrySource !== "lock snapshot" &&
-              view.entrySource !== "live quote at arm";
+              view.entrySource !== "entry snapshot" &&
+              view.entrySource !== "live quote at entry";
             return (
               <article
                 key={t.id}
@@ -241,7 +241,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                     </div>
                     <div
                       className="mt-1.5 truncate font-mono text-[10px] text-mute"
-                      title={`Lock ${view.entryPriceAtLock != null ? fmtMoney(view.entryPriceAtLock) : "—"}${
+                      title={`Entry ${view.entryPriceAtLock != null ? fmtMoney(view.entryPriceAtLock) : "—"}${
                         backfilled ? ` (${view.entrySource})` : ""
                       } → live ${view.livePrice != null ? fmtMoney(view.livePrice) : "—"}${
                         view.priceSource ? ` (${view.priceSource})` : ""
@@ -250,7 +250,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                       {backfilled ? "≈" : ""}
                       {view.entryPriceAtLock != null ? fmtMoney(view.entryPriceAtLock) : "—"} →{" "}
                       {view.livePrice != null ? fmtMoney(view.livePrice) : "—"}
-                      {backfilled ? <span className="hidden sm:inline"> (arm close)</span> : null}
+                      {backfilled ? <span className="hidden sm:inline"> (entry close)</span> : null}
                     </div>
                   </div>
                   <div className="text-right">
@@ -267,7 +267,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                   {stillIn != null && initialHolding > 0 ? (
                     <span
-                      title={`${stillIn} of ${initialHolding} backers who held at lock still show an open ${t.direction} position in Centaur's open-position book.`}
+                      title={`${stillIn} of ${initialHolding} backers who held at entry still show an open ${t.direction} position in Centaur's open-position book.`}
                       className={cx(
                         "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10.5px] font-semibold leading-none",
                         stillIn >= initialHolding
@@ -295,18 +295,18 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                 {triggered && t.triggeredReasons.length > 0 ? (
                   <div className="mt-2.5 rounded-[14px] bg-[#fff1f2] px-3 py-2 text-[11.5px] leading-snug text-[#8f2a42]">
                     <div className="flex items-center gap-1.5 font-semibold text-[#d23c50]">
-                      <ShieldAlert className="h-3.5 w-3.5" /> Kill-switch fired
+                      <ShieldAlert className="h-3.5 w-3.5" /> Exit triggered
                     </div>
                     <ul className="mt-1 space-y-0.5">
                       {t.triggeredReasons.slice(0, 2).map((r, i) => (
-                        <li key={i}>• {truncate(r, 130)}</li>
+                        <li key={i}>• {truncate(plainCopy(r), 130)}</li>
                       ))}
                     </ul>
                   </div>
                 ) : t.warnings.length > 0 ? (
                   <div className="mt-2.5 rounded-[14px] bg-[#dd8b05]/10 px-3 py-2 text-[11.5px] leading-snug text-[#8a5c04]">
                     {t.warnings.slice(0, 1).map((w, i) => (
-                      <div key={i}>• {truncate(w, 120)}</div>
+                      <div key={i}>• {truncate(plainCopy(w), 120)}</div>
                     ))}
                   </div>
                 ) : null}
@@ -349,7 +349,7 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                     href="/portfolio?tab=paper"
                     className="ml-auto inline-flex items-center gap-1 text-[12px] font-medium text-mute transition hover:text-fg"
                   >
-                    Ticket <ArrowRight className="h-3.5 w-3.5" />
+                    Position <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </article>

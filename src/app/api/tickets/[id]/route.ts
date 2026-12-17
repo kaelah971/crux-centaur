@@ -60,9 +60,9 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
   } catch (err) {
     return jsonError(500, "STORE_READ_FAILED", err instanceof Error ? err.message : "Could not read store.");
   }
-  if (!existing) return jsonError(404, "TICKET_NOT_FOUND", "No watchbook ticket with that id.");
+  if (!existing) return jsonError(404, "TICKET_NOT_FOUND", "No paper position with that id.");
   if (existing.status === "CLOSED" && action !== "close") {
-    return jsonError(409, "TICKET_CLOSED", "This ticket is closed. Arm a new ticket from the Radar.");
+    return jsonError(409, "TICKET_CLOSED", "This position is closed. Open a new paper position from the Terminal.");
   }
 
   const now = new Date().toISOString();
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       assetSymbol: existing.assetSymbol,
       direction: existing.direction,
       regime: existing.regimeAtLock,
-      summary: `Closed ${existing.direction} ${existing.assetSymbol} ticket (was ${existing.status})${
+      summary: `Closed ${existing.direction} ${existing.assetSymbol} paper position${
         note ? ` — ${truncate(note, 140)}` : ""
       }.`,
       thesisId: existing.thesisId,
@@ -123,13 +123,13 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       kind: "TICKET_CLOSED",
       ticketId: existing.id,
       assetSymbol: existing.assetSymbol,
-      title: `Paper ticket closed: ${existing.direction} ${existing.assetSymbol}`,
+      title: `Paper position closed: ${existing.direction} ${existing.assetSymbol}`,
       body:
         exitReturnPct != null
-          ? `Exit snapshot ${fmtMoney(closedPrice)} · ${fmtPct(exitReturnPct)} since lock (paper). ${
+          ? `Exit snapshot ${fmtMoney(closedPrice)} · ${fmtPct(exitReturnPct)} since entry (paper). ${
               note ? `Note: ${truncate(note, 120)}` : ""
             }`
-          : `Closed (was ${existing.status}) and logged to the Proof Ledger.`,
+          : `Closed and logged to the decision log.${note ? ` Note: ${truncate(note, 120)}` : ""}`,
       createdAt: now,
     });
     await mutateState((state) => {
@@ -165,7 +165,7 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
           assetSymbol: existing.assetSymbol,
           direction: existing.direction,
           regime: existing.regimeAtLock,
-          summary: `Kill-switch fired on ${existing.direction} ${existing.assetSymbol} — wrong-if confirmed by user: "${truncate(
+          summary: `Exit triggered on ${existing.direction} ${existing.assetSymbol} — invalidation confirmed by user: "${truncate(
             existing.wrongIf,
             140,
           )}"`,
@@ -184,8 +184,8 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
           kind: "KILL_SWITCH_FIRED",
           ticketId: existing.id,
           assetSymbol: existing.assetSymbol,
-          title: `Kill-switch FIRED: ${existing.direction} ${existing.assetSymbol}`,
-          body: `Wrong-if confirmed by you: "${truncate(existing.wrongIf, 180)}" — paper exit review.`,
+          title: `Exit triggered: ${existing.direction} ${existing.assetSymbol}`,
+          body: `Invalidation confirmed by you: "${truncate(existing.wrongIf, 180)}" — review the paper position.`,
           createdAt: now,
         })
       : null;
@@ -248,7 +248,7 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
         assetSymbol: existing.assetSymbol,
         direction: existing.direction,
         regime: existing.regimeAtLock,
-        summary: `Kill-switch fired on ${existing.direction} ${existing.assetSymbol} — ${evaluation.triggeredReasons.join(
+        summary: `Exit triggered on ${existing.direction} ${existing.assetSymbol} — ${evaluation.triggeredReasons.join(
           " | ",
         )}`,
         thesisId: existing.thesisId,
@@ -268,8 +268,8 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       kind: "KILL_SWITCH_FIRED",
       ticketId: existing.id,
       assetSymbol: existing.assetSymbol,
-      title: `Kill-switch FIRED: ${existing.direction} ${existing.assetSymbol}`,
-      body: evaluation.triggeredReasons.join(" | ").slice(0, 520) || "Centaur data matched your kill-switch trigger.",
+      title: `Exit triggered: ${existing.direction} ${existing.assetSymbol}`,
+      body: evaluation.triggeredReasons.join(" | ").slice(0, 520) || "Centaur data met your invalidation rule.",
       createdAt: now,
     });
   } else if (updated.status === "WARNING" && existing.status !== "WARNING") {
@@ -277,8 +277,8 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       kind: "WARNING",
       ticketId: existing.id,
       assetSymbol: existing.assetSymbol,
-      title: `Warning: ${existing.direction} ${existing.assetSymbol}`,
-      body: evaluation.warnings.join(" | ").slice(0, 520) || "Early backer attrition since lock.",
+      title: `Review flag: ${existing.direction} ${existing.assetSymbol}`,
+      body: evaluation.warnings.join(" | ").slice(0, 520) || "Early backer attrition since entry.",
       createdAt: now,
     });
   }

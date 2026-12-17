@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Archive,
   Ban,
   Check,
   CheckCircle2,
@@ -15,7 +16,6 @@ import {
   Radar,
   Radio,
   ShieldAlert,
-  Skull,
   XCircle,
 } from "lucide-react";
 import type {
@@ -25,6 +25,7 @@ import type {
   ProofLedgerEntry,
   WebhookEventLog,
 } from "@/lib/types";
+import { plainCopy } from "@/lib/copy";
 import { fmtUtcDate, fmtUtcDateTime, safeUrl, signed, truncate } from "@/lib/format";
 import {
   ACTION_LABEL,
@@ -41,7 +42,7 @@ const ACTION_FILTERS: { key: Filter; label: string }[] = [
   { key: "TRAP_BLOCKED", label: "Blocked" },
   { key: "TICKET_APPROVED", label: "Approved" },
   { key: "CONTRARIAN_OVERRIDE", label: "Override" },
-  { key: "KILL_SWITCH_FIRED", label: "Fired" },
+  { key: "KILL_SWITCH_FIRED", label: "Exit triggered" },
   { key: "TICKET_CLOSED", label: "Closed" },
 ];
 
@@ -108,7 +109,7 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
             )}
           </span>
           <span className="mt-1.5 block text-[13px] leading-snug text-[#5e5b71]">
-            {entry.summary}
+            {plainCopy(entry.summary)}
           </span>
         </span>
         <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-[#c9c6d8] transition group-open:rotate-180" />
@@ -130,17 +131,17 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
             />
             <KV k="Leaders direction" v={s.smartMoneyDirection?.toUpperCase() ?? "—"} />
             <KV k="Crowd direction" v={s.crowdDirection?.toUpperCase() ?? "—"} />
-            <KV k="Trap side" v={s.trapSide?.toUpperCase() ?? "None"} />
+            <KV k="Crowded side" v={s.trapSide?.toUpperCase() ?? "None"} />
             <KV
               k="Entry drift"
               v={s.entryDriftPct != null ? `${signed(s.entryDriftPct)}%` : "No reference"}
             />
-            <KV k="Wrong-if" v={s.wrongIfCount > 0 ? "Present" : "Missing"} />
+            <KV k="Invalidation rule" v={s.wrongIfCount > 0 ? "Present" : "Missing"} />
             {s.sharpeRatio != null && <KV k="Sharpe · 30D" v={s.sharpeRatio.toFixed(2)} />}
           </div>
           {s.wrongIf && (
             <p className="mt-3 rounded-[16px] bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-[#5e5b71]">
-              <span className="font-semibold text-fg">Wrong-if: </span>
+              <span className="font-semibold text-fg">Invalidation rule: </span>
               {s.wrongIf}
             </p>
           )}
@@ -166,9 +167,9 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ef4468]" />
                   )}
                   <span className="min-w-0 text-[12px] leading-snug">
-                    <span className="font-medium text-fg">{r.label}</span>
-                    <span className="text-mute"> — {r.actualDisplay}</span>
-                    <span className="mt-0.5 block text-[11.5px] text-mute">{r.reason}</span>
+                    <span className="font-medium text-fg">{plainCopy(r.label)}</span>
+                    <span className="text-mute"> — {plainCopy(r.actualDisplay)}</span>
+                    <span className="mt-0.5 block text-[11.5px] text-mute">{plainCopy(r.reason)}</span>
                   </span>
                 </li>
               ))}
@@ -178,11 +179,11 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
 
         {entry.triggeredReasons.length > 0 && (
           <div className="rounded-[18px] bg-[#ef4468]/[0.08] px-3.5 py-3">
-            <div className="text-[12px] font-semibold text-[#dc2f55]">Kill-switch triggers</div>
+            <div className="text-[12px] font-semibold text-[#dc2f55]">Exit triggers</div>
             <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug text-[#8f2a42]">
               {entry.triggeredReasons.map((r, i) => (
                 <li key={i} className="break-words">
-                  • {r}
+                  • {plainCopy(r)}
                 </li>
               ))}
             </ul>
@@ -198,7 +199,7 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-mute">
           <span>Entry {entry.id.slice(0, 8)}…</span>
-          {entry.ticketId && <span>Ticket {entry.ticketId.slice(0, 8)}…</span>}
+          {entry.ticketId && <span>Position {entry.ticketId.slice(0, 8)}…</span>}
           {entry.centaurRequestId && (
             <span title={entry.centaurRequestId}>
               Centaur req {entry.centaurRequestId.slice(0, 8)}…
@@ -220,17 +221,17 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
           })}
         </div>
 
-        {/* Shareable proof: public receipt page, PNG and copy-link */}
+        {/* Shareable record: public page, PNG and copy-link */}
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
           <span className="mr-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
-            Share this receipt
+            Share this record
           </span>
           <Link
             href={`/receipt/${entry.id}`}
             target="_blank"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#17142b] px-3.5 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#2b2745]"
           >
-            Receipt page <ExternalLink className="h-3 w-3" />
+            Record page <ExternalLink className="h-3 w-3" />
           </Link>
           <a
             href={`/api/receipt/${entry.id}`}
@@ -285,15 +286,15 @@ function GraveyardPanel({ items, error }: { items: GraveyardItem[]; error: strin
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ef4468]/[0.1] text-[#dc2f55]">
-            <Skull className="h-5 w-5" />
+            <Archive className="h-5 w-5" />
           </span>
           <div>
             <h2 className="font-display text-[20px] font-semibold tracking-tight text-fg">
-              Thesis Graveyard
+              Ended theses
             </h2>
             <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-[#5e5b71]">
               Real theses Centaur ended recently — mostly invalidated or played out, with citations.
-              These are the moments a CRUX kill-switch exists to catch.
+              A clear record of when a thesis stops being true.
             </p>
           </div>
         </div>
@@ -435,7 +436,7 @@ function WebhookPanel({ webhook }: { webhook: LedgerPageData["webhook"] }) {
         </div>
         <div className="rounded-[18px] bg-[#f7f6fb] p-3.5">
           <div className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-mute">
-            Kill-switch sync
+            Position sync
           </div>
           <div className="mt-1 text-[12.5px] font-medium text-fg">REST polling (primary)</div>
         </div>
@@ -514,14 +515,15 @@ function WebhookPanel({ webhook }: { webhook: LedgerPageData["webhook"] }) {
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-mute">
-        Sync live re-reads Centaur over REST, so kill-switch checks work without webhooks. When the
+        Sync live re-reads Centaur over REST, so position checks work without webhooks. When the
         key has <span className="font-medium text-[#5e5b71]">webhooks.manage</span>, CRUX registers{" "}
         <span className="break-all font-mono text-[11px] text-[#5e5b71]">
           https://&lt;domain&gt;/api/webhooks/centaur
         </span>{" "}
         for <span className="font-medium text-[#5e5b71]">thesis.ended</span> and positioning updates.
         Every delivery is verified on the raw body with Centaur-Signature before a{" "}
-        <span className="font-medium text-[#5e5b71]">thesis.ended</span> auto-fires matching tickets.
+        <span className="font-medium text-[#5e5b71]">thesis.ended</span> automatically updates
+        matching positions.
       </p>
     </section>
   );
@@ -544,31 +546,31 @@ export function LedgerClient({ data, embedded = false }: { data: LedgerPageData;
 
   const tiles = [
     {
-      label: "Traps blocked",
+      label: "Trades blocked",
       value: stats.trapsBlocked,
-      hint: "Refusals & blocked arms",
+      hint: "Refusals and blocked entries",
       tone: stats.trapsBlocked > 0 ? "text-[#dc2f55]" : "text-mute",
     },
     {
-      label: "Tickets armed",
+      label: "Positions opened",
       value: stats.ticketsArmed,
-      hint: "Paper kill-switch watches",
+      hint: "Paper positions tracked",
       tone: stats.ticketsArmed > 0 ? "text-[#0a9468]" : "text-mute",
     },
     {
       label: "Overrides",
       value: stats.overrides,
-      hint: "Documented contrarian arms",
+      hint: "Logged with a written reason",
       tone: stats.overrides > 0 ? "text-[#bd7704]" : "text-mute",
     },
     {
-      label: "Kill-switches fired",
+      label: "Exits triggered",
       value: stats.killSwitchesFired,
       hint: "Real invalidation alerts",
       tone: stats.killSwitchesFired > 0 ? "text-[#dc2f55]" : "text-mute",
     },
     {
-      label: "Tickets closed",
+      label: "Positions closed",
       value: stats.ticketsClosed,
       hint: "Archived by you",
       tone: "text-[#5e5b71]",
@@ -582,10 +584,10 @@ export function LedgerClient({ data, embedded = false }: { data: LedgerPageData;
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-[28px] font-bold tracking-tight text-fg sm:text-[32px]">
-            Proof Ledger
+            Decision log
           </h1>
           <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-mute">
-            Every decision with its receipts — numbers, rules, sources and Centaur request IDs.
+            Every decision with its record — numbers, rules, sources and Centaur request IDs.
           </p>
         </div>
         <Link
@@ -627,7 +629,7 @@ export function LedgerClient({ data, embedded = false }: { data: LedgerPageData;
         <div className="px-4 pb-3 pt-5 sm:px-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-[20px] font-semibold tracking-tight text-fg">
-              Decisions &amp; receipts
+              Decisions &amp; records
             </h2>
             <span className="text-[12px] text-mute">Tap a row to expand</span>
           </div>
@@ -651,8 +653,8 @@ export function LedgerClient({ data, embedded = false }: { data: LedgerPageData;
           <div className="border-t border-line px-6 py-12 text-center">
             <p className="font-display text-[17px] font-semibold text-fg">No decisions logged yet</p>
             <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#5e5b71]">
-              Open the Terminal, run a thesis through the gate, and either log a refusal or arm a
-              kill-switch. Every action creates a receipt here.
+              Open the Terminal and run a thesis through the rules gate — either log a refusal or
+              open a paper position. Every action creates a record here.
             </p>
             <Link
               href="/terminal"
