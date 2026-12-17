@@ -23,10 +23,11 @@ import { MarketAreaChart, Sparkline, ThemeBarSpark, fmtPrice, fmtSignedPct, tone
 import { ThesisCard } from "./ThesisCard";
 import { TradeCard } from "./TradeCard";
 import { BookMonitor } from "./BookMonitor";
+import { TraderReplayPanel } from "./TraderReplayPanel";
 import type { AssetPositionSummary } from "@/lib/types";
 import type { FeedThesis, MarketStat, PulseData, TrapLite } from "@/lib/feed";
 
-type HomeTab = "today" | "overview" | "recap";
+export type HomeTab = "today" | "overview" | "recap" | "replay";
 const CHART_TFS: ChartTf[] = ["1D", "1W", "1M", "1Y"];
 
 function shortDate(iso: string): string {
@@ -134,6 +135,7 @@ export function HomeClient({
   hero,
   todayTrade,
   todayPositions,
+  initialTab = "overview",
 }: {
   pulse: PulseData;
   theses: FeedThesis[];
@@ -151,11 +153,12 @@ export function HomeClient({
   hero: { assetId: number; symbol: string; name: string; refEntry: number | null };
   todayTrade: FeedThesis | null;
   todayPositions: AssetPositionSummary | null;
+  initialTab?: HomeTab;
 }) {
   const app = useAppState();
   const rules = useRules();
   const profile = app.profile;
-  const [tab, setTab] = useState<HomeTab>("overview");
+  const [tab, setTab] = useState<HomeTab>(initialTab);
   const [marketSel, setMarketSel] = useState<"auto" | "all" | "foryou" | MarketId>("auto");
   const [overview, setOverview] = useState<MarketOverview | null>(null);
   const [overviewError, setOverviewError] = useState(false);
@@ -199,6 +202,18 @@ export function HomeClient({
   }, [hero.assetId, tf]);
 
   const chart = chartByKey?.key === chartKey ? chartByKey : null;
+
+  function selectTab(next: HomeTab) {
+    setTab(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === "overview") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // ignore history failures
+    }
+  }
   const displayName = app.hydrated ? profile.name || "Explorer" : initialName;
   const tuned = profile.mode === "tuned" && profile.markets.length > 0;
   const activeMarket = marketSel === "auto" ? (tuned ? "foryou" : "all") : marketSel;
@@ -334,11 +349,12 @@ export function HomeClient({
         className="mt-4"
         items={[
           { key: "overview", label: "Market tape" },
+          { key: "replay", label: "Trader replay" },
           { key: "recap", label: "Daily recap" },
           { key: "today", label: "Today" },
         ]}
         value={tab}
-        onChange={setTab}
+        onChange={selectTab}
       />
 
       {tab === "today" ? (
@@ -455,7 +471,7 @@ export function HomeClient({
                     Paper track record <ArrowRight className="h-3 w-3" />
                   </Link>
                   <Link
-                    href="/portfolio?tab=replay"
+                    href="/app?tab=replay"
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
                   >
                     Replay a trader&apos;s calls <ArrowRight className="h-3 w-3" />
@@ -680,6 +696,11 @@ export function HomeClient({
               <ChevronRight className="h-3.5 w-3.5 text-mute" />
             </Link>
           </aside>
+        </div>
+      ) : tab === "replay" ? (
+        /* ------------------------------- TRADER REPLAY ------------------------------ */
+        <div className="mt-4 space-y-4">
+          <TraderReplayPanel />
         </div>
       ) : (
         /* -------------------------------- DAILY RECAP ------------------------------- */

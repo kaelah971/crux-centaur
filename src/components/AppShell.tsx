@@ -67,7 +67,7 @@ const HOLDINGS_NAV: NavItem = {
 
 const REPLAY_NAV: NavItem = {
   key: "replay",
-  href: "/portfolio?tab=replay",
+  href: "/app?tab=replay",
   label: "Trader replay",
   sub: "What if you followed every call?",
   icon: TrendingUp,
@@ -91,13 +91,14 @@ function activeKeyFor(pathname: string, tab = ""): NavKey {
   if (pathname.startsWith("/theses")) return "theses";
   if (pathname.startsWith("/search")) return "search";
   if (pathname.startsWith("/terminal") || pathname.startsWith("/radar")) return "terminal";
+  const normalizedTab = tab.toLowerCase();
+  if (pathname.startsWith("/app") && normalizedTab === "replay") return "replay";
   if (
     pathname.startsWith("/portfolio") ||
     pathname.startsWith("/watchbook") ||
     pathname.startsWith("/ledger")
   ) {
     if (pathname.startsWith("/portfolio")) {
-      const normalizedTab = tab.toLowerCase();
       if (normalizedTab === "holdings") return "holdings";
       if (normalizedTab === "replay") return "replay";
     }
@@ -311,7 +312,7 @@ function ProfileMenuSheet({
             <span className="ml-auto font-mono text-[10px] text-mute">why hold?</span>
           </Link>
           <Link
-            href="/portfolio?tab=replay"
+            href="/app?tab=replay"
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
           >
@@ -416,6 +417,12 @@ export function AppShell({
   const profile = app.profile;
   const presetLabel = rulesLabel(rules.presetId);
   const portfolioBadge = stats.activeTickets > 0 ? stats.activeTickets : null;
+  const bottomActive: NavKey =
+    pathname.startsWith("/app") && active === "replay"
+      ? "home"
+      : active === "replay" || active === "holdings"
+        ? "portfolio"
+        : active;
 
   return (
     <div className="crux-app min-h-screen lg:flex">
@@ -704,7 +711,7 @@ export function AppShell({
           <div className="relative flex items-end justify-between rounded-[24px] border border-line bg-[#ffffff]/95 px-1.5 pb-2 pt-2 shadow-[0_-20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
             {NAV.map((item) => {
               const Icon = item.icon;
-              const isActive = item.key === active;
+              const isActive = item.key === bottomActive;
               if (item.key === "search") {
                 return (
                   <Link

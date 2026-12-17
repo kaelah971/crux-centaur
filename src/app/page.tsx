@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
-  Users,
 } from "lucide-react";
 import { LogoMark, cx } from "@/components/ui";
 
@@ -145,9 +144,6 @@ export default function LandingPage() {
             <a href="#how-it-works" className="transition hover:text-fg">
               How it works
             </a>
-            <Link href="/replay" className="inline-flex items-center gap-1 font-semibold text-[#4f3ef0] transition hover:text-[#3a2bd0]">
-              Trader replay <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
             <a href="#inside" className="transition hover:text-fg">
               Inside the app
             </a>
@@ -201,15 +197,9 @@ export default function LandingPage() {
                 >
                   Open the app <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link
-                  href="/replay"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#c9c1f7] bg-white px-5 py-3.5 text-[15px] font-semibold text-[#4f3ef0] shadow-soft transition hover:border-[#9f92f2] hover:bg-[#f8f7ff] active:scale-[0.98]"
-                >
-                  <Users className="h-4 w-4" /> Trader replay
-                </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex items-center gap-1 px-1.5 py-2 text-[13px] font-medium text-mute transition hover:text-fg"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-6 py-3.5 text-[15px] font-semibold text-fg transition hover:border-line2"
                 >
                   See how it works
                 </a>
@@ -297,75 +287,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ------------------------------ TRADER REPLAY ------------------------------ */}
-        <section id="replay" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8">
-          <div className="relative overflow-hidden rounded-[32px] border border-[#d3ccf5] bg-[linear-gradient(135deg,#f3f0ff_0%,#ffffff_55%,#f8f7ff_100%)] p-5 sm:p-8 lg:p-10">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#5b48f5]/[0.18] blur-3xl"
-            />
-            <div className="relative grid gap-7 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-9">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#d9d3f5] bg-white/80 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5b48f5]">
-                  <Users className="h-3.5 w-3.5" /> New · Trader replay
-                </div>
-                <h2 className="mt-4 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-fg sm:text-[38px]">
-                  What if you followed
-                  <span className="block text-[#5b48f5]">every call?</span>
-                </h2>
-                <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-dim sm:text-[15px]">
-                  Pick up to three tracked X accounts. Set the hold, stop-loss and size per call.
-                  CRUX replays their real Centaur positions from the last 90 days as a paper equity
-                  curve against BTC.
-                </p>
-                <ul className="mt-4 grid gap-2 text-[12.5px] leading-snug text-dim sm:grid-cols-2">
-                  {[
-                    "Basket of tracked X accounts",
-                    "Hold 1D, 7D or 30D",
-                    "Stop-loss cap and size per call",
-                    "Real Centaur entries · daily closes · BTC benchmark",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0a7a57]" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/replay"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#5b48f5] px-5 py-3 text-[14px] font-semibold text-white shadow-hero transition hover:bg-[#4a38e0] active:scale-[0.98]"
-                  >
-                    Open Trader replay <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="/portfolio?tab=replay"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-3 text-[13px] font-medium text-fg transition hover:border-line2"
-                  >
-                    Open in the app <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-                <p className="mt-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
-                  No onboarding on the public page · paper only
-                </p>
-              </div>
-              <Link
-                href="/replay"
-                aria-label="Open Trader replay"
-                className="group block overflow-hidden rounded-[24px] border border-line bg-white shadow-[0_30px_80px_-45px_rgba(45,32,120,0.55)] transition hover:border-[#b9aff0]"
-              >
-                <Image
-                  src="/preview/trader-replay.webp"
-                  alt="CRUX Trader replay screen: pick tracked X accounts, hold, stop-loss and size per call, then view the paper equity curve against BTC"
-                  width={1132}
-                  height={1060}
-                  className="h-auto w-full"
-                />
-              </Link>
-            </div>
-          </div>
-        </section>
-
         {/* ------------------------------ HOW IT WORKS ------------------------------ */}
         <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
           <div className="max-w-2xl">
@@ -417,8 +338,7 @@ export default function LandingPage() {
             <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-dim">
               Home reads the market. Theses turns a belief into a live idea. Search finds anything
               in the universe. Terminal shows what Centaur sees and opens the gate. Portfolio holds
-              your paper portfolio, holdings check, trader replay, track record, watchlist, rules and
-              decision log.
+              your paper portfolio, holdings check, watchlist, rules and decision log.
             </p>
           </div>
 
@@ -469,7 +389,6 @@ export default function LandingPage() {
             {[
               { href: "/app", label: "Open Home", icon: Sparkles },
               { href: "/theses", label: "Explore Theses", icon: BookOpen },
-              { href: "/replay", label: "Open Trader replay", icon: Users },
               { href: "/search", label: "Try Search", icon: Search },
               { href: "/terminal", label: "Open Terminal", icon: CandlestickChart },
               { href: "/portfolio?tab=rules", label: "See your rules", icon: ShieldCheck },
@@ -616,9 +535,6 @@ export default function LandingPage() {
             </Link>
             <Link href="/terminal" className="transition hover:text-fg">
               Terminal
-            </Link>
-            <Link href="/replay" className="transition hover:text-fg">
-              Trader replay
             </Link>
             <Link href="/portfolio?tab=ledger" className="transition hover:text-fg">
               Decision log

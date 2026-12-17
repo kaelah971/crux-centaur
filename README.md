@@ -98,7 +98,7 @@ Captures come from the current production build with a demo on-device profile (`
   <tr>
     <td width="50%" valign="top">
       <a href="docs/media/trader-replay.webp"><img src="docs/media/trader-replay.webp" alt="Trader replay showing a paper equity curve against BTC, end value, edge, drawdown, win rate and calls list"></a><br>
-      <sub><b>Trader replay.</b> Pick a basket of tracked X accounts, set hold, stop-loss and size per call, and replay their real Centaur positions as a paper equity curve against BTC.</sub>
+      <sub><b>Trader replay.</b> The Home tab right after Market tape: pick a basket of tracked X accounts, set hold, stop-loss and size per call, and replay their real Centaur positions as a paper equity curve against BTC.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/media/share-card.webp"><img src="docs/media/share-card.webp" alt="Public thesis page with the live thesis card, backers and an X share action"></a><br>
@@ -163,7 +163,7 @@ Each setup runs through these checks:
 
 ## Trader replay: what if you followed every call?
 
-**Portfolio → Trader replay** (`/portfolio?tab=replay`), the public page at **https://crux-centaur.vercel.app/replay** (no onboarding needed), or `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25` replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise. On the main URL it sits in the header navigation, the hero next to *Open the app*, and a dedicated section directly below the hero; inside the app it is in the desktop sidebar, the profile menu and Home → Today.
+**Home → Trader replay** (the tab right after **Market tape**), **Portfolio → Trader replay**, the public page at **https://crux-centaur.vercel.app/replay** (no onboarding needed), or `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25` replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise. Inside the app it is a top-level Home tab right after Market tape, and is also available under Portfolio, in the desktop sidebar and in the profile menu. It is not promoted on the landing page; the public `/replay` page remains link-shareable.
 
 - **Basket of traders.** Pick one to three tracked X accounts from the listed handles (`@KillaXBT`, `@aleabitoreddit`, `@CryptoMichNL`, `@DonAlt`, `@MoonOverlord`, `@awilkinson`). Calls from all selected accounts are combined and sorted by open time.
 - **Execution rules.** Hold each call for **1D, 7D or 30D**; stop-loss cap **off, −5%, −10% or −15%**; size per call **10%, 25%, 50% or 100%** of **$1,000** starting cash. No leverage; a call is skipped when the per-call cash is already deployed.

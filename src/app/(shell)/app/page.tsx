@@ -19,7 +19,18 @@ export const dynamic = "force-dynamic";
 
 const EMPTY_STATE: StoreState = { version: 1, tickets: [], ledger: [], webhookEvents: [] };
 
-export default async function AppHomePage() {
+export default async function AppHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const rawTab = (Array.isArray(sp.tab) ? sp.tab[0] : sp.tab)?.toLowerCase() ?? "";
+  const initialTab = (["overview", "replay", "recap", "today"] as const).includes(
+    rawTab as "overview" | "replay" | "recap" | "today",
+  )
+    ? (rawTab as "overview" | "replay" | "recap" | "today")
+    : "overview";
   const [radarResult, stateResult] = await Promise.allSettled([buildRadarData(), readState()]);
   let radar;
   try {
@@ -128,6 +139,7 @@ export default async function AppHomePage() {
       hero={hero}
       todayTrade={todayTrade}
       todayPositions={todayPositions}
+      initialTab={initialTab}
     />
   );
 }
