@@ -24,6 +24,7 @@ import { TrackRecordPanel } from "./TrackRecordPanel";
 import { BacktestPanel } from "./BacktestPanel";
 import { HoldingsPanel } from "./HoldingsPanel";
 import { RulesCurvePanel } from "./RulesCurvePanel";
+import { TraderReplayPanel } from "./TraderReplayPanel";
 import { openAlerts } from "@/lib/ui-store";
 import {
   reopenOnboarding,
@@ -54,12 +55,20 @@ import {
 import { ThesisCard } from "./ThesisCard";
 import type { FeedThesis, SearchAsset } from "@/lib/feed";
 
-export type PortfolioTab = "paper" | "holdings" | "track" | "watchlist" | "rules" | "ledger";
+export type PortfolioTab =
+  | "paper"
+  | "holdings"
+  | "track"
+  | "replay"
+  | "watchlist"
+  | "rules"
+  | "ledger";
 
 const TABS: { key: PortfolioTab; label: string }[] = [
   { key: "paper", label: "Paper portfolio" },
   { key: "holdings", label: "Holdings check" },
   { key: "track", label: "Track record" },
+  { key: "replay", label: "Trader replay" },
   { key: "watchlist", label: "Watchlist" },
   { key: "rules", label: "Rules" },
   { key: "ledger", label: "Decision log" },
@@ -252,6 +261,13 @@ export function PortfolioClient({
       {tab === "holdings" && (
         <div className="mt-4 space-y-4">
           <HoldingsPanel initialSymbol={initialSymbol} />
+        </div>
+      )}
+
+      {/* ============================== TRADER REPLAY ============================== */}
+      {tab === "replay" && (
+        <div className="mt-4 space-y-4">
+          <TraderReplayPanel />
         </div>
       )}
 

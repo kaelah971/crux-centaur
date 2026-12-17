@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  Users,
 } from "lucide-react";
 import { LogoMark, cx } from "@/components/ui";
 
@@ -338,7 +339,8 @@ export default function LandingPage() {
             <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-dim">
               Home reads the market. Theses turns a belief into a live idea. Search finds anything
               in the universe. Terminal shows what Centaur sees and opens the gate. Portfolio holds
-              your paper portfolio, holdings check, watchlist, rules and decision log.
+              your paper portfolio, holdings check, trader replay, track record, watchlist, rules and
+              decision log.
             </p>
           </div>
 
@@ -389,6 +391,7 @@ export default function LandingPage() {
             {[
               { href: "/app", label: "Open Home", icon: Sparkles },
               { href: "/theses", label: "Explore Theses", icon: BookOpen },
+              { href: "/portfolio?tab=replay", label: "Replay a trader", icon: Users },
               { href: "/search", label: "Try Search", icon: Search },
               { href: "/terminal", label: "Open Terminal", icon: CandlestickChart },
               { href: "/portfolio?tab=rules", label: "See your rules", icon: ShieldCheck },

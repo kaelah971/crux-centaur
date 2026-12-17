@@ -1123,3 +1123,69 @@ export interface GuardResult {
   requestIds: Record<string, string | null>;
   note: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* Trader replay — follow every Centaur call as a paper equity curve  */
+/* ------------------------------------------------------------------ */
+
+export interface TraderReplayCall {
+  positionId: number;
+  traderId: number;
+  traderHandle: string;
+  traderName: string;
+  assetId: number;
+  symbol: string;
+  assetName: string;
+  direction: "long" | "short";
+  openAt: string;
+  exitAt: string | null;
+  entryPrice: number;
+  exitPrice: number;
+  returnPct: number;
+  pnlDollar: number;
+  status: "hold" | "stop" | "open";
+  openPriceStatus: string | null;
+}
+
+export interface TraderReplayPoint {
+  date: string;
+  equity: number;
+  btc: number | null;
+}
+
+export interface TraderReplayData {
+  params: {
+    holdDays: number;
+    stopLossPct: number;
+    sizePct: number;
+    startCapital: number;
+    sizeDollar: number;
+  };
+  traders: { traderId: number; handle: string; name: string }[];
+  summary: {
+    endEquity: number;
+    totalReturnPct: number;
+    btcReturnPct: number | null;
+    edgePct: number | null;
+    maxDrawdownPct: number;
+    closedTrades: number;
+    wins: number;
+    losses: number;
+    winRatePct: number | null;
+    profitFactor: number | null;
+    grossWin: number;
+    grossLoss: number;
+    avgClosedReturnPct: number | null;
+    callsTotal: number;
+    callsTaken: number;
+    callsSkipped: number;
+    openCalls: number;
+    stoppedCalls: number;
+    windowStart: string | null;
+    windowEnd: string;
+  } | null;
+  points: TraderReplayPoint[];
+  calls: TraderReplayCall[];
+  notes: string[];
+  generatedAt: string;
+}

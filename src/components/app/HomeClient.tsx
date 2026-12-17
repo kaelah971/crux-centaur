@@ -455,6 +455,12 @@ export function HomeClient({
                     Paper track record <ArrowRight className="h-3 w-3" />
                   </Link>
                   <Link
+                    href="/portfolio?tab=replay"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
+                  >
+                    Replay a trader&apos;s calls <ArrowRight className="h-3 w-3" />
+                  </Link>
+                  <Link
                     href="/portfolio?tab=ledger"
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-mute transition hover:text-fg"
                   >
