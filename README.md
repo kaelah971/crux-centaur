@@ -4,7 +4,7 @@
 
 ### Check the trade before you copy it. Then track the reason.
 
-CRUX is a permission layer for social trades, built on Centaur API v2. Write one sentence about what you believe and CRUX maps it to a live, structured Centaur thesis, shows who is actually positioned, checks the idea against your saved rules, and tracks approved ideas in a paper portfolio until the thesis is invalidated. No orders, no custody, and no invented data.
+CRUX is a permission layer for social trades, built on Centaur API v2. Centaur is the core infrastructure: CRUX has no second thesis or positioning provider. Write one sentence about what you believe and CRUX maps it to a live, structured Centaur thesis, shows who is actually positioned, checks the idea against your saved rules, and tracks approved ideas in a paper portfolio until the thesis is invalidated. No orders, no custody, and no invented data.
 
 <p>
   <a href="https://crux-centaur.vercel.app"><img alt="Open the app in your browser" src="https://img.shields.io/badge/OPEN%20APP-IN%20BROWSER-5B48F5?style=for-the-badge&labelColor=17142B"></a>
@@ -25,7 +25,7 @@ CRUX is a permission layer for social trades, built on Centaur API v2. Write one
   &nbsp;·&nbsp;
   <a href="#how-the-rules-gate-works">Rules gate</a>
   &nbsp;·&nbsp;
-  <a href="#built-on-centaur-api-v2">Centaur data</a>
+  <a href="#centaur-is-the-core-infrastructure">Centaur core</a>
   &nbsp;·&nbsp;
   <a href="#for-agents-guard-rest--mcp">Guard API</a>
   &nbsp;·&nbsp;
@@ -162,7 +162,29 @@ Each setup runs through these checks:
 
 **Thesis cards for X.** Every live thesis can be shared as a public page at `/thesis/<thesisId>?a=<assetId>` and a live 1200×630 PNG at `/api/thesis-card/<thesisId>?a=<assetId>`. Add `&b=<your take>` and the sentence appears on the card and page as **The take**. The share sheet offers **Post on X** with a prefilled caption kept inside X's 280-character limit, **Download PNG**, **Copy link** and **Copy caption**. Decision records work the same way at `/receipt/<entryId>` with a PNG at `/api/receipt/<entryId>`.
 
-## Built on Centaur API v2
+## Centaur is the core infrastructure
+
+CRUX is not a market-data app with a Centaur call attached. Centaur is the intelligence layer the whole product runs on: it supplies the theses, positioning, backers, holdings and track record that every CRUX screen, rule check and paper position depends on. CRUX adds the permission workflow on top — belief matching, saved rules, position tracking, exit checks and an auditable record.
+
+| What the product needs | Where Centaur supplies it | Without Centaur |
+| --- | --- | --- |
+| **Belief to live thesis** | Structured theses: claim, statement, must-be-true, invalidation rule, counter-thesis (`/v2/theses`, `/v2/theses/{id}`) | No thesis to match or display. The belief matcher returns nothing and the Trade Card has no content. |
+| **Crowding and leadership** | Crowd Fade, Smart Money vs Crowd, Early Opportunities, Specialist Ideas, Trending | No crowded side, no leadership divergence, no average entry or entry drift. The crowding and drift rules have nothing to evaluate. |
+| **Who is actually in it** | Thesis backers + `/v2/positions/open` | No backer counts, no holding-versus-backed-only split, no holder check, no backer or holding attrition. |
+| **Lead backer record** | `/v2/traders/stats` + `/v2/traders` | No 30D win rate or scored sample to test against your floors, and no tracked X account lookup. |
+| **What ended and why** | `/v2/theses?state=ended` + signed webhooks | No ended-thesis review, no citations, and no automatic updates when a thesis ends. |
+| **Market prices** | Hyperliquid (crypto) and Yahoo Finance (listed assets) | Charts and paper marks show an explicit unavailable state. This is a supporting price layer, not a replacement for Centaur's intelligence. |
+
+### Without Centaur, what would CRUX be?
+
+Honest answer: almost nothing that matters.
+
+- **What remains:** the static landing page, the on-device profile and saved rules, and the deterministic engines with their offline tests. Existing paper positions can still be viewed, and a position can be closed.
+- **What stops:** belief-to-thesis matching, Trade Cards, crowding and leadership reads, lead-backer checks, gate verdicts, holdings check, paper portfolio sync, backer and holding attrition, the Rules Curve, track record, ended-thesis review, share cards, Guard REST and MCP. Every one of them reads Centaur at request time.
+- **No fallback:** CRUX never switches to another thesis provider, a cached snapshot or invented values. If Centaur is unavailable, the app returns an explicit error state instead of papering over the gap.
+- **Why this is deliberate:** a verdict based on stale positioning would be worse than no verdict. CRUX exists to judge a live reason and live positioning, so the live source has to sit at the centre of the product. That is why Centaur is the core infrastructure, not a side integration.
+
+### Centaur reads CRUX uses
 
 CRUX is not a thin layer over one endpoint. Every verdict, holding check, Trade Card and tracked position reads live Centaur data.
 
@@ -182,7 +204,7 @@ CRUX is not a thin layer over one endpoint. Every verdict, holding check, Trade 
 | `GET /v2/positions/open` | Live open positions per asset: direction, entry, mark and holder count |
 | `GET/POST /v2/webhooks` | Signed `thesis.ended` and positioning deliveries that update matching positions |
 
-Centaur calls run through a server-only client (`src/lib/centaur.ts`); the API key never reaches the browser. When Centaur is unavailable, CRUX shows the error and stops there. Market candles and quotes are a separate, clearly labelled layer: Hyperliquid for crypto, Yahoo Finance for listed assets.
+Centaur calls run through a server-only client (`src/lib/centaur.ts`); the API key never reaches the browser. When Centaur is unavailable, CRUX shows the error and stops there.
 
 ## Check it yourself
 
