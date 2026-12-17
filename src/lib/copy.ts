@@ -55,6 +55,8 @@ const DIRECT: Array<[RegExp, Replacement]> = [
   [/HOLDING BACKERS EXITED/gi, "Holding backers exited"],
   [/SMART MONEY REVERSAL/gi, "Leadership reversal"],
   [/WRONG-IF CONFIRMED BY USER/gi, "INVALIDATION CONFIRMED BY USER"],
+  [/auto-fires thesis\.ended tickets/gi, "updates matching paper positions on thesis.ended"],
+  [/kill-switch receiver/gi, "exit tracker receiver"],
   [/Exit-Liquidity Trap/gi, "Crowded trade"],
   [/% chase/gi, "% move"],
   [/\bsince lock\b/gi, (m) => matchCase(m, "since entry")],
@@ -83,6 +85,8 @@ export function plainCopy(input: string): string {
     .replace(/\bkill[- ]switch\b/gi, (m) => matchCase(m, "exit tracker"))
     .replace(/\bpaper tickets\b/gi, (m) => matchCase(m, "paper positions"))
     .replace(/\bpaper ticket\b/gi, (m) => matchCase(m, "paper position"))
+    .replace(/\btickets\b/gi, (m) => matchCase(m, "positions"))
+    .replace(/\bticket\b/gi, (m) => matchCase(m, "position"))
     .replace(/\btrap sides?\b/gi, (m) => (m[0] === "T" ? "Crowded side" : "crowded side"))
     .replace(/\btraps\b/gi, (m) => matchCase(m, "crowded trades"))
     .replace(/\btrap\b/gi, (m) => matchCase(m, "crowded trade"))

@@ -469,7 +469,7 @@ function WebhookPanel({ webhook }: { webhook: LedgerPageData["webhook"] }) {
                   <span className="font-medium text-[#5e5b71]">
                     {ep.eventTypes.join(", ") || "—"}
                   </span>
-                  {ep.description ? ` · ${ep.description}` : ""}
+                  {ep.description ? ` · ${plainCopy(ep.description)}` : ""}
                 </p>
               </li>
             ))}
