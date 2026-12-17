@@ -438,7 +438,7 @@ export function HomeClient({
                 </ol>
                 <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-3">
                   <Link
-                    href="/holdings"
+                    href="/portfolio?tab=holdings"
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
                   >
                     Why do I still hold this? <ArrowUpRight className="h-3 w-3" />

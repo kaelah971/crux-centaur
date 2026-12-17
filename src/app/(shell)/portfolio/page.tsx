@@ -8,7 +8,7 @@ import type { LedgerPageData, StoreState, WebhookStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const VALID_TABS: PortfolioTab[] = ["paper", "track", "watchlist", "rules", "ledger"];
+const VALID_TABS: PortfolioTab[] = ["paper", "holdings", "track", "watchlist", "rules", "ledger"];
 
 export default async function PortfolioPage({
   searchParams,
@@ -20,6 +20,13 @@ export default async function PortfolioPage({
   const initialTab: PortfolioTab = (VALID_TABS as string[]).includes(rawTab)
     ? (rawTab as PortfolioTab)
     : "paper";
+  const rawSymbol = (Array.isArray(sp.symbol) ? sp.symbol[0] : sp.symbol) ?? "";
+  const initialSymbol = rawSymbol
+    .trim()
+    .replace(/^\$/, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9.^=-]/g, "")
+    .slice(0, 16);
 
   const [stateRes, graveRes, webhookRes, radarRes] = await Promise.allSettled([
     readState(),
@@ -76,6 +83,7 @@ export default async function PortfolioPage({
       theses={theses}
       assets={assets}
       initialTab={initialTab}
+      initialSymbol={initialSymbol}
       nowIso={nowIso}
       radarError={radarError}
     />

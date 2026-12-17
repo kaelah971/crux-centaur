@@ -113,10 +113,10 @@ function HoldHeader() {
         </span>
       </Link>
       <Link
-        href="/app"
+        href="/portfolio?tab=holdings"
         className="inline-flex items-center gap-1.5 rounded-full bg-[#5b48f5] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4a38e0]"
       >
-        Open CRUX <ArrowUpRight className="h-3.5 w-3.5" />
+        Open in CRUX <ArrowUpRight className="h-3.5 w-3.5" />
       </Link>
     </header>
   );
@@ -473,10 +473,10 @@ export default async function HoldingsPage({
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <Link
-                        href="/app"
+                        href={`/portfolio?tab=holdings&symbol=${encodeURIComponent(symbol)}`}
                         className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-3 text-[12.5px] font-medium text-fg transition hover:border-line2"
                       >
-                        Open CRUX <ArrowUpRight className="h-3.5 w-3.5" />
+                        Open in CRUX <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>
                     </>
                   )}

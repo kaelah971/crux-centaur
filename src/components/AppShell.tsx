@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   BarChart3,
   Bell,
   CandlestickChart,
   Check,
   ChevronDown,
+  Crosshair,
   ExternalLink,
   GitBranch,
   House,
@@ -37,7 +38,7 @@ import { NewThesisSheet } from "./app/NewThesisSheet";
 import { XConnectSheet } from "./app/XConnect";
 import { Onboarding } from "./app/Onboarding";
 
-type NavKey = "home" | "theses" | "search" | "terminal" | "portfolio";
+type NavKey = "home" | "theses" | "search" | "terminal" | "portfolio" | "holdings";
 
 interface NavItem {
   key: NavKey;
@@ -55,15 +56,28 @@ const NAV: NavItem[] = [
   { key: "portfolio", href: "/portfolio", label: "Portfolio", sub: "Paper book & receipts", icon: BarChart3 },
 ];
 
+const HOLDINGS_NAV: NavItem = {
+  key: "holdings",
+  href: "/portfolio?tab=holdings",
+  label: "Holdings",
+  sub: "Why do I still hold this?",
+  icon: Crosshair,
+};
+
+// Desktop sidebar adds Holdings as a first-class stop; the mobile bottom bar keeps
+// five tabs and reaches Holdings via Portfolio → Holdings check and the profile menu.
+const SIDEBAR_NAV: NavItem[] = [...NAV, HOLDINGS_NAV];
+
 const SECTION_TITLE: Record<NavKey, string> = {
   home: "Home",
   theses: "Theses",
   search: "Search",
   terminal: "Terminal",
   portfolio: "Portfolio",
+  holdings: "Holdings",
 };
 
-function activeKeyFor(pathname: string): NavKey {
+function activeKeyFor(pathname: string, tab = ""): NavKey {
   if (pathname.startsWith("/theses")) return "theses";
   if (pathname.startsWith("/search")) return "search";
   if (pathname.startsWith("/terminal") || pathname.startsWith("/radar")) return "terminal";
@@ -72,7 +86,9 @@ function activeKeyFor(pathname: string): NavKey {
     pathname.startsWith("/watchbook") ||
     pathname.startsWith("/ledger")
   ) {
-    return "portfolio";
+    return pathname.startsWith("/portfolio") && tab.toLowerCase() === "holdings"
+      ? "holdings"
+      : "portfolio";
   }
   return "home";
 }
@@ -271,6 +287,17 @@ function ProfileMenuSheet({
             <span className="ml-auto font-mono text-[10px] text-mute">replay set-up</span>
           </button>
           <Link
+            href="/portfolio?tab=holdings"
+            onClick={onClose}
+            className={cx(rowCls, "border-t border-line")}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
+              <Crosshair className="h-4 w-4" />
+            </span>
+            Holdings check
+            <span className="ml-auto font-mono text-[10px] text-mute">why hold?</span>
+          </Link>
+          <Link
             href="/portfolio?tab=rules"
             onClick={onClose}
             className={cx(rowCls, "border-t border-line")}
@@ -328,7 +355,8 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "";
-  const active = activeKeyFor(pathname);
+  const searchParams = useSearchParams();
+  const active = activeKeyFor(pathname, searchParams.get("tab") ?? "");
   const app = useAppState();
   const rules = useRules();
   const alertsOpen = useAlertsSheet();
@@ -437,7 +465,7 @@ export function AppShell({
         )}
 
         <nav className={cx("space-y-1", collapsed ? "px-2.5" : "px-3")} aria-label="Primary">
-          {NAV.map((item) => {
+          {SIDEBAR_NAV.map((item) => {
             const Icon = item.icon;
             const isActive = item.key === active;
             return (

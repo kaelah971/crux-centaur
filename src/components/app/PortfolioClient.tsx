@@ -22,6 +22,7 @@ import { WatchbookClient } from "@/components/WatchbookClient";
 import { BookMonitor } from "./BookMonitor";
 import { TrackRecordPanel } from "./TrackRecordPanel";
 import { BacktestPanel } from "./BacktestPanel";
+import { HoldingsPanel } from "./HoldingsPanel";
 import { RulesCurvePanel } from "./RulesCurvePanel";
 import { openAlerts } from "@/lib/ui-store";
 import {
@@ -53,10 +54,11 @@ import {
 import { ThesisCard } from "./ThesisCard";
 import type { FeedThesis, SearchAsset } from "@/lib/feed";
 
-export type PortfolioTab = "paper" | "track" | "watchlist" | "rules" | "ledger";
+export type PortfolioTab = "paper" | "holdings" | "track" | "watchlist" | "rules" | "ledger";
 
 const TABS: { key: PortfolioTab; label: string }[] = [
   { key: "paper", label: "Paper book" },
+  { key: "holdings", label: "Holdings check" },
   { key: "track", label: "Track record" },
   { key: "watchlist", label: "Watchlist" },
   { key: "rules", label: "Rules" },
@@ -69,6 +71,7 @@ export function PortfolioClient({
   theses,
   assets,
   initialTab,
+  initialSymbol = "",
   nowIso,
   radarError,
 }: {
@@ -77,6 +80,7 @@ export function PortfolioClient({
   theses: FeedThesis[];
   assets: SearchAsset[];
   initialTab: PortfolioTab;
+  initialSymbol?: string;
   nowIso: string;
   radarError: string | null;
 }) {
@@ -193,9 +197,9 @@ export function PortfolioClient({
     <main className="mx-auto max-w-[1180px] px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pt-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <MonoTag>Portfolio</MonoTag>
+          <MonoTag>{tab === "holdings" ? "Holdings check" : "Portfolio"}</MonoTag>
           <h1 className="mt-2 hidden font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[34px] lg:block">
-            Portfolio
+            {tab === "holdings" ? "Holdings" : "Portfolio"}
           </h1>
         </div>
         <div className="hidden items-center gap-2 lg:flex">
@@ -244,12 +248,19 @@ export function PortfolioClient({
         </div>
       )}
 
+      {/* ============================== HOLDINGS CHECK ============================== */}
+      {tab === "holdings" && (
+        <div className="mt-4 space-y-4">
+          <HoldingsPanel initialSymbol={initialSymbol} />
+        </div>
+      )}
+
       {/* =============================== TRACK RECORD =============================== */}
       {tab === "track" && (
         <div className="mt-4 space-y-5">
           <RulesCurvePanel />
           <Link
-            href="/holdings"
+            href="/portfolio?tab=holdings"
             className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-line bg-[linear-gradient(140deg,#f7f5ff_0%,#ffffff_70%)] px-4 py-3 transition hover:border-line2"
           >
             <span className="flex items-center gap-2.5 text-[13px] font-medium text-fg">

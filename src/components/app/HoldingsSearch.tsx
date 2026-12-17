@@ -8,9 +8,11 @@ import { Search } from "lucide-react";
 export function HoldingsSearch({
   initial = "",
   suggestions,
+  basePath = "/holdings",
 }: {
   initial?: string;
   suggestions: string[];
+  basePath?: string;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
@@ -19,7 +21,8 @@ export function HoldingsSearch({
     e.preventDefault();
     const sym = value.trim().replace(/^\$/, "").toUpperCase().slice(0, 16);
     if (!sym) return;
-    router.push(`/holdings?symbol=${encodeURIComponent(sym)}`);
+    const sep = basePath.includes("?") ? "&" : "?";
+    router.push(`${basePath}${sep}symbol=${encodeURIComponent(sym)}`);
   }
 
   return (
@@ -52,7 +55,7 @@ export function HoldingsSearch({
           {suggestions.map((s) => (
             <Link
               key={s}
-              href={`/holdings?symbol=${encodeURIComponent(s)}`}
+              href={`${basePath}${basePath.includes("?") ? "&" : "?"}symbol=${encodeURIComponent(s)}`}
               className="rounded-full border border-line bg-white px-2.5 py-1 font-mono text-[10.5px] font-semibold text-fg transition hover:border-[#b9aff0] hover:text-[#4f3ef0]"
             >
               {s}
