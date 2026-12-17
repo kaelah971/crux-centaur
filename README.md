@@ -7,6 +7,7 @@ Built live on **Centaur API v2** for the [Centaur Builder Challenge](https://www
 - **Live app:** https://crux-centaur.vercel.app
 - **Repo:** https://github.com/kaelah971/crux-centaur
 - **Stack:** Next.js 16.5 (App Router) · TypeScript strict · Tailwind CSS v4 · Vitest · Vercel Functions + private Vercel Blob
+- **Shareable thesis cards (X):** public share page `https://crux-centaur.vercel.app/thesis/1344?a=1` (add `&b=<your take>` to carry a belief) · live 1200×630 card PNG `https://crux-centaur.vercel.app/api/thesis-card/1344?a=1` — details in [Share a thesis card on X](#share-a-thesis-card-on-x)
 - **Tests:** 46 passing (`npm test`) — deterministic engines, policy gate, kill-switch, saved-rule suggestion pre-filter, belief-to-thesis matcher, Centaur webhook signature vectors, and the v2 book/track-record/autopsy/trade-read engines
 
 ![CRUX landing page](docs/screenshots/00-landing.png)
