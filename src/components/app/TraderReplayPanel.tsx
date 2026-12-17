@@ -420,8 +420,8 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
 
       {/* Controls */}
       <div className="mt-3.5 border-t border-line px-4 py-4 sm:px-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="w-full min-w-0 sm:flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-mute">
                 Traders · pick up to {MAX_TRADERS}
@@ -459,7 +459,7 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
             onClick={() => void run(traders, holdDays, stopLossPct, sizePct)}
             disabled={loading || traders.length === 0}
             className={cx(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[12.5px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
+              "inline-flex shrink-0 self-start items-center gap-1.5 rounded-full px-4 py-2.5 text-[12.5px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto",
               dirty
                 ? "bg-[#5b48f5] text-white shadow-hero hover:bg-[#4a38e0]"
                 : "border border-line bg-white text-fg hover:border-line2",
