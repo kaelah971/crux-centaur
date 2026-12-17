@@ -163,7 +163,7 @@ Each setup runs through these checks:
 
 ## Trader replay: what if you followed every call?
 
-**Portfolio → Trader replay** (`/portfolio?tab=replay`), the public page at **https://crux-centaur.vercel.app/replay** (no onboarding needed), or `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25` replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise.
+**Portfolio → Trader replay** (`/portfolio?tab=replay`), the public page at **https://crux-centaur.vercel.app/replay** (no onboarding needed), or `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25` replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise. On the main URL it sits in the header navigation, the hero next to *Open the app*, and a dedicated section directly below the hero; inside the app it is in the desktop sidebar, the profile menu and Home → Today.
 
 - **Basket of traders.** Pick one to three tracked X accounts from the listed handles (`@KillaXBT`, `@aleabitoreddit`, `@CryptoMichNL`, `@DonAlt`, `@MoonOverlord`, `@awilkinson`). Calls from all selected accounts are combined and sorted by open time.
 - **Execution rules.** Hold each call for **1D, 7D or 30D**; stop-loss cap **off, −5%, −10% or −15%**; size per call **10%, 25%, 50% or 100%** of **$1,000** starting cash. No leverage; a call is skipped when the per-call cash is already deployed.

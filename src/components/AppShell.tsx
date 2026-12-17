@@ -20,6 +20,7 @@ import {
   Search,
   Settings2,
   Sparkles,
+  TrendingUp,
   X,
 } from "lucide-react";
 import {
@@ -38,7 +39,7 @@ import { NewThesisSheet } from "./app/NewThesisSheet";
 import { XConnectSheet } from "./app/XConnect";
 import { Onboarding } from "./app/Onboarding";
 
-type NavKey = "home" | "theses" | "search" | "terminal" | "portfolio" | "holdings";
+type NavKey = "home" | "theses" | "search" | "terminal" | "portfolio" | "holdings" | "replay";
 
 interface NavItem {
   key: NavKey;
@@ -64,9 +65,17 @@ const HOLDINGS_NAV: NavItem = {
   icon: Crosshair,
 };
 
-// Desktop sidebar adds Holdings as a first-class stop; the mobile bottom bar keeps
-// five tabs and reaches Holdings via Portfolio → Holdings check and the profile menu.
-const SIDEBAR_NAV: NavItem[] = [...NAV, HOLDINGS_NAV];
+const REPLAY_NAV: NavItem = {
+  key: "replay",
+  href: "/portfolio?tab=replay",
+  label: "Trader replay",
+  sub: "What if you followed every call?",
+  icon: TrendingUp,
+};
+
+// Desktop sidebar adds Holdings and Trader replay as first-class stops; the mobile bottom
+// bar keeps five tabs and reaches both through Portfolio, the profile menu and Home.
+const SIDEBAR_NAV: NavItem[] = [...NAV, HOLDINGS_NAV, REPLAY_NAV];
 
 const SECTION_TITLE: Record<NavKey, string> = {
   home: "Home",
@@ -75,6 +84,7 @@ const SECTION_TITLE: Record<NavKey, string> = {
   terminal: "Terminal",
   portfolio: "Portfolio",
   holdings: "Holdings",
+  replay: "Trader replay",
 };
 
 function activeKeyFor(pathname: string, tab = ""): NavKey {
@@ -86,9 +96,12 @@ function activeKeyFor(pathname: string, tab = ""): NavKey {
     pathname.startsWith("/watchbook") ||
     pathname.startsWith("/ledger")
   ) {
-    return pathname.startsWith("/portfolio") && tab.toLowerCase() === "holdings"
-      ? "holdings"
-      : "portfolio";
+    if (pathname.startsWith("/portfolio")) {
+      const normalizedTab = tab.toLowerCase();
+      if (normalizedTab === "holdings") return "holdings";
+      if (normalizedTab === "replay") return "replay";
+    }
+    return "portfolio";
   }
   return "home";
 }
@@ -296,6 +309,17 @@ function ProfileMenuSheet({
             </span>
             Holdings check
             <span className="ml-auto font-mono text-[10px] text-mute">why hold?</span>
+          </Link>
+          <Link
+            href="/portfolio?tab=replay"
+            onClick={onClose}
+            className={cx(rowCls, "border-t border-line")}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-[#5b48f5]">
+              <TrendingUp className="h-4 w-4" />
+            </span>
+            Trader replay
+            <span className="ml-auto font-mono text-[10px] text-mute">follow calls</span>
           </Link>
           <Link
             href="/portfolio?tab=rules"
