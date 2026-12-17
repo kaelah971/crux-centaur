@@ -1,16 +1,18 @@
 // X account lookup backed by Centaur's live trader directory.
 // No scraping, no X API key: Centaur already indexes public trader profiles
-// (X handle, display name, avatar, audience) plus 30D track record and theses.
-// We never fake a profile or bio — a handle not tracked by Centaur returns 404.
+// (X handle, display name, avatar, audience), 30D track record and each trader's
+// real position history (/positions?traderIds=). We never fake a profile, bio or
+// attribute global theses to an account — an untracked handle returns 404.
 
 import type { NextRequest } from "next/server";
-import {
-  centaurGet,
-  describeCentaurError,
-} from "@/lib/centaur";
+import { centaurGet, describeCentaurError } from "@/lib/centaur";
 import { fetchAssetsByIds } from "@/lib/hydrate";
 import { jsonError } from "@/lib/http";
-import type { ThesisSummary, TraderStatsRow, XLookupResponse, XLookupThesis } from "@/lib/types";
+import type {
+  TraderStatsRow,
+  XLookupCall,
+  XLookupResponse,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -30,6 +32,21 @@ interface TraderDirectoryRow {
   } | null;
 }
 
+interface PositionPerformance {
+  status?: string | null;
+  returnPercentage?: number | null;
+}
+
+interface TraderPositionRow {
+  id: number;
+  assetId: number;
+  direction: string;
+  openAt: string;
+  openPrice: number | null;
+  openPriceStatus?: string | null;
+  timeBasedPerformances?: Record<string, PositionPerformance | undefined> | null;
+}
+
 interface CacheEntry {
   expiresAt: number;
   value: XLookupResponse;
@@ -46,6 +63,21 @@ function normalizeHandle(raw: string): string | null {
   value = value.replace(/^@+/, "");
   if (!/^[A-Za-z0-9_]{1,30}$/.test(value)) return null;
   return value;
+}
+
+function pickReturn(perf: Record<string, PositionPerformance | undefined> | null | undefined): {
+  returnPct: number | null;
+  returnWindow: XLookupCall["returnWindow"];
+} {
+  if (!perf) return { returnPct: null, returnWindow: null };
+  // Prefer the most informative window that has actually been scored.
+  for (const window of ["30D", "7D", "1D"] as const) {
+    const row = perf[window];
+    if (row?.status === "ready" && typeof row.returnPercentage === "number" && Number.isFinite(row.returnPercentage)) {
+      return { returnPct: Math.round(row.returnPercentage * 100) / 100, returnWindow: window };
+    }
+  }
+  return { returnPct: null, returnWindow: null };
 }
 
 export async function GET(req: NextRequest) {
@@ -84,15 +116,15 @@ export async function GET(req: NextRequest) {
     }
 
     const traderId = match.id;
-    const [statsRes, thesesRes] = await Promise.allSettled([
+    const [statsRes, positionsRes] = await Promise.allSettled([
       centaurGet<{ results?: TraderStatsRow[] }>(
         "/traders/stats",
         { traderIds: String(traderId) },
         { ttlMs: 300_000 },
       ),
-      centaurGet<{ theses?: ThesisSummary[] }>(
-        "/theses",
-        { traderId, limit: 12 },
+      centaurGet<{ results?: TraderPositionRow[] }>(
+        "/positions",
+        { traderIds: String(traderId), limit: 200 },
         { ttlMs: 60_000 },
       ),
     ]);
@@ -114,32 +146,40 @@ export async function GET(req: NextRequest) {
       directionBias = row?.summary?.directionBias?.label ?? null;
     }
 
-    let theses: XLookupThesis[] = [];
-    if (thesesRes.status === "fulfilled") {
-      const rawTheses = (thesesRes.value.data.theses ?? []).slice(0, 12);
-      const assetMap = await fetchAssetsByIds(
-        rawTheses.map((t) => t.assetId).filter((id): id is number => typeof id === "number"),
+    let calls: XLookupCall[] = [];
+    let callCount = 0;
+    if (positionsRes.status === "fulfilled") {
+      const valid = (positionsRes.value.data.results ?? []).filter(
+        (p) =>
+          p &&
+          typeof p.id === "number" &&
+          typeof p.assetId === "number" &&
+          (p.direction === "long" || p.direction === "short") &&
+          typeof p.openAt === "string" &&
+          Number.isFinite(Date.parse(p.openAt)),
       );
-      const standing = new Set(["active", "emerging"]);
-      theses = rawTheses
-        .filter((t) => typeof t.assetId === "number" && !t.end && standing.has(t.status))
-        .sort((a, b) => b.importance - a.importance)
-        .slice(0, 6)
-        .map((t) => {
-          const asset = assetMap.get(t.assetId as number);
-          return {
-            thesisId: t.id,
-            assetId: t.assetId as number,
-            symbol: asset?.symbol ?? `#${t.assetId}`,
-            name: asset?.name ?? "Unknown asset",
-            side: t.side,
-            title: t.title,
-            category: t.category ?? null,
-            horizon: t.horizon ?? null,
-            backerCount: t.backerCount,
-            status: t.status,
-          };
-        });
+      callCount = valid.length;
+      const recent = valid
+        .slice()
+        .sort((a, b) => Date.parse(b.openAt) - Date.parse(a.openAt))
+        .slice(0, 12);
+      const assetMap = await fetchAssetsByIds(recent.map((p) => p.assetId));
+      calls = recent.map((p) => {
+        const asset = assetMap.get(p.assetId);
+        const scored = pickReturn(p.timeBasedPerformances);
+        return {
+          positionId: p.id,
+          assetId: p.assetId,
+          symbol: asset?.symbol ?? `#${p.assetId}`,
+          name: asset?.name ?? "Unknown asset",
+          direction: p.direction === "short" ? "short" : "long",
+          openAt: p.openAt,
+          openPrice: typeof p.openPrice === "number" && Number.isFinite(p.openPrice) ? p.openPrice : null,
+          openPriceStatus: p.openPriceStatus ?? null,
+          returnPct: scored.returnPct,
+          returnWindow: scored.returnWindow,
+        };
+      });
     }
 
     const src = match.source ?? {};
@@ -155,7 +195,8 @@ export async function GET(req: NextRequest) {
       },
       performance,
       directionBias,
-      theses,
+      calls,
+      callCount,
       generatedAt: new Date().toISOString(),
     };
 

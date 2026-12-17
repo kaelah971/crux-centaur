@@ -108,7 +108,7 @@ function HoldHeader() {
         <span className="leading-none">
           <span className="block font-display text-[17px] font-bold tracking-[0.14em] text-fg">CRUX</span>
           <span className="mt-1 block font-mono text-[8.5px] uppercase tracking-[0.13em] text-mute">
-            Permission layer for social trades
+            Permission layer for agentic social trades
           </span>
         </span>
       </Link>
@@ -587,7 +587,7 @@ export default async function HoldingsPage({
         )}
 
         <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-mute">
-          <span>CRUX · a permission layer for social trades · paper only, no orders, no custody</span>
+          <span>CRUX · a permission layer for agentic social trades · paper only, no orders, no custody</span>
           <Link href="/" className="inline-flex items-center gap-1 font-medium text-[#4f3ef0] hover:underline">
             crux-centaur.vercel.app <ArrowUpRight className="h-3 w-3" />
           </Link>

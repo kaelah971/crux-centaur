@@ -23,14 +23,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "CRUX — Check the trade before you copy it",
+  title: "CRUX — One belief in. One checked trade out.",
   description:
-    "A permission layer for social trades. Turn a market belief into a live Centaur thesis, test it against your own rules, and track it in a paper portfolio with a clear invalidation rule. Built on Centaur API v2.",
+    "The permission layer for agentic social trades. Turn one belief into a rule-checked recommended trade with a written invalidation rule. Built on Centaur API v2. Paper portfolio only.",
   applicationName: "CRUX",
   openGraph: {
-    title: "CRUX — A permission layer for social trades",
+    title: "CRUX — One belief in. One checked trade out.",
     description:
-      "Turn a belief into a live Centaur thesis, test it against your rules, and track it in a paper portfolio until the thesis is invalidated. Built live on Centaur API v2.",
+      "Say what you believe. Get one recommended trade, checked against your rules, with what proves it wrong. Agents can call the same check. Built on Centaur API v2.",
     type: "website",
   },
 };

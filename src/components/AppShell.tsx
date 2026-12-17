@@ -262,7 +262,7 @@ function ProfileMenuSheet({
                 {profile.handle ? "Switch connected X account" : "Connect your X"}
               </span>
               <span className="mt-0.5 block text-[11.5px] text-mute">
-                Follow live theses backed by tracked X accounts
+                See its recent calls and 30D record
               </span>
             </span>
           </span>

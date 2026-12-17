@@ -194,11 +194,11 @@ function NewThesisInner() {
             >
               {phase === "loading" ? (
                 <>
-                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Mapping…
+                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Matching…
                 </>
               ) : (
                 <>
-                  Show the trade <ArrowRight className="h-3.5 w-3.5" />
+                  Recommend a trade <ArrowRight className="h-3.5 w-3.5" />
                 </>
               )}
             </button>
@@ -231,7 +231,7 @@ function NewThesisInner() {
         <div className="space-y-2.5 rounded-[22px] border border-line bg-panel p-4">
           <div className="flex items-center gap-2 text-[12.5px] text-mute">
             <LoaderCircle className="h-4 w-4 animate-spin text-[#5b48f5]" />
-            Ranking live Centaur theses against your sentence…
+            Matching your belief to live Centaur theses…
           </div>
           <div className="h-16 animate-pulse rounded-[16px] bg-panel2" />
           <div className="h-16 animate-pulse rounded-[16px] bg-panel2" />
@@ -244,7 +244,7 @@ function NewThesisInner() {
             <div className="flex items-center gap-2 text-[12.5px] text-dim">
               <Sparkles className="h-4 w-4 text-[#5b48f5]" />
               {result.matchedCount > 0
-                ? `${result.matchedCount} live ${result.matchedCount === 1 ? "thesis" : "theses"} line up with your belief`
+                ? "Top match for your belief"
                 : "No live thesis matches that sentence yet"}
             </div>
             <span className="font-mono text-[10px] text-mute">
@@ -282,7 +282,7 @@ function NewThesisInner() {
                 leadSample={lead?.scored30d ?? null}
                 backerCount={topBundle?.selectedThesis?.detail?.backers?.total ?? top.backerCount}
                 holdingCount={topBundle?.holdingCount ?? null}
-                eyebrow="Your belief maps to this trade"
+                eyebrow="Recommended trade"
                 strengthLabel={topLoading ? "Loading live read…" : null}
                 matchChip={
                   <span className="rounded-full border border-[#d9d3f5] bg-white px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] leading-none text-[#5b48f5]">
@@ -290,7 +290,7 @@ function NewThesisInner() {
                   </span>
                 }
                 ctaHref={`/trade?asset=${top.assetId}&thesis=${top.thesisId}`}
-                ctaLabel="Open the full trade card"
+                ctaLabel="See the full rule check"
                 ctaOnClick={closeNewThesis}
               />
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
@@ -399,7 +399,7 @@ export function NewThesisSheet() {
       open={open}
       onClose={closeNewThesis}
       title="What do you believe?"
-      subtitle="One sentence. CRUX maps it to a live trade card and its invalidation rule."
+      subtitle="One sentence. Get one recommended trade and what proves it wrong."
       width="max-w-[640px]"
     >
       {open && <NewThesisInner key={nonce} />}

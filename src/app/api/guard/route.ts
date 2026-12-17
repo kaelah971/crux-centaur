@@ -25,19 +25,46 @@ export async function OPTIONS() {
 export async function GET() {
   return json({
     name: "CRUX Guard",
+    tagline: "One belief in. One checked trade out.",
     description:
-      "Pre-trade permission check for traders and agents. Wraps live Centaur theses, positioning and your guardrail presets. Paper portfolio only — CRUX never places orders.",
+      "The permission layer for agentic social trades. Send a belief to get one recommended trade — side, asset, why, written invalidation rule and an APPROVED or BLOCKED rule check. Or send a symbol + side to check a specific trade. Reads live Centaur API v2 theses, positioning and guardrails. Paper portfolio only — CRUX never places orders.",
     endpoint: "POST /api/guard",
-    mcp: "POST /api/mcp (JSON-RPC 2.0 · tools: crux_check_trade, crux_list_tickets, crux_ticket_status)",
-    body: {
-      symbol: "BTC (or assetId: 1)",
-      side: "long | short (optional; must match the live thesis side or CRUX blocks with SIDE_MISMATCH)",
-      thesisId: "optional — otherwise the top live directional thesis on the asset is used",
-      preset: "discipline | explorer | contrarian (default discipline)",
-      policy: "optional custom GuardrailPolicy object (same shape as /portfolio?tab=rules)",
+    modes: {
+      "belief → recommended trade": {
+        body: {
+          belief: "One sentence, e.g. 'AI capex keeps running hot into 2027' (3–400 characters)",
+          preset: "discipline | explorer | contrarian (default discipline)",
+          policy: "optional custom GuardrailPolicy object (same shape as /portfolio?tab=rules)",
+          markets: "optional context prior, e.g. [\"stocks\", \"crypto\"]",
+          narratives: "optional context prior, e.g. [\"ai\", \"rates\"]",
+        },
+        returns:
+          "mode='belief', recommendation { side, symbol, assetId, thesisId, title, why, invalidationRule, verdict, action, passedCount, totalRules, blockers }, verdict, allowed, rules, blockers, beliefMatch { score, strength, matchedTerms, matchedCount, evaluated, alternatives }, thesis, evidence, market, positions, note.",
+        errors: {
+          NO_BELIEF_MATCH: "404 — no live Centaur thesis fits that sentence. Nothing is invented.",
+          AMBIGUOUS_INPUT: "422 — send belief OR symbol/side, not both.",
+        },
+      },
+      "trade check": {
+        body: {
+          symbol: "BTC (or assetId: 1)",
+          side: "long | short (optional; must match the live thesis side or CRUX blocks with SIDE_MISMATCH)",
+          thesisId: "optional — otherwise the top live directional thesis on the asset is used",
+          preset: "discipline | explorer | contrarian (default discipline)",
+          policy: "optional custom GuardrailPolicy object",
+        },
+        returns:
+          "Same verdict shape, with mode='check' and recommendation for the live thesis trade.",
+      },
     },
-    example:
-      "curl -s -X POST https://crux-centaur.vercel.app/api/guard -H 'content-type: application/json' -d '{\"symbol\":\"BTC\",\"side\":\"long\",\"preset\":\"discipline\"}'",
+    mcp: "POST /api/mcp (JSON-RPC 2.0 · tools: crux_recommend_trade, crux_check_trade, crux_list_tickets, crux_ticket_status)",
+    examples: {
+      recommend:
+        "curl -s -X POST https://crux-centaur.vercel.app/api/guard -H 'content-type: application/json' -d '{\"belief\":\"AI capex keeps running hot into 2027\",\"preset\":\"discipline\"}'",
+      check:
+        "curl -s -X POST https://crux-centaur.vercel.app/api/guard -H 'content-type: application/json' -d '{\"symbol\":\"BTC\",\"side\":\"long\",\"preset\":\"discipline\"}'",
+      mcp: "curl -s -X POST https://crux-centaur.vercel.app/api/mcp -H 'content-type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"crux_recommend_trade\",\"arguments\":{\"belief\":\"AI capex keeps running hot into 2027\",\"preset\":\"discipline\"}}}'",
+    },
   });
 }
 
@@ -48,6 +75,15 @@ export async function POST(req: NextRequest) {
   } catch {
     return json({ error: { code: "INVALID_JSON", message: "Request body must be valid JSON." } }, 400);
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } }, 400);
+  }
+
+  const beliefKeyPresent = Object.prototype.hasOwnProperty.call(body, "belief") && body.belief != null;
+  if (beliefKeyPresent && typeof body.belief !== "string") {
+    return json({ error: { code: "INVALID_INPUT", message: "belief must be a string." } }, 422);
+  }
+
   const rawAssetId = body.assetId;
   const assetId =
     typeof rawAssetId === "number" && Number.isInteger(rawAssetId)
@@ -63,6 +99,9 @@ export async function POST(req: NextRequest) {
     side: typeof body.side === "string" ? body.side : null,
     preset: typeof body.preset === "string" ? body.preset : null,
     policy: body.policy && typeof body.policy === "object" ? body.policy : undefined,
+    belief: beliefKeyPresent ? (body.belief as string) : null,
+    markets: body.markets,
+    narratives: body.narratives,
   };
   try {
     const result = await runGuardCheck(input);

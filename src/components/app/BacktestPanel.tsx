@@ -62,7 +62,7 @@ export function BacktestPanel() {
     if (!s || s.nSinceEnd === 0 || s.avgSinceEndPct == null) return null;
     const avg = s.avgSinceEndPct;
     if (Math.abs(avg) < 0.25) {
-      return `Ended does not mean a short. On average these ${s.nSinceEnd} theses moved roughly flat after Centaur ended them (${fmtPct(avg, 2)} in the thesis direction). The point is not to predict the next move — it is to write down what would prove the idea wrong before you copy it, then keep the record.`;
+      return `Ended does not mean a short. On average these ${s.nSinceEnd} theses moved roughly flat after Centaur ended them (${fmtPct(avg, 2)} in the thesis direction). The point is not to predict the next move - it is to write down what would prove the idea wrong before you take it, then keep the record.`;
     }
     if (avg < 0) {
       return `After Centaur ended these ${s.nSinceEnd} theses, price kept moving against the thesis on average (${fmtPct(avg, 2)} in the thesis direction) — ending the reason was on the right side of the market.`;

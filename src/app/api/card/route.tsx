@@ -1,4 +1,4 @@
-﻿import type { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
 import { buildInspectBundle } from "@/lib/hydrate";
 import {
@@ -48,7 +48,7 @@ function CardLogo() {
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: 4, color: "#17142b" }}>CRUX</div>
-        <div style={{ fontSize: 12, letterSpacing: 3, color: "#6b6485" }}>PERMISSION LAYER FOR SOCIAL TRADES</div>
+        <div style={{ fontSize: 12, letterSpacing: 3, color: "#6b6485" }}>PERMISSION LAYER FOR AGENTIC SOCIAL TRADES</div>
       </div>
     </div>
   );

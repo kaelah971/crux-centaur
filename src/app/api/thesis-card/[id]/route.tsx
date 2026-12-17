@@ -47,7 +47,7 @@ function CardLogo() {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 25, fontWeight: 700, letterSpacing: 4, color: "#17142b" }}>CRUX</div>
         <div style={{ display: "flex", fontSize: 11, letterSpacing: 3, color: "#6b6485" }}>
-          PERMISSION LAYER FOR SOCIAL TRADES
+          PERMISSION LAYER FOR AGENTIC SOCIAL TRADES
         </div>
       </div>
     </div>

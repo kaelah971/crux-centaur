@@ -117,7 +117,7 @@ export function TradePageClient({
       {/* Top row */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <MonoTag>Trade card · Review before you copy</MonoTag>
+          <MonoTag>Trade card · Rule-checked</MonoTag>
           <h1 className="mt-1.5 hidden font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.025em] text-fg sm:text-[30px] lg:block">
             {asset.symbol} · {thesis ? (thesis.side === "short" ? "Short" : "Long") : "Trade"} card
           </h1>
@@ -455,13 +455,13 @@ export function TradePageClient({
                     CRUX Guard for agents
                   </div>
                   <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
-                    REST + MCP · checks before the trade
+                    REST + MCP · belief in, checked trade out
                   </div>
                 </div>
               </div>
               <p className="mt-2.5 text-[11.5px] leading-relaxed text-mute">
-                Any trading agent can ask CRUX before acting — and gets the same verdict, blockers
-                and invalidation rule shown here.
+                Any agent can send a belief or a trade and get the same verdict, blockers and
+                invalidation rule shown here.
               </p>
               <pre className="mt-2.5 overflow-x-auto rounded-[14px] bg-[#17142b] px-3 py-2.5 font-mono text-[10px] leading-relaxed text-[#d9d3ff]">
 {`POST /api/guard
@@ -469,6 +469,9 @@ export function TradePageClient({
               </pre>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9.5px] text-mute">
                 <span>MCP: POST /api/mcp</span>
+                <span className="inline-flex items-center gap-1 text-[#4f3ef0]">
+                  <Terminal className="h-3 w-3" /> crux_recommend_trade
+                </span>
                 <span className="inline-flex items-center gap-1 text-[#4f3ef0]">
                   <Terminal className="h-3 w-3" /> crux_check_trade
                 </span>

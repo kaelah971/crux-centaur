@@ -441,20 +441,15 @@ export function HomeClient({
                 <ol className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-dim">
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">01</span>
-                    <span>
-                      State a belief → CRUX maps it to a live thesis with a clear invalidation rule.
-                    </span>
+                    <span>One belief → one recommended trade from live Centaur theses.</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">02</span>
-                    <span>Your saved rules approve or block the trade with real numbers.</span>
+                    <span>Your rules approve or block it, with the numbers and a written invalidation rule.</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="font-mono text-[10px] font-bold text-[#5b48f5]">03</span>
-                    <span>
-                      Track a paper position → CRUX watches backers, holdings and the invalidation
-                      rule.
-                    </span>
+                    <span>Track it on paper → CRUX watches backers, holdings and the rule.</span>
                   </li>
                 </ol>
                 <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-3">

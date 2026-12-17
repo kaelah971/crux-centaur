@@ -1,5 +1,5 @@
 // CRUX Guard MCP server (Streamable HTTP, stateless JSON-RPC 2.0).
-// Tools: crux_check_trade · crux_list_tickets · crux_ticket_status
+// Tools: crux_recommend_trade · crux_check_trade · crux_list_tickets · crux_ticket_status
 // Connect from Claude / Cursor / any agent: POST https://crux-centaur.vercel.app/api/mcp
 
 import type { NextRequest } from "next/server";
@@ -33,6 +33,25 @@ function toolText(payload: unknown, isError = false) {
 }
 
 async function callTool(name: string, args: Record<string, unknown>) {
+  if (name === "crux_recommend_trade") {
+    try {
+      if (typeof args.belief !== "string") {
+        return toolText({ error: "INVALID_INPUT", message: "belief is required and must be one sentence." }, true);
+      }
+      const result = await runGuardCheck({
+        belief: args.belief,
+        preset: typeof args.preset === "string" ? args.preset : null,
+        policy: args.policy && typeof args.policy === "object" ? args.policy : undefined,
+        markets: args.markets,
+        narratives: args.narratives,
+      });
+      return toolText(result);
+    } catch (err) {
+      if (err instanceof GuardInputError) return toolText({ error: err.code, message: err.message }, true);
+      return toolText({ error: "GUARD_ERROR", message: err instanceof Error ? err.message : "Guard recommendation failed." }, true);
+    }
+  }
+
   if (name === "crux_check_trade") {
     try {
       const result = await runGuardCheck({
@@ -41,6 +60,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
         thesisId: args.thesisId != null ? Number(args.thesisId) : null,
         side: typeof args.side === "string" ? args.side : null,
         preset: typeof args.preset === "string" ? args.preset : null,
+        policy: args.policy && typeof args.policy === "object" ? args.policy : undefined,
       });
       return toolText(result);
     } catch (err) {
@@ -101,9 +121,9 @@ async function handleMessage(msg: Record<string, unknown>): Promise<Record<strin
     return rpcResult(id, {
       protocolVersion: requested,
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "crux-guard", version: "2.0.0" },
+      serverInfo: { name: "crux-guard", version: "2.1.0" },
       instructions:
-        "CRUX Guard is the pre-trade permission layer for social trades, built on live Centaur API v2 data. Call crux_check_trade({ symbol, side?, preset? }) BEFORE taking a trade: it returns APPROVED or BLOCKED with every guardrail rule, failing blockers, the thesis invalidation rule, crowd and leadership context and actual holder counts. Paper portfolio only — CRUX never places orders.",
+        "CRUX Guard is the permission layer for agentic social trades, built on live Centaur API v2 data. One belief in, one checked trade out. Starting from a belief or social call, call crux_recommend_trade({ belief, preset? }) FIRST: it matches live Centaur theses, returns one recommended trade (side, asset, why, written invalidation rule) plus an APPROVED or BLOCKED verdict with every guardrail rule, failing blockers, alternative matches, crowd context and actual holder counts. If you already have a specific trade, call crux_check_trade({ symbol, side?, preset? }). Use crux_list_tickets / crux_ticket_status to read paper positions. Paper portfolio only — CRUX never places orders.",
     });
   }
   if (method === "ping") return rpcResult(id, {});

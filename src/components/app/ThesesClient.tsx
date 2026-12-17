@@ -258,12 +258,12 @@ function EmptyMy({
     },
     created: {
       title: "No premises yet",
-      body: "Write one sentence about the world and CRUX maps it to live Centaur theses.",
+      body: "Write one sentence about what you believe and CRUX pairs it with a live trade.",
       icon: Sparkles,
     },
     following: {
       title: "You're not following a thesis yet",
-      body: "Hit “Start with this idea” on a thesis, or connect your X to auto-follow theses your tracked account backs.",
+      body: "Hit “Start with this idea” on any live thesis and it lands here.",
       icon: FileText,
     },
     paper: {
@@ -544,8 +544,8 @@ export function ThesesClient({
                 type="button"
                 onClick={submitComposer}
                 disabled={composerText.trim().length < 3}
-                aria-label="Show the trade"
-                title="Show the trade"
+                aria-label="Get a recommended trade"
+                title="Get a recommended trade"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5b48f5] text-white transition hover:bg-[#4a38e0] active:scale-95 disabled:opacity-35"
               >
                 <ArrowRight className="h-4 w-4" />

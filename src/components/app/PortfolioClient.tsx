@@ -769,7 +769,7 @@ export function PortfolioClient({
                     Connect your X
                   </h2>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-dim">
-                    Follow the live theses backed by your X account.
+                    Connect your tracked X account to see its recent calls and 30D record.
                   </p>
                   <button
                     type="button"

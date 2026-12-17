@@ -2,21 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, Play, RefreshCw, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, Check, Loader2, Play, Plus, RefreshCw, Search, TrendingUp, Users, X } from "lucide-react";
 import { SideBadge, cx } from "@/components/ui";
 import { MonoTag } from "./primitives";
 import { fmtPrice } from "./Charts";
-import { fmtMoney, fmtPct, signed } from "@/lib/format";
-import type { TraderReplayCall, TraderReplayData, TraderReplayPoint } from "@/lib/types";
-
-const POPULAR_TRADERS: { handle: string; label: string }[] = [
-  { handle: "KillaXBT", label: "@KillaXBT" },
-  { handle: "aleabitoreddit", label: "@aleabitoreddit" },
-  { handle: "CryptoMichNL", label: "@CryptoMichNL" },
-  { handle: "DonAlt", label: "@DonAlt" },
-  { handle: "MoonOverlord", label: "@MoonOverlord" },
-  { handle: "awilkinson", label: "@awilkinson" },
-];
+import { fmtCompact, fmtMoney, fmtPct, signed } from "@/lib/format";
+import { searchTraders } from "@/lib/trader-catalog";
+import type {
+  TrackedTraderCatalog,
+  TrackedTraderEntry,
+  TraderReplayCall,
+  TraderReplayData,
+  TraderReplayPoint,
+} from "@/lib/types";
 
 const HOLD_OPTIONS = [
   { value: 1, label: "1D" },
@@ -36,8 +34,17 @@ const SIZE_OPTIONS = [
   { value: 100, label: "100%" },
 ];
 
-const MAX_TRADERS = 3;
+const MAX_TRADERS = 4;
 const DEFAULT_TRADERS = ["KillaXBT", "aleabitoreddit"];
+const BROWSE_RESULT_LIMIT = 80;
+
+function traderMeta(trader: TrackedTraderEntry): string {
+  if (typeof trader.calls === "number") {
+    return `${trader.calls.toLocaleString("en-US")} call${trader.calls === 1 ? "" : "s"}`;
+  }
+  if (typeof trader.audienceCount === "number") return `${fmtCompact(trader.audienceCount)} followers`;
+  return "tracked";
+}
 
 function tone(n: number | null | undefined): string {
   if (typeof n !== "number" || !Number.isFinite(n)) return "text-mute";
@@ -293,6 +300,11 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
   const [error, setError] = useState<string | null>(null);
   const [appliedKey, setAppliedKey] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [catalog, setCatalog] = useState<TrackedTraderCatalog | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
+  const [query, setQuery] = useState("");
+  const [browsing, setBrowsing] = useState(false);
 
   const currentKey = replayKey(traders, holdDays, stopLossPct, sizePct);
 
@@ -330,10 +342,59 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
     return () => window.clearTimeout(kick);
   }, [run]);
 
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch("/api/traders?limit=500", { cache: "no-store", signal: ctrl.signal })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json) throw new Error("catalog failed");
+        setCatalog(json as TrackedTraderCatalog);
+        setCatalogError(false);
+      })
+      .catch((err: unknown) => {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setCatalogError(true);
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setCatalogLoading(false);
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  const allTraders = useMemo(() => catalog?.traders ?? [], [catalog]);
+  const featured = catalog?.featured ?? [];
+  const catalogTotal = catalog?.total ?? 0;
+  const matchedTraders = useMemo(
+    () => (query.trim() ? searchTraders(allTraders, query) : allTraders),
+    [allTraders, query],
+  );
+  const listOpen = browsing || query.trim().length > 0;
+  const visibleTraders = matchedTraders.slice(0, BROWSE_RESULT_LIMIT);
+  const selectedEntries = useMemo(() => {
+    const byHandle = new Map(allTraders.map((t) => [t.handle.toLowerCase(), t]));
+    return traders.map(
+      (handle) =>
+        byHandle.get(handle.toLowerCase()) ?? {
+          traderId: 0,
+          handle,
+          name: handle,
+          audienceCount: null,
+          profileUrl: null,
+          rank: null,
+          calls: null,
+        },
+    );
+  }, [allTraders, traders]);
+
+  function isPicked(handle: string): boolean {
+    return traders.some((t) => t.toLowerCase() === handle.toLowerCase());
+  }
+
   function toggleTrader(handle: string) {
     setTraders((prev) => {
-      if (prev.includes(handle)) {
-        return prev.length === 1 ? prev : prev.filter((h) => h !== handle);
+      const exists = prev.some((h) => h.toLowerCase() === handle.toLowerCase());
+      if (exists) {
+        return prev.length === 1 ? prev : prev.filter((h) => h.toLowerCase() !== handle.toLowerCase());
       }
       if (prev.length >= MAX_TRADERS) return prev;
       return [...prev, handle];
@@ -406,9 +467,9 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
             What if you followed every call?
           </Heading>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">
-            Replay real Centaur positions from tracked X accounts. Set the hold, stop-loss and
-            size per call, then read the paper equity curve against BTC. Entries are Centaur&apos;s
-            recorded open prices; exits come from public daily closes.
+            Search {catalog ? `${catalog.total} tracked X accounts` : "hundreds of tracked X accounts"} and
+            pick up to {MAX_TRADERS}. Set hold, stop-loss and size per call, then read the paper
+            equity curve against BTC.
           </p>
         </div>
         {loading ? (
@@ -424,39 +485,229 @@ export function TraderReplayPanel({ standalone = false }: { standalone?: boolean
           <div className="w-full min-w-0 sm:flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-mute">
-                Traders · pick up to {MAX_TRADERS}
+                Basket · pick up to {MAX_TRADERS}
               </span>
               <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
-                Centaur tracked X accounts
+                {catalog ? `${catalogTotal} tracked X accounts` : "Centaur tracked X accounts"}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {POPULAR_TRADERS.map((trader) => {
-                const active = traders.includes(trader.handle);
-                const full = !active && traders.length >= MAX_TRADERS;
-                return (
+
+            {/* Selected basket */}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {selectedEntries.map((trader) => (
+                <span
+                  key={trader.handle}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#5b48f5] bg-[#5b48f5] py-1 pl-3 pr-1.5 font-mono text-[10.5px] font-semibold text-white"
+                >
+                  @{trader.handle}
                   <button
-                    key={trader.handle}
                     type="button"
-                    aria-pressed={active}
-                    disabled={full || (active && traders.length === 1)}
                     onClick={() => toggleTrader(trader.handle)}
-                    className={cx(
-                      "rounded-full border px-3 py-1.5 font-mono text-[10.5px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45",
-                      active
-                        ? "border-[#5b48f5] bg-[#5b48f5] text-white"
-                        : "border-line bg-white text-fg hover:border-[#b9aff0]",
-                    )}
+                    disabled={traders.length === 1}
+                    aria-label={`Remove @${trader.handle} from the basket`}
+                    title={
+                      traders.length === 1
+                        ? "Keep at least one account in the basket"
+                        : `Remove @${trader.handle}`
+                    }
+                    className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 transition hover:bg-white/35 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {trader.label}
+                    <X className="h-2.5 w-2.5" strokeWidth={3} />
                   </button>
-                );
-              })}
+                </span>
+              ))}
             </div>
+
+            {/* Search all tracked X accounts */}
+            <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-white px-3 transition focus-within:border-[#5b48f5]">
+                <Search className="h-3.5 w-3.5 shrink-0 text-mute" />
+                <input
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    if (e.target.value.trim()) setBrowsing(true);
+                  }}
+                  placeholder={
+                    catalogTotal > 0
+                      ? `Search all ${catalogTotal} tracked X accounts by @handle or name…`
+                      : "Search tracked X accounts by @handle or name…"
+                  }
+                  aria-label="Search tracked X accounts"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="min-w-0 flex-1 bg-transparent text-[12px] text-fg outline-none placeholder:text-mute"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear trader search"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-mute transition hover:bg-panel2 hover:text-fg"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </label>
+              <button
+                type="button"
+                onClick={() => setBrowsing((v) => !v)}
+                disabled={catalogLoading || catalogError || allTraders.length === 0}
+                aria-expanded={listOpen}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[11.5px] font-semibold text-fg transition hover:border-line2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {browsing && !query.trim()
+                  ? "Hide list"
+                  : catalogTotal > 0
+                    ? `Browse all ${catalogTotal}`
+                    : catalogLoading
+                      ? "Loading accounts…"
+                      : "Browse all accounts"}
+              </button>
+            </div>
+
+            {listOpen ? (
+              <div className="mt-2.5 overflow-hidden rounded-[16px] border border-line bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-[#faf9ff] px-3 py-2">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
+                    {query.trim()
+                      ? `${matchedTraders.length} match${matchedTraders.length === 1 ? "" : "es"} for “${query.trim().slice(0, 28)}”`
+                      : `All ${catalogTotal} tracked accounts · most active first`}
+                  </span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                    {traders.length}/{MAX_TRADERS} picked
+                  </span>
+                </div>
+                {catalogLoading ? (
+                  <div className="grid gap-1.5 p-2.5 sm:grid-cols-2">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="h-10 animate-pulse rounded-[12px] bg-panel2" />
+                    ))}
+                  </div>
+                ) : catalogError ? (
+                  <p className="px-3 py-3 text-[11.5px] leading-relaxed text-mute">
+                    The tracked-trader directory is unavailable right now. The selected basket still works.
+                  </p>
+                ) : visibleTraders.length === 0 ? (
+                  <p className="px-3 py-3 text-[11.5px] leading-relaxed text-mute">
+                    No tracked X account matches “{query.trim().slice(0, 32)}”. Try another @handle or name.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid max-h-[248px] gap-1.5 overflow-y-auto p-2 sm:grid-cols-2">
+                      {visibleTraders.map((trader) => {
+                        const picked = isPicked(trader.handle);
+                        const full = !picked && traders.length >= MAX_TRADERS;
+                        return (
+                          <button
+                            key={trader.traderId}
+                            type="button"
+                            aria-pressed={picked}
+                            disabled={full}
+                            onClick={() => toggleTrader(trader.handle)}
+                            title={
+                              full
+                                ? `Basket is full — remove an account to add @${trader.handle}`
+                                : picked
+                                  ? `Remove @${trader.handle}`
+                                  : `Add @${trader.handle}`
+                            }
+                            className={cx(
+                              "flex min-w-0 items-center gap-2 rounded-[12px] border px-2.5 py-2 text-left transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45",
+                              picked
+                                ? "border-[#bfb5f5] bg-[#f3f0ff]"
+                                : "border-transparent bg-[#faf9ff] hover:border-line hover:bg-white",
+                            )}
+                          >
+                            <span
+                              className={cx(
+                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[9.5px] font-bold uppercase",
+                                picked ? "bg-[#5b48f5] text-white" : "bg-[#efedf6] text-[#5b48f5]",
+                              )}
+                            >
+                              {picked ? <Check className="h-3 w-3" strokeWidth={3} /> : trader.handle.slice(0, 1)}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-mono text-[11px] font-semibold text-fg">
+                                @{trader.handle}
+                              </span>
+                              <span className="block truncate text-[10.5px] leading-snug text-mute">
+                                {trader.name}
+                              </span>
+                            </span>
+                            <span className="shrink-0 text-right font-mono text-[9px] uppercase tracking-[0.04em] text-mute">
+                              {traderMeta(trader)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {matchedTraders.length > visibleTraders.length && (
+                      <div className="border-t border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.08em] text-mute">
+                        Showing {visibleTraders.length} of {matchedTraders.length} — keep typing to narrow it down
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="mt-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
+                    Quick picks
+                  </span>
+                  {catalogLoading && featured.length === 0
+                    ? [0, 1, 2, 3, 4, 5].map((i) => (
+                        <span key={i} className="h-7 w-24 animate-pulse rounded-full bg-panel2" />
+                      ))
+                    : featured.map((trader) => {
+                        const picked = isPicked(trader.handle);
+                        const full = !picked && traders.length >= MAX_TRADERS;
+                        return (
+                          <button
+                            key={trader.traderId}
+                            type="button"
+                            aria-pressed={picked}
+                            disabled={full || (picked && traders.length === 1)}
+                            onClick={() => toggleTrader(trader.handle)}
+                            title={`${trader.name} · ${traderMeta(trader)}`}
+                            className={cx(
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-mono text-[10.5px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45",
+                              picked
+                                ? "border-[#5b48f5] bg-[#f0edff] text-[#4f3ef0]"
+                                : "border-line bg-white text-fg hover:border-[#b9aff0]",
+                            )}
+                          >
+                            {picked ? (
+                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                            ) : (
+                              <Plus className="h-2.5 w-2.5" strokeWidth={3} />
+                            )}
+                            @{trader.handle}
+                          </button>
+                        );
+                      })}
+                </div>
+                {catalogError && (
+                  <p className="mt-1.5 text-[11px] text-mute">
+                    Trader directory unavailable right now — the selected basket still works.
+                  </p>
+                )}
+                {!catalogLoading && !catalogError && catalogTotal > 0 && (
+                  <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-mute/80">
+                    {featured.length} quick picks · search or browse all {catalogTotal} tracked accounts
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <button
             type="button"
-            onClick={() => void run(traders, holdDays, stopLossPct, sizePct)}
+            onClick={() => {
+              setBrowsing(false);
+              setQuery("");
+              void run(traders, holdDays, stopLossPct, sizePct);
+            }}
             disabled={loading || traders.length === 0}
             className={cx(
               "inline-flex shrink-0 self-start items-center gap-1.5 rounded-full px-4 py-2.5 text-[12.5px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto",

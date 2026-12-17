@@ -754,24 +754,26 @@ export interface XPerformance30d {
   sharpeRatio: number | null;
 }
 
-export interface XLookupThesis {
-  thesisId: number;
+export interface XLookupCall {
+  positionId: number;
   assetId: number;
   symbol: string;
   name: string;
-  side: string;
-  title: string;
-  category: string | null;
-  horizon: string | null;
-  backerCount: number;
-  status: string;
+  direction: "long" | "short";
+  openAt: string;
+  openPrice: number | null;
+  openPriceStatus: string | null;
+  returnPct: number | null;
+  returnWindow: "1D" | "7D" | "30D" | null;
 }
 
 export interface XLookupResponse {
   profile: XProfileSummary;
   performance: XPerformance30d | null;
   directionBias: string | null;
-  theses: XLookupThesis[];
+  /** Real Centaur position history for this trader (not global theses). */
+  calls: XLookupCall[];
+  callCount: number;
   generatedAt: string;
 }
 
@@ -1087,10 +1089,53 @@ export interface HoldingCheckData {
   degraded: string[];
 }
 
+export interface GuardRecommendation {
+  side: "LONG" | "SHORT";
+  symbol: string;
+  name: string;
+  assetId: number;
+  thesisId: number;
+  title: string;
+  why: string;
+  invalidationRule: string | null;
+  verdict: "APPROVED" | "BLOCKED";
+  action: "TAKE" | "SKIP";
+  preset: string;
+  passedCount: number;
+  totalRules: number;
+  blockers: string[];
+}
+
+export interface GuardBeliefAlternative {
+  thesisId: number;
+  assetId: number;
+  symbol: string;
+  name: string;
+  side: string;
+  title: string;
+  score: number;
+  strength: BeliefStrength;
+  matchedTerms: string[];
+  invalidationRule: string | null;
+}
+
+export interface GuardBeliefMatch {
+  score: number;
+  strength: BeliefStrength;
+  matchedTerms: string[];
+  evaluated: number;
+  matchedCount: number;
+  alternatives: GuardBeliefAlternative[];
+}
+
 export interface GuardResult {
   generatedAt: string;
+  mode: "check" | "belief";
+  belief: string | null;
   verdict: "APPROVED" | "BLOCKED";
   allowed: boolean;
+  recommendation: GuardRecommendation | null;
+  beliefMatch: GuardBeliefMatch | null;
   asset: { id: number; symbol: string; name: string };
   thesis: {
     id: number;
@@ -1187,5 +1232,24 @@ export interface TraderReplayData {
   points: TraderReplayPoint[];
   calls: TraderReplayCall[];
   notes: string[];
+  generatedAt: string;
+}
+
+export interface TrackedTraderEntry {
+  traderId: number;
+  handle: string;
+  name: string;
+  audienceCount: number | null;
+  profileUrl: string | null;
+  rank: number | null;
+  calls: number | null;
+}
+
+export interface TrackedTraderCatalog {
+  total: number;
+  matched: number;
+  featured: TrackedTraderEntry[];
+  traders: TrackedTraderEntry[];
+  source: string;
   generatedAt: string;
 }

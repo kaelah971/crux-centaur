@@ -12,7 +12,7 @@ import {
   reconnectX,
   useAppState,
 } from "@/lib/app-store";
-import { fmtCompact, fmtPercentPlain } from "@/lib/format";
+import { fmtCompact, fmtPct, fmtPercentPlain } from "@/lib/format";
 import { showToast } from "@/lib/toast-store";
 import { closeXConnect, useXConnect } from "@/lib/ui-store";
 import type { XLookupResponse } from "@/lib/types";
@@ -108,13 +108,12 @@ export function XConnectPanel({
       avatarUrl: data.profile.avatarUrl,
       followers: data.profile.followers,
       platform: data.profile.platform || "X",
-      followThesisIds: data.theses.map((t) => t.thesisId),
     });
     showToast(`@${data.profile.handle} connected`, {
       detail:
-        data.theses.length > 0
-          ? `Following ${data.theses.length} live ${data.theses.length === 1 ? "thesis" : "theses"} they back.`
-          : "Centaur tracks this account. New theses will appear as they are backed.",
+        data.callCount > 0
+          ? `${data.callCount} call${data.callCount === 1 ? "" : "s"} on record in the last 90 days.`
+          : "Centaur tracks this account. Calls will appear as they are recorded.",
       tone: "ok",
     });
     onImported?.(data);
@@ -146,8 +145,10 @@ export function XConnectPanel({
                 )}
               </div>
               <p className="mt-2 text-[12px] leading-relaxed text-mute">
-                Verified against Centaur&apos;s tracked X directory. Following {followedCount} live{" "}
-                {followedCount === 1 ? "thesis" : "theses"} from your feed.
+                Verified against Centaur&apos;s tracked X directory.{" "}
+                {followedCount > 0
+                  ? `Following ${followedCount} live ${followedCount === 1 ? "thesis" : "theses"} from your feed.`
+                  : "Recent calls on this account are linked to your profile."}
               </p>
             </div>
           </div>
@@ -191,10 +192,10 @@ export function XConnectPanel({
             <LoaderCircle className="h-6 w-6 animate-spin" />
           </span>
           <p className="mt-4 font-display text-[16px] font-semibold text-fg">
-            Reading @{lookingUp}&apos;s tracked theses…
+            Reading @{lookingUp}&apos;s recent calls…
           </p>
           <p className="mt-1.5 text-[12.5px] text-mute">
-            Looking up the public profile and 30D track record in Centaur.
+            Looking up the public profile, 30D track record and positions in Centaur.
           </p>
         </div>
       ) : phase === "found" && result ? (
@@ -244,31 +245,47 @@ export function XConnectPanel({
               </div>
               <div className="rounded-[16px] border border-line bg-[#f4f2fc] px-3 py-2.5">
                 <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-mute">
-                  Live theses
+                  Calls · 90D
                 </div>
                 <div className="mt-1 font-display text-[17px] font-semibold text-fg">
-                  {result.theses.length}
+                  {result.callCount}
                 </div>
               </div>
             </div>
 
-            {result.theses.length > 0 ? (
+            {result.calls.length > 0 ? (
               <div className="mt-4">
                 <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute">
-                  Top live theses they back
+                  Latest calls · last 90 days
                 </div>
                 <ul className="mt-2 space-y-2">
-                  {result.theses.slice(0, 3).map((t) => (
-                    <li key={t.thesisId} className="flex items-start gap-2.5">
-                      <TickerAvatar symbol={t.symbol} size="xs" />
+                  {result.calls.slice(0, 3).map((c) => (
+                    <li key={c.positionId} className="flex items-start gap-2.5">
+                      <TickerAvatar symbol={c.symbol} size="xs" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-[11px] font-semibold text-fg">
-                            {t.symbol}
+                            {c.symbol}
                           </span>
-                          <SideChip side={t.side} />
+                          <SideChip side={c.direction} />
+                          {c.returnPct != null && c.returnWindow && (
+                            <span
+                              className={`ml-auto shrink-0 font-mono text-[10.5px] font-semibold ${
+                                c.returnPct >= 0 ? "text-[#0a8f68]" : "text-[#d23c50]"
+                              }`}
+                            >
+                              {fmtPct(c.returnPct, 1)} · {c.returnWindow}
+                            </span>
+                          )}
                         </div>
-                        <p className="mt-0.5 line-clamp-1 text-[12px] text-dim">{t.title}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-dim">
+                          {c.name} · opened{" "}
+                          {new Intl.DateTimeFormat("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            timeZone: "UTC",
+                          }).format(new Date(c.openAt))}
+                        </p>
                       </div>
                     </li>
                   ))}
@@ -276,7 +293,7 @@ export function XConnectPanel({
               </div>
             ) : (
               <p className="mt-4 text-[12px] leading-relaxed text-mute">
-                This account is tracked, but has no active structured theses right now.
+                No calls recorded for this account in the last 90 days.
               </p>
             )}
           </div>
@@ -286,7 +303,7 @@ export function XConnectPanel({
             onClick={() => importAccount(result)}
             className="w-full rounded-full bg-[#5b48f5] px-5 py-3.5 text-[14px] font-semibold text-white transition hover:bg-[#4a38e0] active:scale-[0.99]"
           >
-            Import @{result.profile.handle}
+            Connect @{result.profile.handle}
           </button>
           <button
             type="button"
@@ -390,8 +407,8 @@ export function XConnectSheet() {
       }
       subtitle={
         reason === "checklist"
-          ? "Unlock the Connect X step and follow the live theses backed by your tracked account."
-          : "Follow the live theses backed by your tracked X account. Public data only."
+          ? "Unlock the Connect X step with your tracked account's public profile and recent calls."
+          : "Connect your tracked X account. Public profile, 30D record and recent calls only."
       }
     >
       <XConnectPanel initialHandle={initialHandle} />

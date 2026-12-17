@@ -1,13 +1,20 @@
 // CRUX Guard — the pre-trade permission check exposed over REST (/api/guard) and MCP (/api/mcp).
-// One deterministic call answers: may this trade be copied right now, under which rules,
-// backed by which live Centaur thesis, with what wrong-if — and who is actually holding?
+// Two ways in, one deterministic answer:
+//   • belief (recommended trade): one belief → matched live Centaur thesis → recommended side,
+//     why, written invalidation rule and an APPROVED / BLOCKED rule check.
+//   • symbol + side (trade check): may this specific trade be taken right now, under which rules,
+//     backed by which live thesis, with what invalidation rule — and who is actually holding?
 
 import "server-only";
 import { describeCentaurError, centaurGet } from "./centaur";
+import { matchThesesToBelief } from "./belief-engine";
+import { beliefDocsFromRadar, beliefMatchesFromResult, cleanBeliefList } from "./belief-view";
+import { buildGuardRecommendation, guardNote, normalizeBeliefText } from "./guard-belief";
 import { summarizePositions } from "./book-engine";
 import { calculateEntryDriftPct, emptyEvidenceSnapshot, pickEntryReference } from "./crux-engine";
 import {
   buildInspectBundle,
+  buildRadarData,
   fetchAssetsByIds,
   fetchAssetTheses,
   fetchOpenPositions,
@@ -50,6 +57,18 @@ export interface GuardCheckInput {
   side?: string | null;
   preset?: string | null;
   policy?: unknown;
+  /** Plain-English belief. When present, CRUX returns a recommended trade instead of checking a symbol. */
+  belief?: string | null;
+  /** Optional context chips that act as a light prior on belief matching. */
+  markets?: unknown;
+  narratives?: unknown;
+}
+
+/** Context that only applies to belief → recommended trade calls. */
+interface GuardExtras {
+  mode: "check" | "belief";
+  belief: string | null;
+  beliefMatch: GuardResult["beliefMatch"];
 }
 
 function normalizeSide(raw: unknown): "long" | "short" | null {
@@ -109,7 +128,6 @@ export async function resolveGuardAsset(input: {
 
   // 2) Scan the live radar (signals + top theses + their assets).
   try {
-    const { buildRadarData } = await import("./hydrate");
     const radar = await buildRadarData();
     const hit = Object.values(radar.assetMap).find(
       (a) =>
@@ -124,14 +142,120 @@ export async function resolveGuardAsset(input: {
   return null;
 }
 
+/**
+ * Match a belief against live Centaur theses, then run the same guardrail gate on the top match.
+ * Returns the recommended trade (side, asset, why, invalidation rule) with its APPROVED / BLOCKED verdict.
+ */
+export async function runGuardRecommendation(
+  belief: string,
+  opts: { preset?: string | null; policy?: unknown; markets?: unknown; narratives?: unknown } = {},
+): Promise<GuardResult> {
+  const normalized = normalizeBeliefText(belief);
+  if (!normalized.ok) throw new GuardInputError(normalized.message, normalized.code, 422);
+
+  let radar;
+  try {
+    radar = await buildRadarData();
+  } catch (err) {
+    throw new GuardInputError(describeCentaurError(err), "CENTAUR_ERROR", 502);
+  }
+
+  const docs = beliefDocsFromRadar(radar);
+  if (docs.length === 0) {
+    const thesisDegraded = radar.degraded.find((d) => d.source === "Theses");
+    if (thesisDegraded) {
+      throw new GuardInputError(thesisDegraded.message, "CENTAUR_ERROR", 502);
+    }
+    throw new GuardInputError(
+      "Centaur returned no live theses right now, so CRUX cannot recommend a trade.",
+      "NO_LIVE_THESES",
+      503,
+    );
+  }
+
+  const result = matchThesesToBelief({
+    belief: normalized.belief,
+    context: { markets: cleanBeliefList(opts.markets), narratives: cleanBeliefList(opts.narratives) },
+    theses: docs,
+  });
+  const matches = beliefMatchesFromResult(radar, result);
+  const top = matches[0];
+  if (!top) {
+    throw new GuardInputError(
+      `No live Centaur thesis matches that belief right now (${docs.length} live theses checked). Name the asset or theme more directly, or check a specific trade with symbol + side.`,
+      "NO_BELIEF_MATCH",
+      404,
+    );
+  }
+
+  const extras: GuardExtras = {
+    mode: "belief",
+    belief: normalized.belief,
+    beliefMatch: {
+      score: top.score,
+      strength: top.strength,
+      matchedTerms: top.matchedTerms,
+      evaluated: result.evaluated,
+      matchedCount: result.matchedCount,
+      alternatives: matches.slice(1).map((m) => ({
+        thesisId: m.thesisId,
+        assetId: m.assetId,
+        symbol: m.symbol,
+        name: m.name,
+        side: m.side,
+        title: m.title,
+        score: m.score,
+        strength: m.strength,
+        matchedTerms: m.matchedTerms,
+        invalidationRule: m.wrongIf,
+      })),
+    },
+  };
+
+  return evaluateGuardCheck(
+    { assetId: top.assetId, thesisId: top.thesisId, side: null, preset: opts.preset, policy: opts.policy },
+    extras,
+  );
+}
+
+/**
+ * Run Guard. Pass `belief` (on its own) for a recommended trade, or `symbol`/`assetId` (+ optional
+ * `side`, `thesisId`) to check a specific trade.
+ */
 export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult> {
+  if (typeof input.belief === "string") {
+    const normalized = normalizeBeliefText(input.belief);
+    if (!normalized.ok) throw new GuardInputError(normalized.message, normalized.code, 422);
+    const hasTradeTarget =
+      input.assetId != null ||
+      (typeof input.symbol === "string" && input.symbol.trim() !== "") ||
+      input.thesisId != null ||
+      (typeof input.side === "string" && input.side.trim() !== "");
+    if (hasTradeTarget) {
+      throw new GuardInputError(
+        "Send either a belief (for a recommended trade) or a symbol/side (to check a specific trade), not both.",
+        "AMBIGUOUS_INPUT",
+        422,
+      );
+    }
+    return runGuardRecommendation(normalized.belief, {
+      preset: input.preset,
+      policy: input.policy,
+      markets: input.markets,
+      narratives: input.narratives,
+    });
+  }
+  return evaluateGuardCheck(input, { mode: "check", belief: null, beliefMatch: null });
+}
+
+async function evaluateGuardCheck(input: GuardCheckInput, extras: GuardExtras): Promise<GuardResult> {
   const requestedSide = normalizeSide(input.side);
   const { policy, preset } = resolveGuardPolicy({ policy: input.policy, preset: input.preset });
 
   const target = await resolveGuardAsset({ assetId: input.assetId, symbol: input.symbol });
   if (!target) {
     throw new GuardInputError(
-      `Unknown asset "${String(input.symbol ?? input.assetId ?? "").slice(0, 24)}". Pass an assetId or a ticker Centaur tracks, e.g. BTC, NVDA, COHR, SP500.`,
+      `Unknown asset "${String(input.symbol ?? input.assetId ?? "").slice(0, 24)}". Pass a belief, or a symbol / assetId Centaur tracks, e.g. BTC, NVDA, COHR, SP500.`,
       "UNKNOWN_ASSET",
     );
   }
@@ -200,8 +324,12 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
   if (!evidence || !thesis) {
     return {
       generatedAt: new Date().toISOString(),
+      mode: extras.mode,
+      belief: extras.belief,
       verdict: "BLOCKED",
       allowed: false,
+      recommendation: null,
+      beliefMatch: extras.beliefMatch,
       asset: { id: target.assetId, symbol: target.symbol, name: target.name },
       thesis: null,
       policy,
@@ -239,7 +367,10 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
       positions,
       openTicket,
       requestIds,
-      note: "No live structured thesis on this asset right now — CRUX cannot permit a copy trade without one.",
+      note:
+        extras.mode === "belief"
+          ? `Belief matched ${target.symbol}, but Centaur returned no live structured thesis detail that CRUX can gate.`
+          : "No live structured thesis on this asset right now — CRUX cannot permit a trade without one.",
     };
   }
 
@@ -291,16 +422,49 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
     holdingCount: bundle.holdingCount ?? null,
   };
 
-  const note = allowed
-    ? `APPROVED under ${preset} rules (${gate.passedCount}/${gate.totalRules} checks passed). Open a paper position tracked against the thesis and its written invalidation rule.`
-    : `BLOCKED under ${preset} rules — ${blockers.length} blocker${blockers.length === 1 ? "" : "s"}: ${blockers
-        .map((b) => b.ruleId)
-        .join(", ")}.`;
+  const mismatch = Boolean(requestedSide && requestedSide !== thesis.side);
+  const totalRules = gate.totalRules + (mismatch ? 1 : 0);
+  const passedCount = gate.passedCount;
+  const invalidationRule = thesis.wrongIf?.trim() || null;
+  const verdict: GuardResult["verdict"] = allowed ? "APPROVED" : "BLOCKED";
+
+  const recommendation = buildGuardRecommendation({
+    side: thesis.side,
+    symbol: evidence.asset.symbol,
+    name: evidence.asset.name,
+    assetId: evidence.asset.id,
+    thesisId: thesis.id,
+    title: thesis.title,
+    statement: thesis.statement,
+    invalidationRule,
+    verdict,
+    preset,
+    passedCount,
+    totalRules,
+    blockers,
+  });
+
+  const note = guardNote({
+    mode: extras.mode,
+    preset,
+    allowed,
+    symbol: evidence.asset.symbol,
+    side: direction,
+    title: thesis.title,
+    passedCount,
+    totalRules,
+    invalidationRule,
+    blockerIds: blockers.map((b) => b.ruleId),
+  });
 
   return {
     generatedAt: new Date().toISOString(),
-    verdict: allowed ? "APPROVED" : "BLOCKED",
+    mode: extras.mode,
+    belief: extras.belief,
+    verdict,
     allowed,
+    recommendation,
+    beliefMatch: extras.beliefMatch,
     asset: { id: evidence.asset.id, symbol: evidence.asset.symbol, name: evidence.asset.name },
     thesis: {
       id: thesis.id,
@@ -315,8 +479,8 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
     },
     policy,
     preset,
-    passedCount: gate.passedCount + (requestedSide && requestedSide !== thesis.side ? 1 : 0),
-    totalRules: gate.totalRules + (requestedSide && requestedSide !== thesis.side ? 1 : 0),
+    passedCount,
+    totalRules,
     blockers,
     rules,
     evidence: evidenceSnapshot,
@@ -335,12 +499,48 @@ export async function runGuardCheck(input: GuardCheckInput): Promise<GuardResult
   };
 }
 
-/** Small summary for the MCP tools/list + docs. */
+/** Tool definitions for MCP tools/list + docs. */
 export const GUARD_TOOL_DOCS = [
+  {
+    name: "crux_recommend_trade",
+    description:
+      "Turn one plain-English market belief into one rule-checked recommended trade. Matches the belief to live Centaur theses, applies CRUX guardrails (discipline, explorer, contrarian or a custom policy), and returns the recommended side, asset, why, written invalidation rule, APPROVED or BLOCKED verdict, every rule with actual vs threshold, failing blockers, alternative matches, crowd context, actual holder counts and any open paper position.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        belief: {
+          type: "string",
+          description:
+            "One sentence about what you believe, e.g. 'AI capex keeps running hot into 2027' or 'Rate cuts are coming sooner than the market thinks'.",
+        },
+        preset: {
+          type: "string",
+          enum: ["discipline", "explorer", "contrarian"],
+          description: "Guardrail preset to apply. Defaults to discipline.",
+        },
+        markets: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional context prior, e.g. [\"stocks\", \"crypto\"].",
+        },
+        narratives: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional context prior, e.g. [\"ai\", \"rates\"].",
+        },
+        policy: {
+          type: "object",
+          description:
+            "Optional custom GuardrailPolicy object. Same fields as /portfolio?tab=rules; overrides preset.",
+        },
+      },
+      required: ["belief"],
+    },
+  },
   {
     name: "crux_check_trade",
     description:
-      "Check a social trade against CRUX before copying it. Reads the live Centaur thesis, the selected guardrail preset (discipline, explorer, contrarian), crowd and leadership positioning, entry drift and a written invalidation rule. Returns APPROVED or BLOCKED with every rule, failing blockers, the invalidation rule, asset-level holder counts and any open paper position.",
+      "Check a specific trade against CRUX before taking it. Reads the live Centaur thesis, the selected guardrail preset (discipline, explorer, contrarian), crowd and leadership positioning, entry drift and a written invalidation rule. Returns APPROVED or BLOCKED with every rule, failing blockers, the invalidation rule, asset-level holder counts and any open paper position.",
     inputSchema: {
       type: "object",
       properties: {
@@ -353,7 +553,11 @@ export const GUARD_TOOL_DOCS = [
         preset: {
           type: "string",
           enum: ["discipline", "explorer", "contrarian"],
-          description: "Saved rule preset to apply. Defaults to discipline.",
+          description: "Guardrail preset to apply. Defaults to discipline.",
+        },
+        policy: {
+          type: "object",
+          description: "Optional custom GuardrailPolicy object. Overrides preset.",
         },
       },
       required: ["symbol"],

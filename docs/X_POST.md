@@ -2,23 +2,22 @@
 
 Shorter post:
 
-> Check the trade before you copy it. Then track the reason.
+> One belief in. One checked trade out.
 >
-> CRUX turns one market belief into a live Centaur thesis, checks the crowd, the backers and your own rules, and tracks approved ideas in a paper portfolio until the thesis is invalidated.
+> Tell CRUX what you believe. It returns one recommended trade — checked against your rules, with what proves it wrong. Agents can call the same check.
 >
 > https://crux-centaur.vercel.app
 
 Launch post:
 
-> Social trades spread as screenshots and one-line posts. The context usually does not.
+> Everyone shares the call. Nobody shows what proves it wrong or whether it fits your rules.
 >
-> CRUX is a permission layer for social trades, built on Centaur API v2:
-> - Write a belief in one sentence → matched to live structured theses
-> - Read the claim, the counter-thesis and what proves it wrong
-> - Test it against saved rules: crowding, lead-backer record, entry drift, invalidation rule
-> - Open a paper position and track it until the reason changes
-> - Check any holding: why do I still hold this?
-> - Replay a basket of tracked X accounts' calls with your own hold, stop-loss and size — paper equity curve vs BTC
+> CRUX is the permission layer for agentic social trades, built on Centaur API v2:
+> - Write one belief → get one recommended trade: side, asset, why, written invalidation rule
+> - Your rules approve or block it — crowding, backer track record, entry drift, invalidation rule — with real numbers and reasons
+> - Track approved trades on paper and flag when the reason breaks
+> - Agents get the same check in one call: POST /api/guard or MCP crux_recommend_trade
+> - Want proof? Replay 350+ tracked X accounts inside the app
 >
 > No orders. No custody. No invented data.
 >
@@ -26,6 +25,6 @@ Launch post:
 
 Short version:
 
-> Write a belief. Check it against live Centaur data and your rules. Track the paper position until the thesis is invalidated.
+> One belief in. One checked trade out. CRUX turns a belief into a rule-checked recommended trade with a written invalidation rule — for you and your agents.
 >
-> CRUX — https://crux-centaur.vercel.app
+> https://crux-centaur.vercel.app

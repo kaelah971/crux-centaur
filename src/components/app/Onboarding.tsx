@@ -280,7 +280,7 @@ export function Onboarding() {
                   Tune it to me
                 </h2>
                 <p className="relative mt-2 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                  Markets, themes, one belief and your X account. About 60 seconds.
+                  Markets, themes, one belief and your X account.
                 </p>
                 <span className="relative mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5b48f5]">
                   Start tuning <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
@@ -470,7 +470,7 @@ export function Onboarding() {
                     What do you believe?
                   </h1>
                   <p className="mx-auto mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-dim">
-                    One sentence. CRUX maps it to live theses and their invalidation rules.
+                    One sentence. Get one live trade and what proves it wrong.
                   </p>
                 </div>
 
@@ -502,11 +502,11 @@ export function Onboarding() {
                       >
                         {phase === "loading" ? (
                           <>
-                            <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Mapping…
+                            <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Matching…
                           </>
                         ) : (
                           <>
-                            Show the trade <ArrowRight className="h-3.5 w-3.5" />
+                            Recommend a trade <ArrowRight className="h-3.5 w-3.5" />
                           </>
                         )}
                       </button>
@@ -544,7 +544,7 @@ export function Onboarding() {
                         Reading live Centaur theses…
                       </p>
                       <p className="mt-1 text-[12px] text-mute">
-                        Ranking titles, statements, must-be-true and invalidation rules against your sentence.
+                        Reading live Centaur theses against your sentence.
                       </p>
                     </div>
                   )}
@@ -691,7 +691,7 @@ export function Onboarding() {
                     Connect your X
                   </h1>
                   <p className="mx-auto mt-3 max-w-[410px] text-[13.5px] leading-relaxed text-dim">
-                    Follow the live theses backed by your X account.
+                    Connect your tracked X account to see its recent calls and 30D record.
                   </p>
                 </div>
 
