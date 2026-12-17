@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { HomeClient } from "@/components/app/HomeClient";
+import { summarizePositions } from "@/lib/book-engine";
 import { describeCentaurError } from "@/lib/centaur";
 import {
   buildFeedTheses,
   buildHomePulse,
   buildMarketStats,
   buildTopTraps,
+  type FeedThesis,
 } from "@/lib/feed";
-import { buildRadarData } from "@/lib/hydrate";
+import { buildRadarData, fetchOpenPositions } from "@/lib/hydrate";
 import { computeLedgerStats } from "@/lib/ledger";
 import { readState } from "@/lib/store";
-import type { StoreState } from "@/lib/types";
+import type { AssetPositionSummary, StoreState } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,41 @@ export default async function AppHomePage() {
   const theses = buildFeedTheses(radar);
   const marketStats = buildMarketStats(radar);
   const topTraps = buildTopTraps(radar, 6);
+
+  // Today's featured Trade Card: freshest live directional thesis with a written wrong-if,
+  // hydrated with live open-interest rows so the card never shows a placeholder.
+  const liveStandard = theses
+    .filter(
+      ({ thesis }) =>
+        thesis.kind === "standard" &&
+        (thesis.side === "long" || thesis.side === "short") &&
+        !thesis.end &&
+        (thesis.status === "active" || thesis.status === "emerging") &&
+        Boolean((thesis.wrongIf ?? "").trim()),
+    )
+    .sort((a, b) => {
+      const ta = new Date(a.thesis.lastSupportAt ?? a.thesis.firstVoicedAt ?? 0).getTime();
+      const tb = new Date(b.thesis.lastSupportAt ?? b.thesis.firstVoicedAt ?? 0).getTime();
+      if (tb !== ta) return tb - ta;
+      return b.thesis.importance - a.thesis.importance;
+    });
+  const todayTrade: FeedThesis | null = liveStandard[0] ?? theses[0] ?? null;
+  let todayPositions: AssetPositionSummary | null = null;
+  if (todayTrade) {
+    try {
+      const pr = await fetchOpenPositions([todayTrade.asset.id], 200);
+      if (pr) {
+        todayPositions = summarizePositions(
+          todayTrade.asset.id,
+          pr.data.results ?? [],
+          Boolean(pr.data.meta?.hasMore),
+        );
+      }
+    } catch {
+      todayPositions = null;
+    }
+  }
+
   const heroItem =
     radar.items.find((i) => i.asset.symbol.toUpperCase() === "SP500") ??
     radar.items.find((i) => i.asset.symbol.toUpperCase() === "BTC") ??
@@ -89,6 +126,8 @@ export default async function AppHomePage() {
       nowIso={new Date().toISOString()}
       initialName="Explorer"
       hero={hero}
+      todayTrade={todayTrade}
+      todayPositions={todayPositions}
     />
   );
 }

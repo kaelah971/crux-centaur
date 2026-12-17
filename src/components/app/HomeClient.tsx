@@ -23,6 +23,7 @@ import { MarketAreaChart, Sparkline, ThemeBarSpark, fmtPrice, fmtSignedPct, tone
 import { ThesisCard } from "./ThesisCard";
 import { TradeCard } from "./TradeCard";
 import { BookMonitor } from "./BookMonitor";
+import type { AssetPositionSummary } from "@/lib/types";
 import type { FeedThesis, MarketStat, PulseData, TrapLite } from "@/lib/feed";
 
 type HomeTab = "today" | "overview" | "recap";
@@ -131,6 +132,8 @@ export function HomeClient({
   nowIso,
   initialName,
   hero,
+  todayTrade,
+  todayPositions,
 }: {
   pulse: PulseData;
   theses: FeedThesis[];
@@ -146,11 +149,13 @@ export function HomeClient({
   nowIso: string;
   initialName: string;
   hero: { assetId: number; symbol: string; name: string; refEntry: number | null };
+  todayTrade: FeedThesis | null;
+  todayPositions: AssetPositionSummary | null;
 }) {
   const app = useAppState();
   const rules = useRules();
   const profile = app.profile;
-  const [tab, setTab] = useState<HomeTab>("today");
+  const [tab, setTab] = useState<HomeTab>("overview");
   const [marketSel, setMarketSel] = useState<"auto" | "all" | "foryou" | MarketId>("auto");
   const [overview, setOverview] = useState<MarketOverview | null>(null);
   const [overviewError, setOverviewError] = useState(false);
@@ -215,25 +220,8 @@ export function HomeClient({
       .slice(0, 4);
   }, [filtered]);
 
-  // Today's Trade Card: the freshest live, directional thesis with a written wrong-if in the selected universe.
-  const cardTrade = useMemo(() => {
-    const pool = filtered.length > 0 ? filtered : theses;
-    const liveStandard = pool.filter(
-      ({ thesis }) =>
-        thesis.kind === "standard" &&
-        (thesis.side === "long" || thesis.side === "short") &&
-        !thesis.end &&
-        (thesis.status === "active" || thesis.status === "emerging") &&
-        Boolean((thesis.wrongIf ?? "").trim()),
-    );
-    const byRecent = [...liveStandard].sort((a, b) => {
-      const ta = new Date(a.thesis.lastSupportAt ?? a.thesis.firstVoicedAt ?? 0).getTime();
-      const tb = new Date(b.thesis.lastSupportAt ?? b.thesis.firstVoicedAt ?? 0).getTime();
-      if (tb !== ta) return tb - ta;
-      return b.thesis.importance - a.thesis.importance;
-    });
-    return byRecent[0] ?? latest[0] ?? null;
-  }, [filtered, latest, theses]);
+  // Today's Trade Card is chosen + hydrated on the server with live open interest.
+  const cardTrade = todayTrade;
 
   const checklist = buildChecklist({
     hasX: Boolean(profile.handle),
@@ -345,9 +333,9 @@ export function HomeClient({
       <UnderlineTabs<HomeTab>
         className="mt-4"
         items={[
-          { key: "today", label: "Today" },
           { key: "overview", label: "Market tape" },
           { key: "recap", label: "Daily recap" },
+          { key: "today", label: "Today" },
         ]}
         value={tab}
         onChange={setTab}
@@ -360,16 +348,11 @@ export function HomeClient({
 
           {cardTrade ? (
             <section>
-              <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <MonoTag>Today&apos;s trade card</MonoTag>
-                  <h2 className="mt-1 font-display text-[20px] font-semibold tracking-[-0.015em] text-fg">
-                    One live thesis, ready to copy with permission
-                  </h2>
-                </div>
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <MonoTag>Today&apos;s trade card</MonoTag>
                 <Link
                   href="/theses"
-                  className="inline-flex items-center gap-1 pb-1 text-[12.5px] font-medium text-dim transition hover:text-fg"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-dim transition hover:text-fg"
                 >
                   All live theses <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -380,17 +363,10 @@ export function HomeClient({
                 regime={cardTrade.item?.regime ?? null}
                 signals={cardTrade.item?.signals ?? null}
                 backerCount={cardTrade.thesis.backerCount}
+                positions={todayPositions}
                 eyebrow="Today's trade card"
                 ctaHref={`/trade?asset=${cardTrade.asset.id}&thesis=${cardTrade.thesis.id}`}
                 ctaLabel="Open trade card"
-                footer={
-                  <Link
-                    href={`/trade?asset=${cardTrade.asset.id}&thesis=${cardTrade.thesis.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
-                  >
-                    Check against my rules <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                }
               />
             </section>
           ) : null}

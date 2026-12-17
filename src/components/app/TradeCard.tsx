@@ -170,9 +170,9 @@ export function TradeCard({
           <p className="mt-1 text-[11.5px] leading-snug text-mute">
             {positions
               ? positions.totalOpen > 0
-                ? `Open interest now: ${positions.openLongCount} long / ${positions.openShortCount} short · ${positions.distinctHolders} distinct holders.`
-                : "No open positions on Centaur's book for this asset right now."
-              : "Open the trade card for live long / short open interest."}
+                ? `Open now: ${positions.openLongCount} long / ${positions.openShortCount} short · ${positions.distinctHolders} holders.`
+                : "No open positions on Centaur's book right now."
+              : "Open the card for live holders."}
           </p>
           {leadBackerName ? (
             <p className="mt-2 font-mono text-[10px] text-dim">

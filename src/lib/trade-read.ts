@@ -38,23 +38,22 @@ export function computeTradeRead(params: {
   const chaseLimit = params.chaseLimitPct ?? 8;
 
   let driftHeadline = "No entry reference";
-  let driftHint =
-    "Centaur has no average open entry for this asset right now, so chase cannot be measured.";
+  let driftHint = "No average open entry from Centaur right now.";
   let driftTone: TradeRead["driftTone"] = "mute";
   if (driftPct != null && ref) {
     const abs = Math.abs(driftPct).toFixed(1);
     if (driftPct > chaseLimit) {
       driftHeadline = `Chasing +${abs}%`;
       driftTone = "warn";
-      driftHint = `Price is already +${abs}% past the crowd's average open entry in the ${direction.toLowerCase()} direction (${ref.source}).`;
+      driftHint = `Already +${abs}% past the crowd's average open entry.`;
     } else if (driftPct > 0) {
       driftHeadline = `+${abs}% past crowd entry`;
       driftTone = "ink";
-      driftHint = `Still close to the crowd's average open entry (${ref.source}).`;
+      driftHint = "Right around the crowd's average open entry.";
     } else {
       driftHeadline = `${abs}% below crowd entry`;
       driftTone = "good";
-      driftHint = `The crowd is underwater on average — entering here is earlier than the crowd (${ref.source}).`;
+      driftHint = "Crowd is underwater — you'd enter earlier than the crowd.";
     }
   }
 
