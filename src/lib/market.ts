@@ -452,6 +452,64 @@ export function parseChartTf(raw: string | null | undefined): ChartTf {
   return raw === "1D" || raw === "1W" || raw === "1M" || raw === "1Y" ? raw : "1M";
 }
 
+export interface ArmCloseLookup {
+  price: number;
+  at: number;
+  source: string;
+}
+
+/**
+ * Last completed 1-hour close at or before a past timestamp — used only to backfill an
+ * arm-time paper reference for legacy tickets that were armed before a lock price was stored.
+ * Never looks forward: the candle must have closed before `tsMs`.
+ */
+export async function getCloseAtTime(
+  asset: Pick<AssetInfo, "symbol" | "assetClass" | "resolvedAssetClass">,
+  tsMs: number,
+): Promise<ArmCloseLookup | null> {
+  if (!Number.isFinite(tsMs) || tsMs > Date.now()) return null;
+  const ageHours = Math.max(24, Math.ceil((Date.now() - tsMs) / 3_600_000) + 24);
+  const HOUR = 3_600_000;
+  try {
+    if (isCryptoAsset(asset)) {
+      const candles = await fetchHyperliquidCandles(
+        asset.symbol.toUpperCase(),
+        "1h",
+        Math.min(ageHours, 24 * 60),
+      );
+      let pick: (typeof candles)[number] | null = null;
+      for (const c of candles) {
+        if (c.t + HOUR <= tsMs) pick = c;
+        else break;
+      }
+      if (pick && pick.c > 0) {
+        return { price: pick.c, at: pick.t, source: "Hyperliquid 1h close before arm" };
+      }
+      return null;
+    }
+    const ySym = yahooSymbolFor(asset as Pick<AssetInfo, "symbol">);
+    if (!ySym) return null;
+    const range = ageHours <= 24 * 8 ? "5d" : "1mo";
+    let candles;
+    try {
+      candles = await fetchYahooChart(ySym, range, "60m");
+    } catch {
+      return null;
+    }
+    let pick: (typeof candles)[number] | null = null;
+    for (const c of candles) {
+      if (c.t + HOUR <= tsMs) pick = c;
+      else break;
+    }
+    if (pick && pick.c > 0) {
+      return { price: pick.c, at: pick.t, source: "Yahoo 1h close before arm" };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /** BTC directional return since a timestamp (Hyperliquid 1h candles, daily fallback) for the paper benchmark. */
 export async function getBtcReturnSince(sinceMs: number): Promise<number | null> {
   if (!Number.isFinite(sinceMs)) return null;

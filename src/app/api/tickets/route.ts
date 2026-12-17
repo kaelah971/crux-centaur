@@ -4,6 +4,7 @@ import { describeCentaurError } from "@/lib/centaur";
 import { appendAlert, buildAlert, notifyTelegram } from "@/lib/alerts";
 import { buildWatchbookTicket } from "@/lib/crux-engine";
 import { truncate } from "@/lib/format";
+import { getLiveQuoteForAsset } from "@/lib/market";
 import { buildInspectBundle } from "@/lib/hydrate";
 import { jsonError } from "@/lib/http";
 import { computeLedgerStats, createLedgerEntry, sortTicketsNewestFirst } from "@/lib/ledger";
@@ -165,6 +166,20 @@ export async function POST(req: NextRequest) {
       leadBackerProfileUrl: bundle.backers[0]?.profileUrl ?? null,
       now,
     });
+    if (ticket.lockedAtPrice != null) {
+      ticket.lockPriceSource = "signal_snapshot";
+    } else {
+      // No signal entry reference for this asset: snap the real live quote at arm time.
+      try {
+        const quote = await getLiveQuoteForAsset(evidence.asset);
+        if (quote) {
+          ticket.lockedAtPrice = quote.price;
+          ticket.lockPriceSource = "live_quote_at_arm";
+        }
+      } catch {
+        // Paper tracking still works; the mark will show "—" until a reference exists.
+      }
+    }
     const entry = createLedgerEntry({
       id: randomUUID(),
       timestamp: now,

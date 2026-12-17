@@ -304,6 +304,9 @@ export function BookMonitor({ onOpenAlerts }: { onOpenAlerts?: () => void }) {
                   </span>
                   <span>
                     lock <b className="font-semibold text-fg">{view.entryPriceAtLock != null ? fmtMoney(view.entryPriceAtLock) : "—"}</b>
+                    {view.entrySource && view.entrySource !== "lock snapshot" && view.entrySource !== "live quote at arm"
+                      ? " (arm-time 1h close)"
+                      : ""}
                   </span>
                   {view.positionsAsset && view.positionsAsset.totalOpen > 0 ? (
                     <span>

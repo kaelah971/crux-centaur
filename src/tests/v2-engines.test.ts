@@ -94,6 +94,7 @@ function tr(p: Partial<TrackRecordRow>): TrackRecordRow {
     armedAt: "2026-12-15T10:00:00.000Z",
     closedAt: null,
     entryPrice: 100,
+    entrySource: "lock snapshot",
     currentPrice: 110,
     returnPct: 10,
     exitPrice: null,

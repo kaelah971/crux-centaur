@@ -212,6 +212,9 @@ export function TrackRecordPanel() {
                         </Link>
                         <div className="mt-1 font-mono text-[10px] text-mute">
                           lock {r.entryPrice != null ? fmtMoney(r.entryPrice) : "—"}
+                          {r.entrySource && r.entrySource !== "lock snapshot" && r.entrySource !== "live quote at arm"
+                            ? " (arm-time close)"
+                            : ""}
                           {shownPrice != null
                             ? ` → ${r.isOpen ? "now" : "exit"} ${fmtMoney(shownPrice)}`
                             : ""}

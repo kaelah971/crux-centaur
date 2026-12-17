@@ -11,7 +11,13 @@ import { directionalReturnPct, mean, summarizePositions, summarizeTrackRows } fr
 import { describeCentaurError } from "./centaur";
 import { sortedAlerts } from "./alerts";
 import { fetchAssetsByIds, fetchOpenPositions } from "./hydrate";
-import { getBtcReturnSince, getLiveQuoteForAsset, type LiveQuote } from "./market";
+import {
+  getBtcReturnSince,
+  getCloseAtTime,
+  getLiveQuoteForAsset,
+  type ArmCloseLookup,
+  type LiveQuote,
+} from "./market";
 import { sortTicketsNewestFirst } from "./ledger";
 import type {
   AssetInfo,
@@ -61,8 +67,27 @@ export async function buildBookMonitor(state: StoreState): Promise<BookMonitorDa
   const degraded: string[] = [];
 
   const activeAssetIds = Array.from(new Set(active.map((t) => t.assetId)));
-  const { quotes, errors } = await quotesForAssets(activeAssetIds);
+  const { quotes, assets, errors } = await quotesForAssets(activeAssetIds);
   degraded.push(...errors);
+
+  // Legacy tickets armed before lock prices were stored: backfill a real arm-time reference
+  // from the last completed 1-hour close before createdAt (never forward-looking, never invented).
+  const armCloses = new Map<string, ArmCloseLookup>();
+  await Promise.all(
+    tickets
+      .filter((t) => t.lockedAtPrice == null)
+      .map(async (t) => {
+        const asset = assets.get(t.assetId);
+        const ts = Date.parse(t.createdAt);
+        if (!asset || !Number.isFinite(ts)) return;
+        try {
+          const hit = await getCloseAtTime(asset, ts);
+          if (hit) armCloses.set(t.id, hit);
+        } catch {
+          // leave entry as unavailable
+        }
+      }),
+  );
 
   let positionRows: OpenPositionRow[] = [];
   let positionsLoaded = false;
@@ -93,7 +118,16 @@ export async function buildBookMonitor(state: StoreState): Promise<BookMonitorDa
   const views: BookTicketView[] = tickets.map((ticket) => {
     const quote = quotes.get(ticket.assetId) ?? null;
     const livePrice = quote?.price ?? null;
-    const entryPriceAtLock = ticket.lockedAtPrice ?? null;
+    const backfill = armCloses.get(ticket.id) ?? null;
+    const entryPriceAtLock = ticket.lockedAtPrice ?? backfill?.price ?? null;
+    const entrySource =
+      ticket.lockedAtPrice != null
+        ? ticket.lockPriceSource === "live_quote_at_arm"
+          ? "live quote at arm"
+          : "lock snapshot"
+        : backfill
+          ? backfill.source
+          : null;
     const returnSinceLockPct =
       ticket.status === "CLOSED"
         ? (ticket.exitReturnPct ??
@@ -127,6 +161,7 @@ export async function buildBookMonitor(state: StoreState): Promise<BookMonitorDa
       livePrice,
       priceSource: quote?.source ?? null,
       entryPriceAtLock,
+      entrySource,
       returnSinceLockPct,
       positionsAsset,
       initialHoldingStillIn,
@@ -169,13 +204,39 @@ export async function buildBookMonitor(state: StoreState): Promise<BookMonitorDa
 export async function buildTrackRecord(state: StoreState): Promise<TrackRecordData> {
   const tickets: WatchbookTicket[] = sortTicketsNewestFirst(state.tickets ?? []);
   const assetIds = Array.from(new Set(tickets.map((t) => t.assetId)));
-  const { quotes, errors } = await quotesForAssets(assetIds);
+  const { quotes, assets, errors } = await quotesForAssets(assetIds);
   const degraded = [...errors];
+
+  const armCloses = new Map<string, ArmCloseLookup>();
+  await Promise.all(
+    tickets
+      .filter((t) => t.lockedAtPrice == null)
+      .map(async (t) => {
+        const asset = assets.get(t.assetId);
+        const ts = Date.parse(t.createdAt);
+        if (!asset || !Number.isFinite(ts)) return;
+        try {
+          const hit = await getCloseAtTime(asset, ts);
+          if (hit) armCloses.set(t.id, hit);
+        } catch {
+          // leave entry as unavailable
+        }
+      }),
+  );
 
   const rows: TrackRecordRow[] = tickets.map((ticket) => {
     const quote = quotes.get(ticket.assetId) ?? null;
     const isOpen = ticket.status !== "CLOSED";
-    const entryPrice = ticket.lockedAtPrice ?? null;
+    const backfill = armCloses.get(ticket.id) ?? null;
+    const entryPrice = ticket.lockedAtPrice ?? backfill?.price ?? null;
+    const entrySource =
+      ticket.lockedAtPrice != null
+        ? ticket.lockPriceSource === "live_quote_at_arm"
+          ? "live quote at arm"
+          : "lock snapshot"
+        : backfill
+          ? backfill.source
+          : null;
     const exitPrice = !isOpen ? (ticket.closedPrice ?? null) : null;
     const livePrice = quote?.price ?? null;
     const returnPct = isOpen
@@ -195,6 +256,7 @@ export async function buildTrackRecord(state: StoreState): Promise<TrackRecordDa
       armedAt: ticket.createdAt,
       closedAt: ticket.closedAt,
       entryPrice,
+      entrySource,
       currentPrice: isOpen ? livePrice : (exitPrice ?? livePrice),
       returnPct,
       exitPrice,

@@ -477,6 +477,8 @@ export interface WatchbookTicket {
   closedPrice?: number | null;
   /** Directional return from lock price to close price, percent (v2). */
   exitReturnPct?: number | null;
+  /** Where the arm-time reference price came from (v2). */
+  lockPriceSource?: "signal_snapshot" | "live_quote_at_arm" | "historical_arm_close" | null;
 }
 
 export type KillSwitchInput = {
@@ -846,6 +848,7 @@ export interface BookTicketView {
   livePrice: number | null;
   priceSource: string | null;
   entryPriceAtLock: number | null;
+  entrySource: string | null;
   returnSinceLockPct: number | null;
   positionsAsset: AssetPositionSummary | null;
   initialHoldingStillIn: number | null;
@@ -885,6 +888,7 @@ export interface TrackRecordRow {
   armedAt: string;
   closedAt: string | null;
   entryPrice: number | null;
+  entrySource: string | null;
   currentPrice: number | null;
   returnPct: number | null;
   exitPrice: number | null;
