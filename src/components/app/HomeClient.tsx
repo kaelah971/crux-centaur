@@ -436,7 +436,13 @@ export function HomeClient({
                     <span>Arm a paper ticket → the kill-switch watches backers, holdings and the wrong-if.</span>
                   </li>
                 </ol>
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-3">
+                  <Link
+                    href="/holdings"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
+                  >
+                    Why do I still hold this? <ArrowUpRight className="h-3 w-3" />
+                  </Link>
                   <Link
                     href="/portfolio?tab=track"
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"

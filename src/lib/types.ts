@@ -977,6 +977,116 @@ export interface TradeLevel {
   hint?: string;
 }
 
+/* ------------------------------------------------------------------ */
+/* CRUX v3 — Rules Curve + "Why do I still hold this?"                 */
+/* ------------------------------------------------------------------ */
+
+export interface RulesCurvePosition {
+  ticketId: string;
+  thesisId: number;
+  assetId: number;
+  symbol: string;
+  direction: "LONG" | "SHORT";
+  status: "OPEN" | "CLOSED";
+  armedAt: string;
+  closedAt: string | null;
+  entryPrice: number;
+  entrySource: string | null;
+  exitPrice: number | null;
+  currentPrice: number | null;
+  returnPct: number | null;
+  priceSource: string | null;
+}
+
+export interface RulesCurveSummary {
+  startValue: number;
+  cruxEnd: number | null;
+  cruxReturnPct: number | null;
+  btcEnd: number | null;
+  btcReturnPct: number | null;
+  edgePct: number | null;
+  cruxMaxDDPct: number | null;
+  btcMaxDDPct: number | null;
+  windowStart: string | null;
+  windowEnd: string | null;
+  days: number;
+  ticketsIncluded: number;
+  openIncluded: number;
+  closedIncluded: number;
+  duplicatesCollapsed: number;
+  overridesExcluded: number;
+}
+
+export interface RulesCurveData {
+  generatedAt: string;
+  hasCurve: boolean;
+  dates: string[];
+  crux: number[];
+  btc: (number | null)[];
+  summary: RulesCurveSummary;
+  positions: RulesCurvePosition[];
+  degraded: string[];
+}
+
+export type HoldingState = "ALIVE" | "CROWDED" | "STALE" | "ENDED" | "NO_REASON";
+
+export interface HoldingThesisView {
+  id: number;
+  side: string;
+  title: string;
+  statement: string;
+  status: string;
+  category: string | null;
+  horizon: string | null;
+  wrongIf: string | null;
+  backerCount: number;
+  holdingCount: number | null;
+  leadName: string | null;
+  leadWinRatePct: number | null;
+  leadSample: number | null;
+  endedReason: string | null;
+  endedAt: string | null;
+  citations: number;
+  citation: { title: string; url: string } | null;
+}
+
+export interface HoldingBackerView {
+  traderId: number;
+  traderName: string;
+  handle: string | null;
+  holding: boolean;
+  winRate30d: number | null;
+  scored30d: number | null;
+}
+
+export interface HoldingReadView {
+  driftHeadline: string;
+  driftHint: string;
+  driftPct: number | null;
+  avgEntry: number | null;
+  driftTone: "good" | "warn" | "ink" | "mute";
+  signalLine: string | null;
+  openReturnPct: number | null;
+}
+
+export interface HoldingCheckData {
+  generatedAt: string;
+  symbol: string;
+  asset: { id: number; symbol: string; name: string; assetClass: string | null };
+  state: HoldingState;
+  tone: "good" | "warn" | "bad" | "mute";
+  headline: string;
+  body: string;
+  livePrice: number | null;
+  priceSource: string | null;
+  changePct: number | null;
+  thesis: HoldingThesisView | null;
+  read: HoldingReadView | null;
+  positions: AssetPositionSummary | null;
+  backers: HoldingBackerView[];
+  degraded: string[];
+}
+
 export interface GuardResult {
   generatedAt: string;
   verdict: "APPROVED" | "BLOCKED";

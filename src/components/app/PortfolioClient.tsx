@@ -8,6 +8,7 @@ import {
   Bookmark,
   Check,
   ChevronRight,
+  Crosshair,
   RefreshCw,
   RotateCcw,
   Settings2,
@@ -21,6 +22,7 @@ import { WatchbookClient } from "@/components/WatchbookClient";
 import { BookMonitor } from "./BookMonitor";
 import { TrackRecordPanel } from "./TrackRecordPanel";
 import { BacktestPanel } from "./BacktestPanel";
+import { RulesCurvePanel } from "./RulesCurvePanel";
 import { openAlerts } from "@/lib/ui-store";
 import {
   reopenOnboarding,
@@ -245,6 +247,21 @@ export function PortfolioClient({
       {/* =============================== TRACK RECORD =============================== */}
       {tab === "track" && (
         <div className="mt-4 space-y-5">
+          <RulesCurvePanel />
+          <Link
+            href="/holdings"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-line bg-[linear-gradient(140deg,#f7f5ff_0%,#ffffff_70%)] px-4 py-3 transition hover:border-line2"
+          >
+            <span className="flex items-center gap-2.5 text-[13px] font-medium text-fg">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-white text-[#5b48f5]">
+                <Crosshair className="h-3.5 w-3.5" />
+              </span>
+              Holding something? Check the live reason behind it.
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#5b48f5]">
+              Why do I still hold this? <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
           <TrackRecordPanel />
           <BacktestPanel />
         </div>
