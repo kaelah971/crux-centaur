@@ -282,7 +282,8 @@ function replayKey(traders: string[], holdDays: number, stopLossPct: number, siz
   return `${traders.join(",")}|${holdDays}|${stopLossPct}|${sizePct}`;
 }
 
-export function TraderReplayPanel() {
+export function TraderReplayPanel({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   const [traders, setTraders] = useState<string[]>(DEFAULT_TRADERS);
   const [holdDays, setHoldDays] = useState(7);
   const [stopLossPct, setStopLossPct] = useState(10);
@@ -401,9 +402,9 @@ export function TraderReplayPanel() {
               paper, not a promise
             </span>
           </div>
-          <h2 className="mt-1.5 font-display text-[21px] font-semibold tracking-[-0.015em] text-fg sm:text-[24px]">
+          <Heading className="mt-1.5 font-display text-[21px] font-semibold tracking-[-0.015em] text-fg sm:text-[24px]">
             What if you followed every call?
-          </h2>
+          </Heading>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-mute">
             Replay real Centaur positions from tracked X accounts. Set the hold, stop-loss and
             size per call, then read the paper equity curve against BTC. Entries are Centaur&apos;s

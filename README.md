@@ -19,6 +19,8 @@ CRUX is a permission layer for social trades, built on Centaur API v2. Centaur i
 <p>
   <a href="https://crux-centaur.vercel.app"><b>Open the app</b></a>
   &nbsp;·&nbsp;
+  <a href="https://crux-centaur.vercel.app/replay"><b>Trader replay</b></a>
+  &nbsp;·&nbsp;
   <a href="#screens">Screens</a>
   &nbsp;·&nbsp;
   <a href="#what-crux-does">What it does</a>
@@ -161,7 +163,7 @@ Each setup runs through these checks:
 
 ## Trader replay: what if you followed every call?
 
-**Portfolio → Trader replay** (`/portfolio?tab=replay`, `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25`) replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise.
+**Portfolio → Trader replay** (`/portfolio?tab=replay`), the public page at **https://crux-centaur.vercel.app/replay** (no onboarding needed), or `GET /api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25` replays what following a trader's every call would have done. It is a paper replay of real Centaur position history, not a promise.
 
 - **Basket of traders.** Pick one to three tracked X accounts from the listed handles (`@KillaXBT`, `@aleabitoreddit`, `@CryptoMichNL`, `@DonAlt`, `@MoonOverlord`, `@awilkinson`). Calls from all selected accounts are combined and sorted by open time.
 - **Execution rules.** Hold each call for **1D, 7D or 30D**; stop-loss cap **off, −5%, −10% or −15%**; size per call **10%, 25%, 50% or 100%** of **$1,000** starting cash. No leverage; a call is skipped when the per-call cash is already deployed.
@@ -253,7 +255,7 @@ curl -s -X POST https://crux-centaur.vercel.app/api/guard \
 curl -s "https://crux-centaur.vercel.app/api/trader-replay?traders=KillaXBT,aleabitoreddit&hold=7&sl=10&size=25"
 ```
 
-In the app, open **Portfolio → Trader replay** to replay a trader basket, **Portfolio → Track record** for the Rules Curve, **Portfolio → Holdings check** for a ticker lookup, and any Trade Card → **Share** for a live thesis card. Thesis IDs and prices change with the live tape, so use the app to open the current one.
+Open **[Trader replay](https://crux-centaur.vercel.app/replay)** directly for the public replay page (no onboarding needed), or use **Portfolio → Trader replay** inside the app. Open **Portfolio → Track record** for the Rules Curve, **Portfolio → Holdings check** for a ticker lookup, and any Trade Card → **Share** for a live thesis card. Thesis IDs and prices change with the live tape, so use the app to open the current one.
 
 ## For agents: Guard REST + MCP
 
@@ -307,6 +309,7 @@ Optional environment variables:
 ```text
 src/app/page.tsx                 Static landing page; makes zero API calls
 src/app/(shell)/                 App routes: /app, /theses, /search, /terminal, /trade, /portfolio
+src/app/replay/                   Public Trader replay page (works without onboarding)
 src/app/holdings/                Standalone public holdings check
 src/app/thesis/[id]/             Public thesis card page
 src/app/receipt/[id]/            Public decision record page
