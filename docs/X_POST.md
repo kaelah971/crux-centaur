@@ -18,6 +18,7 @@ Launch post:
 > - Test it against saved rules: crowding, lead-backer record, entry drift, invalidation rule
 > - Open a paper position and track it until the reason changes
 > - Check any holding: why do I still hold this?
+> - Replay a basket of tracked X accounts' calls with your own hold, stop-loss and size — paper equity curve vs BTC
 >
 > No orders. No custody. No invented data.
 >
