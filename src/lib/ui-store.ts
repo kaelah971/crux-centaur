@@ -79,3 +79,29 @@ export function useXConnect(): XConnectState {
     () => X_DEFAULT,
   );
 }
+
+/* -------------------------------- alerts ---------------------------------- */
+
+const alertsListeners = new Set<() => void>();
+let alertsOpen = false;
+
+export function openAlerts(): void {
+  alertsOpen = true;
+  alertsListeners.forEach((l) => l());
+}
+
+export function closeAlerts(): void {
+  alertsOpen = false;
+  alertsListeners.forEach((l) => l());
+}
+
+export function useAlertsSheet(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      alertsListeners.add(cb);
+      return () => alertsListeners.delete(cb);
+    },
+    () => alertsOpen,
+    () => false,
+  );
+}

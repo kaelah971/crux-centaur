@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { appendAlert, buildAlert, notifyTelegramAll } from "@/lib/alerts";
 import { applyKillSwitchEvaluation, evaluateKillSwitch } from "@/lib/crux-engine";
 import { truncate } from "@/lib/format";
 import { jsonError } from "@/lib/http";
 import { createLedgerEntry, ticketEvidenceSnapshot } from "@/lib/ledger";
 import { mutateState } from "@/lib/store";
+import type { CruxAlert } from "@/lib/types";
 import { verifyCentaurSignature } from "@/lib/webhook-signature";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +56,7 @@ export async function POST(req: NextRequest) {
 
   let summary = type;
   let fired = 0;
+  const alertsOut: CruxAlert[] = [];
 
   if (type === "thesis.ended" && typeof data.id === "number") {
     const endRaw = (data.end && typeof data.end === "object" ? data.end : {}) as Record<string, unknown>;
@@ -63,9 +66,11 @@ export async function POST(req: NextRequest) {
     try {
       fired = await mutateState((state) => {
         let count = 0;
+        let matchedOpen = 0;
         for (const ticket of state.tickets) {
           if (ticket.thesisId !== data.id) continue;
           if (ticket.status === "CLOSED") continue;
+          matchedOpen += 1;
           const evaluation = evaluateKillSwitch({
             ticket,
             live: {
@@ -115,13 +120,38 @@ export async function POST(req: NextRequest) {
                 centaurRequestId: id,
               }),
             );
+            const alert = buildAlert({
+              kind: "KILL_SWITCH_FIRED",
+              ticketId: ticket.id,
+              assetSymbol: ticket.assetSymbol,
+              title: `Kill-switch FIRED via webhook: ${ticket.direction} ${ticket.assetSymbol}`,
+              body: `Signed thesis.ended #${data.id} (${endReason}) arrived from Centaur — ${evaluation.triggeredReasons.join(
+                " | ",
+              )}`.slice(0, 560),
+              createdAt: now,
+            });
+            appendAlert(state, alert);
+            alertsOut.push(alert);
           }
         }
+        const endAlert = buildAlert({
+          kind: "THESIS_ENDED",
+          assetSymbol: typeof data.symbol === "string" ? data.symbol : null,
+          title: `Thesis ended: #${data.id} (${endReason})`,
+          body: `Signed Centaur webhook thesis.ended received${
+            matchedOpen > 0 ? ` · checked ${matchedOpen} open paper ticket${matchedOpen === 1 ? "" : "s"}` : " · no open paper ticket on this thesis"
+          }. ${typeof data.title === "string" ? truncate(data.title, 140) : ""}`.trim(),
+          createdAt: now,
+        });
+        endAlert.id = `alert_thesis_ended_${id}`;
+        appendAlert(state, endAlert);
+        alertsOut.push(endAlert);
         return count;
       });
     } catch (err) {
       return jsonError(500, "STORE_WRITE_FAILED", err instanceof Error ? err.message : "Store error");
     }
+    notifyTelegramAll(alertsOut);
   }
 
   try {

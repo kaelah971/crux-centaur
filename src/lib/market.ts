@@ -452,6 +452,86 @@ export function parseChartTf(raw: string | null | undefined): ChartTf {
   return raw === "1D" || raw === "1W" || raw === "1M" || raw === "1Y" ? raw : "1M";
 }
 
+/** BTC directional return since a timestamp (Hyperliquid 1h candles, daily fallback) for the paper benchmark. */
+export async function getBtcReturnSince(sinceMs: number): Promise<number | null> {
+  if (!Number.isFinite(sinceMs)) return null;
+  const now = Date.now();
+  if (sinceMs >= now) return 0;
+  const hours = Math.ceil((now - sinceMs) / 3_600_000) + 24;
+  try {
+    const candles = await fetchHyperliquidCandles("BTC", "1h", Math.min(hours, 24 * 60));
+    const start = candles.find((c) => c.t >= sinceMs) ?? candles[0];
+    const last = candles[candles.length - 1];
+    if (!start || !last || start.c <= 0) return null;
+    return Math.round(((last.c - start.c) / start.c) * 10000) / 100;
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------- v2 live price helpers ------------------------- */
+
+export interface LiveQuote {
+  price: number;
+  changePct: number | null;
+  source: "Hyperliquid" | "Yahoo Finance";
+}
+
+/** Best-effort live mark for one asset: Hyperliquid (crypto) or Yahoo Finance (listed / ETF / commodity). */
+export async function getLiveQuoteForAsset(asset: AssetInfo): Promise<LiveQuote | null> {
+  if (isCryptoAsset(asset)) {
+    try {
+      const ctxs = await fetchHyperliquidContexts();
+      const ctx = ctxs.get(asset.symbol.toUpperCase());
+      if (ctx && ctx.price > 0) {
+        return { price: ctx.price, changePct: ctx.changePct, source: "Hyperliquid" };
+      }
+    } catch {
+      // fall through to Yahoo for BTC/ETH
+    }
+    if (asset.symbol.toUpperCase() === "BTC" || asset.symbol.toUpperCase() === "ETH") {
+      const pair = `${asset.symbol.toUpperCase()}-USD`;
+      try {
+        const spark = await fetchYahooSpark([pair]);
+        const q = spark.get(pair);
+        if (q && q.price > 0) return { price: q.price, changePct: q.changePct, source: "Yahoo Finance" };
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+  const ySym = yahooSymbolFor(asset);
+  if (!ySym) return null;
+  try {
+    const spark = await fetchYahooSpark([ySym]);
+    const q = spark.get(ySym.toUpperCase());
+    if (q && q.price > 0) return { price: q.price, changePct: q.changePct, source: "Yahoo Finance" };
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Daily closes for an asset (most recent last) used by the Graveyard autopsy and BTC benchmark.
+ * Crypto: Hyperliquid daily candles. Listed assets: Yahoo Finance 3-month daily chart.
+ */
+export async function getDailyCloseSeries(
+  asset: Pick<AssetInfo, "symbol" | "assetClass" | "resolvedAssetClass">,
+  days = 70,
+): Promise<{ t: number; c: number }[]> {
+  if (isCryptoAsset(asset)) {
+    const candles = await fetchHyperliquidCandles(asset.symbol.toUpperCase(), "1d", 24 * Math.max(days, 10));
+    return candles.map((c) => ({ t: c.t, c: c.c })).filter((c) => c.c > 0);
+  }
+  const ySym = yahooSymbolFor(asset as Pick<AssetInfo, "symbol">);
+  if (!ySym) throw new MarketDataError(`No price history for ${asset.symbol}.`, "CHART_UNAVAILABLE");
+  const range = days <= 8 ? "5d" : days <= 35 ? "1mo" : days <= 100 ? "3mo" : "6mo";
+  const candles = await fetchYahooChart(ySym, range, "1d");
+  return candles.map((c) => ({ t: c.t, c: c.c })).filter((c) => c.c > 0);
+}
+
 export async function getMarketChart(asset: AssetInfo, tf: ChartTf): Promise<ChartResponse> {
   const cfg = TF_CONFIG[tf];
   if (isCryptoAsset(asset)) {

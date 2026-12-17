@@ -19,6 +19,7 @@ import type {
   GraveyardItem,
   InspectBundle,
   LeadPerformance,
+  OpenPositionRow,
   RadarData,
   RadarItem,
   SmartMoneyRow,
@@ -108,6 +109,16 @@ export async function fetchTraderStats(
     { traderIds: ids.join(",") },
     options.noCache ? { noCache: true } : { ttlMs: TTL.stats },
   );
+}
+
+/** Currently open positions for a set of assets (Centaur GET /v2/positions/open). */
+export function fetchOpenPositions(assetIds: number[], limit = 200) {
+  const ids = Array.from(new Set(assetIds.filter((n) => Number.isInteger(n) && n > 0)));
+  if (ids.length === 0) return Promise.resolve(null);
+  return centaurGet<{
+    results?: OpenPositionRow[];
+    meta?: { hasMore?: boolean; nextCursor?: string | null; serverTime?: string };
+  }>("/positions/open", { assetIds: ids.join(","), limit }, { ttlMs: 25_000 });
 }
 
 /* ------------------------------- helpers -------------------------------- */

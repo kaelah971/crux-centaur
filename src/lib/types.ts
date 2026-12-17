@@ -473,6 +473,10 @@ export interface WatchbookTicket {
   sourceUrls: string[];
   closedAt: string | null;
   closeNote: string | null;
+  /** Price snapshot when the user closed the ticket (v2 track record). */
+  closedPrice?: number | null;
+  /** Directional return from lock price to close price, percent (v2). */
+  exitReturnPct?: number | null;
 }
 
 export type KillSwitchInput = {
@@ -553,6 +557,7 @@ export interface StoreState {
   tickets: WatchbookTicket[];
   ledger: ProofLedgerEntry[];
   webhookEvents: WebhookEventLog[];
+  alerts?: CruxAlert[];
 }
 
 export interface LedgerStats {
@@ -778,4 +783,229 @@ export interface PaperTicketLite {
   createdAt: string;
   thesisTitle: string;
   wrongIf: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* CRUX v2 — live book, trade cards, proof, alerts, guard             */
+/* ------------------------------------------------------------------ */
+
+export interface OpenPositionRow {
+  id: number;
+  direction: "long" | "short";
+  openAt: string;
+  openPrice: number | null;
+  openPriceStatus?: "final" | "provisional" | null;
+  openPriceQuotedAt?: string | null;
+  openPriceInstrumentId?: number | null;
+  quoteSymbol?: string | null;
+  currentPrice: number | null;
+  currentReturnPercentage: number | null;
+  traderId: number;
+  assetId: number;
+}
+
+export interface AssetPositionSummary {
+  assetId: number;
+  openLongCount: number;
+  openShortCount: number;
+  totalOpen: number;
+  distinctHolders: number;
+  avgOpenReturnPct: number | null;
+  medianOpenReturnPct: number | null;
+  rowsSampled: number;
+  truncated: boolean;
+}
+
+export type AlertKind =
+  | "TICKET_ARMED"
+  | "KILL_SWITCH_FIRED"
+  | "WARNING"
+  | "TICKET_CLOSED"
+  | "THESIS_ENDED"
+  | "WEBHOOK";
+
+export interface CruxAlert {
+  id: string;
+  createdAt: string;
+  kind: AlertKind;
+  ticketId: string | null;
+  assetSymbol: string | null;
+  title: string;
+  body: string;
+  read: boolean;
+}
+
+export interface AlertsResponse {
+  alerts: CruxAlert[];
+  unread: number;
+  telegramConfigured: boolean;
+}
+
+export interface BookTicketView {
+  ticket: WatchbookTicket;
+  livePrice: number | null;
+  priceSource: string | null;
+  entryPriceAtLock: number | null;
+  returnSinceLockPct: number | null;
+  positionsAsset: AssetPositionSummary | null;
+  initialHoldingStillIn: number | null;
+  initialHoldingStillInPct: number | null;
+  stillInBackerIds: number[];
+  exitedBackerIds: number[];
+}
+
+export interface BookMonitorSummary {
+  active: number;
+  armed: number;
+  warning: number;
+  triggered: number;
+  closed: number;
+  avgReturnPct: number | null;
+  pricedTickets: number;
+  anyTriggered: boolean;
+}
+
+export interface BookMonitorData {
+  generatedAt: string;
+  tickets: BookTicketView[];
+  summary: BookMonitorSummary;
+  alerts: CruxAlert[];
+  webhookEvents: WebhookEventLog[];
+  degraded: string[];
+}
+
+export interface TrackRecordRow {
+  ticketId: string;
+  assetId: number;
+  thesisId: number;
+  assetSymbol: string;
+  direction: "LONG" | "SHORT";
+  thesisTitle: string;
+  status: KillSwitchStatus;
+  armedAt: string;
+  closedAt: string | null;
+  entryPrice: number | null;
+  currentPrice: number | null;
+  returnPct: number | null;
+  exitPrice: number | null;
+  exitReturnPct: number | null;
+  priceSource: string | null;
+  isOpen: boolean;
+}
+
+export interface TrackRecordSummary {
+  total: number;
+  open: number;
+  closed: number;
+  triggered: number;
+  avgOpenReturnPct: number | null;
+  avgReturnAllPct: number | null;
+  closedWinRatePct: number | null;
+  closedCount: number;
+  winners: number;
+  losers: number;
+  pricedTickets: number;
+  firstArmedAt: string | null;
+  btcReturnSinceFirstArmPct: number | null;
+  avgTicketReturnPct: number | null;
+}
+
+export interface TrackRecordData {
+  generatedAt: string;
+  rows: TrackRecordRow[];
+  summary: TrackRecordSummary;
+  degraded: string[];
+}
+
+export interface BacktestRow {
+  thesisId: number;
+  assetSymbol: string;
+  assetName: string;
+  side: string;
+  title: string;
+  category: string | null;
+  endReason: string;
+  endedAt: string | null;
+  backerCount: number;
+  hasWrongIf: boolean;
+  directional: boolean;
+  citations: number;
+  returnSinceEndPct: number | null;
+  return1dAfterEndPct: number | null;
+}
+
+export interface BacktestReasonSummary {
+  reason: string;
+  count: number;
+  nSinceEnd: number;
+  avgSinceEndPct: number | null;
+  medianSinceEndPct: number | null;
+  n1d: number;
+  avg1dPct: number | null;
+  keptLosingPct: number | null;
+}
+
+export interface BacktestSummary {
+  sample: number;
+  directionalSample: number;
+  withWrongIfPct: number | null;
+  byReason: BacktestReasonSummary[];
+  nSinceEnd: number;
+  avgSinceEndPct: number | null;
+  medianSinceEndPct: number | null;
+  n1d: number;
+  avg1dPct: number | null;
+  keptLosingPct: number | null;
+}
+
+export interface BacktestData {
+  generatedAt: string;
+  windowEndedLimit: number;
+  rows: BacktestRow[];
+  summary: BacktestSummary;
+  errors: string[];
+}
+
+export interface TradeLevel {
+  label: string;
+  value: string;
+  tone?: "ink" | "good" | "bad" | "warn" | "mute";
+  hint?: string;
+}
+
+export interface GuardResult {
+  generatedAt: string;
+  verdict: "APPROVED" | "BLOCKED";
+  allowed: boolean;
+  asset: { id: number; symbol: string; name: string };
+  thesis: {
+    id: number;
+    side: string;
+    title: string;
+    statement: string;
+    status: string;
+    wrongIf: string | null;
+    backerCount: number;
+    category: string | null;
+    horizon: string | null;
+  } | null;
+  policy: GuardrailPolicy;
+  preset: string;
+  passedCount: number;
+  totalRules: number;
+  blockers: { ruleId: string; label: string; actual: string; threshold: string; reason: string }[];
+  rules: { ruleId: string; label: string; passed: boolean; actual: string; threshold: string }[];
+  evidence: GateEvidenceSnapshot;
+  market: {
+    regime: MarketRegime | null;
+    plan: "long" | "short" | null;
+    livePrice: number | null;
+    avgCrowdEntry: number | null;
+    entryDriftPct: number | null;
+    openReturnPct: number | null;
+  };
+  positions: AssetPositionSummary | null;
+  openTicket: { id: string; status: KillSwitchStatus } | null;
+  requestIds: Record<string, string | null>;
+  note: string;
 }

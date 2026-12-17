@@ -37,6 +37,7 @@ function normalizeState(raw: unknown): StoreState {
     tickets: Array.isArray(r.tickets) ? r.tickets : [],
     ledger: Array.isArray(r.ledger) ? r.ledger : [],
     webhookEvents: Array.isArray(r.webhookEvents) ? r.webhookEvents : [],
+    alerts: Array.isArray(r.alerts) ? r.alerts : [],
   };
 }
 

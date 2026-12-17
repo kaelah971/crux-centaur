@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { appendAlert, buildAlert, notifyTelegram } from "@/lib/alerts";
+import { directionalReturnPct } from "@/lib/book-engine";
 import { describeCentaurError } from "@/lib/centaur";
 import { applyKillSwitchEvaluation, evaluateKillSwitch } from "@/lib/crux-engine";
-import { truncate } from "@/lib/format";
-import { fetchSmartMoney, fetchThesisDetail } from "@/lib/hydrate";
+import { fmtMoney, fmtPct, truncate } from "@/lib/format";
+import { fetchAssetsByIds, fetchSmartMoney, fetchThesisDetail } from "@/lib/hydrate";
 import { jsonError } from "@/lib/http";
 import { createLedgerEntry, ticketEvidenceSnapshot } from "@/lib/ledger";
+import { getLiveQuoteForAsset } from "@/lib/market";
 import { mutateState, readState } from "@/lib/store";
-import type { KillSwitchInput, WatchbookTicket } from "@/lib/types";
+import type { CruxAlert, KillSwitchInput, WatchbookTicket } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -70,11 +73,29 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       return Response.json({ ok: true, action: "close", ticket: existing, entry: null });
     }
     const note = typeof body.note === "string" ? body.note.trim().slice(0, 240) : "";
+    // Snapshot a live exit price for the paper track record (best effort; never blocks closing).
+    let closedPrice: number | null = null;
+    let exitReturnPct: number | null = null;
+    try {
+      const assets = await fetchAssetsByIds([existing.assetId]);
+      const asset = assets.get(existing.assetId);
+      if (asset) {
+        const quote = await getLiveQuoteForAsset(asset);
+        if (quote) {
+          closedPrice = quote.price;
+          exitReturnPct = directionalReturnPct(existing.direction, existing.lockedAtPrice, quote.price);
+        }
+      }
+    } catch {
+      // Price snapshot is optional; the close still logs.
+    }
     const updated: WatchbookTicket = {
       ...existing,
       status: "CLOSED",
       closedAt: now,
       closeNote: note || null,
+      closedPrice,
+      exitReturnPct,
       updatedAt: now,
     };
     const entry = createLedgerEntry({
@@ -98,12 +119,27 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       sourceUrls: existing.sourceUrls,
       centaurRequestId: null,
     });
+    const alert = buildAlert({
+      kind: "TICKET_CLOSED",
+      ticketId: existing.id,
+      assetSymbol: existing.assetSymbol,
+      title: `Paper ticket closed: ${existing.direction} ${existing.assetSymbol}`,
+      body:
+        exitReturnPct != null
+          ? `Exit snapshot ${fmtMoney(closedPrice)} · ${fmtPct(exitReturnPct)} since lock (paper). ${
+              note ? `Note: ${truncate(note, 120)}` : ""
+            }`
+          : `Closed (was ${existing.status}) and logged to the Proof Ledger.`,
+      createdAt: now,
+    });
     await mutateState((state) => {
       const t = state.tickets.find((x) => x.id === id);
       if (t) Object.assign(t, updated);
       state.ledger.push(entry);
+      appendAlert(state, alert);
     });
-    return Response.json({ ok: true, action: "close", ticket: updated, entry });
+    notifyTelegram(alert);
+    return Response.json({ ok: true, action: "close", ticket: updated, entry, alert });
   }
 
   /* --------------------------- manual wrong-if -------------------------- */
@@ -143,12 +179,24 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
           centaurRequestId: null,
         })
       : null;
+    const alert: CruxAlert | null = entry
+      ? buildAlert({
+          kind: "KILL_SWITCH_FIRED",
+          ticketId: existing.id,
+          assetSymbol: existing.assetSymbol,
+          title: `Kill-switch FIRED: ${existing.direction} ${existing.assetSymbol}`,
+          body: `Wrong-if confirmed by you: "${truncate(existing.wrongIf, 180)}" — paper exit review.`,
+          createdAt: now,
+        })
+      : null;
     await mutateState((state) => {
       const t = state.tickets.find((x) => x.id === id);
       if (t) Object.assign(t, updated);
       if (entry) state.ledger.push(entry);
+      if (alert) appendAlert(state, alert);
     });
-    return Response.json({ ok: true, action: "manual_wrong_if", ticket: updated, evaluation, entry });
+    if (alert) notifyTelegram(alert);
+    return Response.json({ ok: true, action: "manual_wrong_if", ticket: updated, evaluation, entry, alert });
   }
 
   /* -------------------------------- sync -------------------------------- */
@@ -214,15 +262,38 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
       })
     : null;
 
+  let alert: CruxAlert | null = null;
+  if (entry) {
+    alert = buildAlert({
+      kind: "KILL_SWITCH_FIRED",
+      ticketId: existing.id,
+      assetSymbol: existing.assetSymbol,
+      title: `Kill-switch FIRED: ${existing.direction} ${existing.assetSymbol}`,
+      body: evaluation.triggeredReasons.join(" | ").slice(0, 520) || "Centaur data matched your kill-switch trigger.",
+      createdAt: now,
+    });
+  } else if (updated.status === "WARNING" && existing.status !== "WARNING") {
+    alert = buildAlert({
+      kind: "WARNING",
+      ticketId: existing.id,
+      assetSymbol: existing.assetSymbol,
+      title: `Warning: ${existing.direction} ${existing.assetSymbol}`,
+      body: evaluation.warnings.join(" | ").slice(0, 520) || "Early backer attrition since lock.",
+      createdAt: now,
+    });
+  }
+
   try {
     await mutateState((state) => {
       const t = state.tickets.find((x) => x.id === id);
       if (t) Object.assign(t, updated);
       if (entry) state.ledger.push(entry);
+      if (alert) appendAlert(state, alert);
     });
   } catch (err) {
     return jsonError(500, "STORE_WRITE_FAILED", err instanceof Error ? err.message : "Could not write store.");
   }
+  if (alert) notifyTelegram(alert);
 
   return Response.json({
     ok: true,
@@ -230,6 +301,7 @@ export async function POST(req: NextRequest, ctx: RouteParams) {
     ticket: updated,
     evaluation,
     entry,
+    alert,
     requestId: detailRes.requestId,
   });
 }

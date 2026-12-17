@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { describeCentaurError } from "@/lib/centaur";
+import { appendAlert, buildAlert, notifyTelegram } from "@/lib/alerts";
 import { buildWatchbookTicket } from "@/lib/crux-engine";
 import { truncate } from "@/lib/format";
 import { buildInspectBundle } from "@/lib/hydrate";
@@ -181,11 +182,23 @@ export async function POST(req: NextRequest) {
       ...baseEntry,
       overrideReason: overridden ? overrideReason : null,
     });
+    const alert = buildAlert({
+      kind: "TICKET_ARMED",
+      ticketId: ticket.id,
+      assetSymbol: evidence.asset.symbol,
+      title: `Paper ticket armed: ${direction} ${evidence.asset.symbol}`,
+      body: `Kill-switch locked to the wrong-if: "${truncate(wrongIf || ticket.wrongIf, 160)}". ${
+        ticket.initialHoldingCount
+      } of ${ticket.initialBackerCount} backers held at lock · ${ticket.initialBackerCount} backers snapshotted.`,
+      createdAt: now,
+    });
     await mutateState((state) => {
       state.tickets.push(ticket);
       state.ledger.push(entry);
+      appendAlert(state, alert);
     });
-    return Response.json({ ok: true, action: "armed", ticket, entry, gate }, { status: 201 });
+    notifyTelegram(alert);
+    return Response.json({ ok: true, action: "armed", ticket, entry, gate, alert }, { status: 201 });
   } catch (err) {
     return jsonError(
       500,
