@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   CandlestickChart,
   Check,
   ChevronDown,
@@ -27,10 +28,11 @@ import {
 import { buildChecklist } from "@/lib/checklist";
 import { rulesLabel, rulesSummary, useRules } from "@/lib/rules-store";
 import { dismissToast, useToasts } from "@/lib/toast-store";
-import { openNewThesis, openXConnect } from "@/lib/ui-store";
+import { openAlerts, openNewThesis, openXConnect, useAlertsSheet } from "@/lib/ui-store";
 import type { LedgerStats } from "@/lib/types";
 import { LogoMark, cx } from "./ui";
 import { Avatar, Sheet, XGlyph } from "./app/primitives";
+import { AlertsSheet } from "./app/AlertsSheet";
 import { NewThesisSheet } from "./app/NewThesisSheet";
 import { XConnectSheet } from "./app/XConnect";
 import { Onboarding } from "./app/Onboarding";
@@ -329,8 +331,31 @@ export function AppShell({
   const active = activeKeyFor(pathname);
   const app = useAppState();
   const rules = useRules();
+  const alertsOpen = useAlertsSheet();
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  // Poll the unread alert count while the shell is mounted (and refresh when the alerts sheet closes).
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch("/api/alerts", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (alive && j && typeof j.unread === "number") setUnreadAlerts(j.unread);
+        })
+        .catch(() => {});
+    };
+    load();
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 40_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [alertsOpen]);
 
   // Wait for localStorage before deciding between onboarding and the app.
   if (!app.hydrated) return <BootScreen />;
@@ -471,6 +496,22 @@ export function AppShell({
         <div className="mt-auto space-y-3 px-3 pb-4 pt-5">
           {!collapsed ? (
             <>
+              <button
+                type="button"
+                onClick={() => openAlerts()}
+                className="flex w-full items-center justify-between gap-2 rounded-[18px] border border-line bg-panel px-3.5 py-2.5 text-left transition hover:border-line2"
+              >
+                <span className="flex items-center gap-2 text-[12.5px] font-medium text-fg">
+                  <Bell className="h-3.5 w-3.5 text-[#5b48f5]" /> Alerts
+                </span>
+                {unreadAlerts > 0 ? (
+                  <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#5b48f5] px-1.5 font-mono text-[9.5px] font-bold leading-none text-white">
+                    {unreadAlerts}
+                  </span>
+                ) : (
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">none</span>
+                )}
+              </button>
               <Link
                 href="/portfolio?tab=rules"
                 className="block rounded-[18px] border border-line bg-panel px-3.5 py-3 transition hover:border-line2"
@@ -495,13 +536,28 @@ export function AppShell({
               </p>
             </>
           ) : (
-            <Link
-              href="/portfolio?tab=rules"
-              title={`Saved rules · ${presetLabel}`}
-              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5] transition hover:border-line2"
-            >
-              <Settings2 className="h-4 w-4" />
-            </Link>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => openAlerts()}
+                title={unreadAlerts > 0 ? `Alerts · ${unreadAlerts} unread` : "Alerts"}
+                className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5] transition hover:border-line2"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadAlerts > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5b48f5] px-1 font-mono text-[8px] font-bold leading-none text-white">
+                    {unreadAlerts}
+                  </span>
+                )}
+              </button>
+              <Link
+                href="/portfolio?tab=rules"
+                title={`Saved rules · ${presetLabel}`}
+                className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5] transition hover:border-line2"
+              >
+                <Settings2 className="h-4 w-4" />
+              </Link>
+            </div>
           )}
 
           <button
@@ -545,6 +601,19 @@ export function AppShell({
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openAlerts()}
+                aria-label={unreadAlerts > 0 ? `Alerts, ${unreadAlerts} unread` : "Alerts"}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-panel text-[#5b48f5] transition active:scale-95"
+              >
+                <Bell className="h-[17px] w-[17px]" />
+                {unreadAlerts > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5b48f5] px-1 font-mono text-[8px] font-bold leading-none text-white">
+                    {unreadAlerts}
+                  </span>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={() => openNewThesis()}
@@ -648,6 +717,7 @@ export function AppShell({
 
       {/* ------------------------------- Global overlays ------------------------------- */}
       <ProfileMenuSheet open={profileOpen} onClose={() => setProfileOpen(false)} stats={stats} />
+      <AlertsSheet />
       <NewThesisSheet />
       <XConnectSheet />
       <Toaster />

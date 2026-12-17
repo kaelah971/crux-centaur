@@ -15,15 +15,17 @@ import { useAppState } from "@/lib/app-store";
 import { buildChecklist } from "@/lib/checklist";
 import { rulesLabel, useRules } from "@/lib/rules-store";
 import { assetMarket, thesisHref, type MarketId } from "@/lib/thesis-view";
-import { openNewThesis, openXConnect } from "@/lib/ui-store";
+import { openAlerts, openNewThesis, openXConnect } from "@/lib/ui-store";
 import type { ChartResponse, ChartTf, MarketOverview } from "@/lib/market-types";
 import { cx } from "@/components/ui";
 import { MonoTag, RegimeTag, TickerAvatar, UnderlineTabs } from "./primitives";
 import { MarketAreaChart, Sparkline, ThemeBarSpark, fmtPrice, fmtSignedPct, toneClass } from "./Charts";
 import { ThesisCard } from "./ThesisCard";
+import { TradeCard } from "./TradeCard";
+import { BookMonitor } from "./BookMonitor";
 import type { FeedThesis, MarketStat, PulseData, TrapLite } from "@/lib/feed";
 
-type HomeTab = "overview" | "recap";
+type HomeTab = "today" | "overview" | "recap";
 const CHART_TFS: ChartTf[] = ["1D", "1W", "1M", "1Y"];
 
 function shortDate(iso: string): string {
@@ -148,7 +150,7 @@ export function HomeClient({
   const app = useAppState();
   const rules = useRules();
   const profile = app.profile;
-  const [tab, setTab] = useState<HomeTab>("overview");
+  const [tab, setTab] = useState<HomeTab>("today");
   const [marketSel, setMarketSel] = useState<"auto" | "all" | "foryou" | MarketId>("auto");
   const [overview, setOverview] = useState<MarketOverview | null>(null);
   const [overviewError, setOverviewError] = useState(false);
@@ -212,6 +214,26 @@ export function HomeClient({
       })
       .slice(0, 4);
   }, [filtered]);
+
+  // Today's Trade Card: the freshest live, directional thesis with a written wrong-if in the selected universe.
+  const cardTrade = useMemo(() => {
+    const pool = filtered.length > 0 ? filtered : theses;
+    const liveStandard = pool.filter(
+      ({ thesis }) =>
+        thesis.kind === "standard" &&
+        (thesis.side === "long" || thesis.side === "short") &&
+        !thesis.end &&
+        (thesis.status === "active" || thesis.status === "emerging") &&
+        Boolean((thesis.wrongIf ?? "").trim()),
+    );
+    const byRecent = [...liveStandard].sort((a, b) => {
+      const ta = new Date(a.thesis.lastSupportAt ?? a.thesis.firstVoicedAt ?? 0).getTime();
+      const tb = new Date(b.thesis.lastSupportAt ?? b.thesis.firstVoicedAt ?? 0).getTime();
+      if (tb !== ta) return tb - ta;
+      return b.thesis.importance - a.thesis.importance;
+    });
+    return byRecent[0] ?? latest[0] ?? null;
+  }, [filtered, latest, theses]);
 
   const checklist = buildChecklist({
     hasX: Boolean(profile.handle),
@@ -323,14 +345,150 @@ export function HomeClient({
       <UnderlineTabs<HomeTab>
         className="mt-4"
         items={[
-          { key: "overview", label: "Overview" },
+          { key: "today", label: "Today" },
+          { key: "overview", label: "Market tape" },
           { key: "recap", label: "Daily recap" },
         ]}
         value={tab}
         onChange={setTab}
       />
 
-      {tab === "overview" ? (
+      {tab === "today" ? (
+        /* --------------------------------- TODAY ---------------------------------- */
+        <div className="mt-4 space-y-5">
+          <BookMonitor onOpenAlerts={openAlerts} />
+
+          {cardTrade ? (
+            <section>
+              <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <MonoTag>Today&apos;s trade card</MonoTag>
+                  <h2 className="mt-1 font-display text-[20px] font-semibold tracking-[-0.015em] text-fg">
+                    One live thesis, ready to copy with permission
+                  </h2>
+                </div>
+                <Link
+                  href="/theses"
+                  className="inline-flex items-center gap-1 pb-1 text-[12.5px] font-medium text-dim transition hover:text-fg"
+                >
+                  All live theses <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <TradeCard
+                asset={cardTrade.asset}
+                thesis={cardTrade.thesis}
+                regime={cardTrade.item?.regime ?? null}
+                signals={cardTrade.item?.signals ?? null}
+                backerCount={cardTrade.thesis.backerCount}
+                eyebrow="Today's trade card"
+                ctaHref={`/trade?asset=${cardTrade.asset.id}&thesis=${cardTrade.thesis.id}`}
+                ctaLabel="Open trade card"
+                footer={
+                  <Link
+                    href={`/trade?asset=${cardTrade.asset.id}&thesis=${cardTrade.thesis.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-[12.5px] font-medium text-fg transition hover:border-line2"
+                  >
+                    Check against my rules <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                }
+              />
+            </section>
+          ) : null}
+
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_312px]">
+            <div className="min-w-0 space-y-5">
+              <section>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-[18px] font-semibold tracking-tight text-fg">
+                    Latest live theses
+                  </h2>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
+                    {latest.length} newest in view · live Centaur
+                  </span>
+                </div>
+                {latest.length === 0 ? (
+                  <div className="mt-2.5 rounded-[20px] border border-dashed border-line2 bg-panel px-4 py-6 text-center text-[12.5px] text-mute">
+                    No live theses in this universe.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setMarketSel("all")}
+                      className="font-semibold text-[#5b48f5]"
+                    >
+                      Show all markets
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2.5 grid gap-2.5 xl:grid-cols-2">
+                    {latest.slice(0, 4).map(({ thesis, asset, item }) => (
+                      <ThesisCard
+                        key={thesis.id}
+                        thesis={thesis}
+                        asset={asset}
+                        item={item}
+                        nowIso={nowIso}
+                        variant="feed"
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+
+            <aside className="hidden min-w-0 space-y-4 lg:block">
+              <ChecklistCompact checklist={checklist} />
+
+              <section className="rounded-[22px] border border-line bg-panel p-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-[15px] font-semibold tracking-tight text-fg">
+                    Your loop
+                  </h2>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
+                    paper only
+                  </span>
+                </div>
+                <ol className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-dim">
+                  <li className="flex gap-2">
+                    <span className="font-mono text-[10px] font-bold text-[#5b48f5]">01</span>
+                    <span>State a belief → CRUX maps it to a live thesis with a wrong-if.</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-mono text-[10px] font-bold text-[#5b48f5]">02</span>
+                    <span>Your saved rules approve or block the copy with real numbers.</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-mono text-[10px] font-bold text-[#5b48f5]">03</span>
+                    <span>Arm a paper ticket → the kill-switch watches backers, holdings and the wrong-if.</span>
+                  </li>
+                </ol>
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+                  <Link
+                    href="/portfolio?tab=track"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5b48f5] hover:underline"
+                  >
+                    Paper track record <ArrowRight className="h-3 w-3" />
+                  </Link>
+                  <Link
+                    href="/portfolio?tab=ledger"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-mute transition hover:text-fg"
+                  >
+                    Proof ledger <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              </section>
+
+              <Link
+                href="/portfolio?tab=rules"
+                className="flex items-center justify-between gap-2 rounded-[18px] border border-line bg-panel px-4 py-3 transition hover:border-line2"
+              >
+                <span className="flex items-center gap-2 text-[12.5px] font-medium text-fg">
+                  <Target className="h-3.5 w-3.5 text-[#5b48f5]" /> Rules · {rulesLabel(rules.presetId)}
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-mute" />
+              </Link>
+            </aside>
+          </div>
+        </div>
+      ) : tab === "overview" ? (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_312px]">
           <div className="min-w-0 space-y-5">
             {/* Live market hero */}

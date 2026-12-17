@@ -8,7 +8,9 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Copy,
   ExternalLink,
+  FileImage,
   Gavel,
   Radar,
   Radio,
@@ -217,8 +219,54 @@ function EntryRow({ entry }: { entry: ProofLedgerEntry }) {
             ) : null;
           })}
         </div>
+
+        {/* Shareable proof: public receipt page, PNG and copy-link */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
+          <span className="mr-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-mute">
+            Share this receipt
+          </span>
+          <Link
+            href={`/receipt/${entry.id}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#17142b] px-3.5 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#2b2745]"
+          >
+            Receipt page <ExternalLink className="h-3 w-3" />
+          </Link>
+          <a
+            href={`/api/receipt/${entry.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-[11.5px] font-semibold text-fg transition hover:border-line2"
+          >
+            <FileImage className="h-3.5 w-3.5 text-[#5b48f5]" /> Download PNG
+          </a>
+          <CopyReceiptLink id={entry.id} />
+        </div>
       </div>
     </details>
+  );
+}
+
+function CopyReceiptLink({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const url = `${window.location.origin}/receipt/${id}`;
+        navigator.clipboard?.writeText(url).then(
+          () => {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1800);
+          },
+          () => {},
+        );
+      }}
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-[11.5px] font-semibold text-fg transition hover:border-line2"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-[#0a8f68]" /> : <Copy className="h-3.5 w-3.5 text-[#5b48f5]" />}
+      {copied ? "Copied link" : "Copy link"}
+    </button>
   );
 }
 

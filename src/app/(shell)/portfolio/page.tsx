@@ -8,7 +8,7 @@ import type { LedgerPageData, StoreState, WebhookStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const VALID_TABS: PortfolioTab[] = ["paper", "watchlist", "rules", "ledger"];
+const VALID_TABS: PortfolioTab[] = ["paper", "track", "watchlist", "rules", "ledger"];
 
 export default async function PortfolioPage({
   searchParams,

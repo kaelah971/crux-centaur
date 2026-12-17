@@ -18,6 +18,10 @@ import {
 import { GuardrailControls } from "@/components/GuardrailControls";
 import { LedgerClient } from "@/components/LedgerClient";
 import { WatchbookClient } from "@/components/WatchbookClient";
+import { BookMonitor } from "./BookMonitor";
+import { TrackRecordPanel } from "./TrackRecordPanel";
+import { BacktestPanel } from "./BacktestPanel";
+import { openAlerts } from "@/lib/ui-store";
 import {
   reopenOnboarding,
   toggleSavedAsset,
@@ -47,10 +51,11 @@ import {
 import { ThesisCard } from "./ThesisCard";
 import type { FeedThesis, SearchAsset } from "@/lib/feed";
 
-export type PortfolioTab = "paper" | "watchlist" | "rules" | "ledger";
+export type PortfolioTab = "paper" | "track" | "watchlist" | "rules" | "ledger";
 
 const TABS: { key: PortfolioTab; label: string }[] = [
   { key: "paper", label: "Paper book" },
+  { key: "track", label: "Track record" },
   { key: "watchlist", label: "Watchlist" },
   { key: "rules", label: "Rules" },
   { key: "ledger", label: "Proof ledger" },
@@ -173,7 +178,7 @@ export function PortfolioClient({
   const tabs = TABS.map((t) => ({
     ...t,
     count:
-      t.key === "paper"
+      t.key === "paper" || t.key === "track"
         ? tickets.length
         : t.key === "watchlist"
           ? savedAssets.length + combinedTheses.length + (suggestions?.length ?? 0) || undefined
@@ -218,17 +223,30 @@ export function PortfolioClient({
       {/* ================================ PAPER BOOK ================================ */}
       {tab === "paper" && (
         <div className="mt-4 space-y-4">
+          <BookMonitor onOpenAlerts={openAlerts} />
           <div className="flex flex-wrap items-start gap-3 rounded-[22px] border border-[#d3ccf5] bg-[linear-gradient(140deg,#f3f0ff_0%,#ffffff_75%)] px-4 py-3.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d3f5] bg-[#f0edff] text-[#5b48f5]">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">
-                Paper book · paper tickets only
+                Paper tickets · paper tickets only
               </div>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-mute">
+                Sync live re-reads Centaur. Stress-test simulates backer exits. Wrong-if hit fires the
+                kill-switch yourself. Nothing here places an order.
+              </p>
             </div>
           </div>
           <WatchbookClient initialTickets={tickets} embedded />
+        </div>
+      )}
+
+      {/* =============================== TRACK RECORD =============================== */}
+      {tab === "track" && (
+        <div className="mt-4 space-y-5">
+          <TrackRecordPanel />
+          <BacktestPanel />
         </div>
       )}
 
