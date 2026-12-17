@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { InspectorSheet } from "@/components/InspectorSheet";
 import { TradeCard, TradeReadStrip } from "./TradeCard";
+import { ShareThesisButton } from "./ShareThesis";
 import { MonoTag, SideChip } from "./primitives";
 import { toggleFollowedThesis, toggleSavedThesis, useAppState } from "@/lib/app-store";
 import { fmtPct, fmtPercentPlain, isNum } from "@/lib/format";
@@ -122,6 +123,16 @@ export function TradePageClient({
           </h1>
         </div>
         <div className="hidden items-center gap-2 lg:flex">
+          <ShareThesisButton
+            assetId={asset.id}
+            thesisId={thesis?.id ?? 0}
+            symbol={asset.symbol}
+            side={thesis?.side ?? "long"}
+            title={thesis?.title ?? ""}
+            wrongIf={thesis?.wrongIf ?? null}
+            label="Share"
+            className="py-2"
+          />
           <button
             type="button"
             onClick={() => void reloadAfterAction()}
@@ -210,6 +221,14 @@ export function TradePageClient({
                   >
                     {isFollowed ? "Following" : "Follow"}
                   </button>
+                  <ShareThesisButton
+                    assetId={asset.id}
+                    thesisId={thesis.id}
+                    symbol={asset.symbol}
+                    side={thesis.side}
+                    title={thesis.title}
+                    wrongIf={thesis.wrongIf ?? null}
+                  />
                 </>
               }
             />

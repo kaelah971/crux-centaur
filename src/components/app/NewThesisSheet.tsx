@@ -21,6 +21,7 @@ import type {
 } from "@/lib/types";
 import { SideChip, TickerAvatar, Sheet, InlineError } from "./primitives";
 import { TradeCard } from "./TradeCard";
+import { ShareThesisButton } from "./ShareThesis";
 
 const STARTERS = [
   "Rate cuts are coming sooner than the market thinks",
@@ -292,21 +293,36 @@ function NewThesisInner() {
                 ctaLabel="Copy this call — open the card"
                 ctaOnClick={closeNewThesis}
               />
-              {top.matchedTerms.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 px-1">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
-                    Matched on
-                  </span>
-                  {top.matchedTerms.slice(0, 6).map((term) => (
-                    <span
-                      key={term}
-                      className="rounded-full border border-line bg-panel px-2 py-0.5 font-mono text-[9.5px] text-dim"
-                    >
-                      {term}
-                    </span>
-                  ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  {top.matchedTerms.length > 0 && (
+                    <>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute">
+                        Matched on
+                      </span>
+                      {top.matchedTerms.slice(0, 6).map((term) => (
+                        <span
+                          key={term}
+                          className="rounded-full border border-line bg-panel px-2 py-0.5 font-mono text-[9.5px] text-dim"
+                        >
+                          {term}
+                        </span>
+                      ))}
+                    </>
+                  )}
                 </div>
-              )}
+                <ShareThesisButton
+                  assetId={top.assetId}
+                  thesisId={top.thesisId}
+                  symbol={top.symbol}
+                  side={top.side}
+                  title={top.title}
+                  wrongIf={top.wrongIf}
+                  belief={text.trim()}
+                  label="Share this take as a card"
+                  className="shrink-0 py-2 text-[12px]"
+                />
+              </div>
 
               {secondary.length > 0 && (
                 <div className="space-y-2">
